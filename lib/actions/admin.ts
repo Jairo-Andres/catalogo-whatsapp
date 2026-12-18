@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { notFound } from "next/navigation";
+import { BUCKET } from "@/lib/storage";
 import { createClient, getSession } from "@/lib/supabase/server";
 
 async function assertAdmin() {
@@ -22,11 +23,11 @@ export async function updateStoreStatus(formData: FormData) {
     // Borra también sus fotos del bucket (la tienda en cascada borra productos, eventos y ventas).
     const paths: string[] = [];
     for (const folder of ["productos", "marca"]) {
-      const { data: files } = await supabase.storage.from("catalogo").list(`${id}/${folder}`, { limit: 1000 });
+      const { data: files } = await supabase.storage.from(BUCKET).list(`${id}/${folder}`, { limit: 1000 });
       for (const f of files ?? []) paths.push(`${id}/${folder}/${f.name}`);
     }
     const { error } = await supabase.from("stores").delete().eq("id", id);
-    if (!error && paths.length) await supabase.storage.from("catalogo").remove(paths);
+    if (!error && paths.length) await supabase.storage.from(BUCKET).remove(paths);
   }
   revalidatePath("/", "layout");
 }

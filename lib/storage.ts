@@ -1,6 +1,7 @@
 import { supabaseBaseUrl } from "./supabase/env";
 
-export const BUCKET = "catalogo";
+/** Bucket público de las fotos. "catalogo" en el Supabase local de las pruebas (ver CI). */
+export const BUCKET = process.env.NEXT_PUBLIC_SUPABASE_BUCKET?.trim() || "mitiendaw";
 
 const PUBLIC_PREFIX = `/storage/v1/object/public/${BUCKET}/`;
 

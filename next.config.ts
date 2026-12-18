@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const supabaseUrl = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://example.supabase.co");
+const bucket = process.env.NEXT_PUBLIC_SUPABASE_BUCKET?.trim() || "mitiendaw";
 const isLocalSupabase = ["127.0.0.1", "localhost"].includes(supabaseUrl.hostname);
 
 const securityHeaders = [
@@ -13,13 +14,13 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
-    // Solo las fotos del bucket público "catalogo" de este proyecto de Supabase.
+    // Solo las fotos del bucket público de la app ("mitiendaw") en este proyecto de Supabase.
     remotePatterns: [
       {
         protocol: supabaseUrl.protocol.replace(":", "") as "http" | "https",
         hostname: supabaseUrl.hostname,
         port: supabaseUrl.port,
-        pathname: "/storage/v1/object/public/catalogo/**",
+        pathname: `/storage/v1/object/public/${bucket}/**`,
       },
     ],
     // Solo para el Supabase local de desarrollo (127.0.0.1); en producción queda apagado.

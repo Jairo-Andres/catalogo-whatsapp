@@ -68,7 +68,7 @@ Pruebas completas: `npx supabase db reset && npm run test:db` (modo Postgres sim
 ## Despliegue (planes gratis)
 
 1. **Supabase**: crea un proyecto **nuevo**, separado del de la API de datos abiertos (aquí hay datos personales de vendedores). Región sugerida: `us-east-1`.
-2. **Migraciones**: `npx supabase login`, `npx supabase link --project-ref TU-REF` y `npx supabase db push`. O pega en el editor SQL, en orden, los 5 archivos de `supabase/migrations/`. El bucket `catalogo` y sus políticas se crean ahí mismo. El proyecto actual (`faminwczhvkfnscmdhui`) ya las tiene aplicadas con el conector de Supabase, con otras fechas de versión: no corras `db push` sobre él sin antes `npx supabase migration repair`.
+2. **Migraciones**: `npx supabase login`, `npx supabase link --project-ref TU-REF` y `npx supabase db push`. O pega en el editor SQL, en orden, los 5 archivos de `supabase/migrations/`. El bucket `catalogo` y sus políticas se crean ahí mismo. **Producción** vive en el proyecto compartido del portafolio (`nkmzjsdbjyeqllakfdnx`), en su propio esquema `mitiendaw` (agregado a _Settings → Data API → Exposed schemas_) y con el bucket `mitiendaw`; ahí las migraciones se aplicaron adaptadas a ese esquema, así que no corras `db push` sobre él. Las migraciones del repo crean `public` y el bucket `catalogo`, que es lo que usa el Supabase local: para eso define `NEXT_PUBLIC_SUPABASE_SCHEMA=public` y `NEXT_PUBLIC_SUPABASE_BUCKET=catalogo` (la CI ya lo hace).
 3. **Auth → URL Configuration**: _Site URL_ = tu URL de Vercel; _Redirect URLs_ = `https://TU-APP.vercel.app/auth/callback` y `http://localhost:3000/**`.
 4. **Auth → Email**: la confirmación de correo viene encendida. El correo integrado de Supabase tiene un límite bajo de envíos por hora (verificar el valor actual en el panel); para un piloto real configura un SMTP propio. El enlace de confirmación debe abrirse en el mismo navegador donde se hizo el registro.
 5. **Vercel**: importa el repositorio (framework Next.js) y agrega `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `NEXT_PUBLIC_SITE_URL`. Cada push a la rama principal despliega solo.
@@ -80,16 +80,16 @@ Pruebas completas: `npx supabase db reset && npm run test:db` (modo Postgres sim
 
 - **El admin dice que no pudo cargar el uso por tienda** (o una función nueva responde 400): en los logs de Vercel sale el código del error. Si la función se creó con SQL a mano, ejecuta `notify pgrst, 'reload schema';` en el editor SQL de Supabase para que la API la vea. La migración 6 corrige además el tipo de la columna de espacio (`::bigint`); sin eso Postgres responde 42804.
 
-| Síntoma                                               | Qué revisar                                                                                                                                                                    |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| La web muestra "Algo salió mal" o tarda mucho         | ¿El proyecto de Supabase está **pausado**? En el plan gratis se pausa tras unos días sin actividad: entra al panel y dale _Restore_. Luego revisa _Logs → API_.                |
-| Error al arrancar: "Faltan NEXT_PUBLIC_SUPABASE_URL…" | Variables de entorno en Vercel (_Settings → Environment Variables_) y vuelve a desplegar.                                                                                      |
-| Las fotos no cargan                                   | `NEXT_PUBLIC_SUPABASE_URL` debe ser el mismo proyecto donde está el bucket `catalogo` (`next.config.ts` solo permite ese host). Revisa en _Storage_ que el bucket sea público. |
-| El registro no envía el correo                        | Límite de correos del plan gratis o SMTP. _Auth → Logs_. Mientras tanto, desde el panel puedes confirmar al usuario a mano.                                                    |
-| El enlace del correo lleva a `/login?error=enlace`    | Falta la URL en _Redirect URLs_ o se abrió en otro navegador.                                                                                                                  |
-| Un vendedor no ve su tienda en el home                | Está `pendiente`: apruébala en `/admin/tiendas`.                                                                                                                               |
-| Las estadísticas salen en cero                        | Las visitas solo cuentan en tiendas activas, una vez cada 30 min por visitante, y nunca las del dueño con sesión iniciada.                                                     |
-| `test:e2e` falla en local                             | ¿Corriste `npx supabase db reset` y `npm run build` antes?                                                                                                                     |
+| Síntoma                                               | Qué revisar                                                                                                                                                                                  |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| La web muestra "Algo salió mal" o tarda mucho         | ¿El proyecto de Supabase está **pausado**? En el plan gratis se pausa tras unos días sin actividad: entra al panel y dale _Restore_. Luego revisa _Logs → API_.                              |
+| Error al arrancar: "Faltan NEXT_PUBLIC_SUPABASE_URL…" | Variables de entorno en Vercel (_Settings → Environment Variables_) y vuelve a desplegar.                                                                                                    |
+| Las fotos no cargan                                   | `NEXT_PUBLIC_SUPABASE_URL` debe ser el mismo proyecto donde está el bucket `mitiendaw` (`next.config.ts` solo permite ese host y ese bucket). Revisa en _Storage_ que el bucket sea público. |
+| El registro no envía el correo                        | Límite de correos del plan gratis o SMTP. _Auth → Logs_. Mientras tanto, desde el panel puedes confirmar al usuario a mano.                                                                  |
+| El enlace del correo lleva a `/login?error=enlace`    | Falta la URL en _Redirect URLs_ o se abrió en otro navegador.                                                                                                                                |
+| Un vendedor no ve su tienda en el home                | Está `pendiente`: apruébala en `/admin/tiendas`.                                                                                                                                             |
+| Las estadísticas salen en cero                        | Las visitas solo cuentan en tiendas activas, una vez cada 30 min por visitante, y nunca las del dueño con sesión iniciada.                                                                   |
+| `test:e2e` falla en local                             | ¿Corriste `npx supabase db reset` y `npm run build` antes?                                                                                                                                   |
 
 ## Decisiones (sección 20 del documento)
 
@@ -125,7 +125,9 @@ Del cliente no se guardan datos personales: su nombre y la nota solo viajan en e
 
 **Evidence.** 17 unit tests; 42 database security tests (two sellers, an admin and an anonymous visitor) on plain Postgres and on local Supabase; 10 security tests through Supabase's real HTTP API; Supabase security and performance advisors clean; 9 end-to-end browser tests of the full flow; axe WCAG 2.2 A/AA with zero violations on every page at 390 and 1280 px, light and dark. All of it runs in GitHub Actions.
 
-**Run locally.** `npm install`, `npx supabase start`, copy `.env.example` to `.env.local` with the printed URL and publishable key, `npm run dev`.
+**Run locally.** `npm install`, `npx supabase start`, copy `.env.example` to `.env.local` with the printed URL and publishable key plus `NEXT_PUBLIC_SUPABASE_SCHEMA=public` and `NEXT_PUBLIC_SUPABASE_BUCKET=catalogo`, `npm run dev`.
+
+**Production database.** The app runs on the portfolio's shared Supabase project, in its own `mitiendaw` schema (listed under Data API → Exposed schemas) with a `mitiendaw` storage bucket; those are the defaults in the code.
 
 **Deploy.** New Supabase project → `supabase db push` (or paste the 5 migrations) → set Auth Site URL and redirect `/auth/callback` → import into Vercel with the 3 env vars → sign up and promote yourself to admin with the SQL above.
 

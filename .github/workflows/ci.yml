@@ -66,6 +66,9 @@ jobs:
           npx supabase status -o env > supabase.env
           echo "NEXT_PUBLIC_SUPABASE_URL=$(grep '^API_URL=' supabase.env | cut -d= -f2- | tr -d '"')" >> "$GITHUB_ENV"
           echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$(grep '^PUBLISHABLE_KEY=' supabase.env | cut -d= -f2- | tr -d '"')" >> "$GITHUB_ENV"
+          # Las migraciones locales crean las tablas en "public" y el bucket "catalogo".
+          echo "NEXT_PUBLIC_SUPABASE_SCHEMA=public" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_BUCKET=catalogo" >> "$GITHUB_ENV"
           echo "SUPABASE_TEST_KEY=$(grep '^PUBLISHABLE_KEY=' supabase.env | cut -d= -f2- | tr -d '"')" >> "$GITHUB_ENV"
       - run: npm run test:api
       - run: npx supabase db reset

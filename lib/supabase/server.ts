@@ -3,13 +3,15 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import type { Database } from "@/lib/database.types";
-import { supabaseEnv } from "./env";
+import { DB_SCHEMA, supabaseEnv } from "./env";
 
 /** Cliente del servidor (Server Components, Server Actions y Route Handlers). */
 export async function createClient() {
   const { url, key } = supabaseEnv();
   const cookieStore = await cookies();
-  return createServerClient<Database>(url, key, {
+  // Los tipos generados describen "public"; en producción las mismas tablas están en DB_SCHEMA.
+  return createServerClient<Database, "public">(url, key, {
+    db: { schema: DB_SCHEMA as "public" },
     cookies: {
       getAll() {
         return cookieStore.getAll();

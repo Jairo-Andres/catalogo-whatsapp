@@ -8,6 +8,13 @@ export function supabaseBaseUrl(): string {
   return raw.replace(/\/+$/, "");
 }
 
+/**
+ * Esquema de Postgres donde viven las tablas y funciones de la app. En producción comparte
+ * proyecto de Supabase con otros proyectos del portafolio, así que usa su propio esquema
+ * ("mitiendaw", expuesto en la Data API). El Supabase local de las pruebas usa "public".
+ */
+export const DB_SCHEMA = process.env.NEXT_PUBLIC_SUPABASE_SCHEMA?.trim() || "mitiendaw";
+
 /** Variables públicas de Supabase. La publishable key (o anon key) es pública por diseño: la protege la RLS. */
 export function supabaseEnv() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();

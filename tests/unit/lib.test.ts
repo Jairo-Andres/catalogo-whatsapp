@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { isOwnStorageUrl, publicUrl, storagePath } from "@/lib/storage";
+import { BUCKET, isOwnStorageUrl, publicUrl, storagePath } from "@/lib/storage";
 import { discountPercent, effectivePrice, formatCOP, salePriceFromPercent } from "@/lib/format";
 import { isValidSlug, slugify } from "@/lib/slug";
 import { buildOrderMessage, isValidWhatsapp, normalizeWhatsapp, whatsappLink } from "@/lib/whatsapp";
@@ -158,19 +158,19 @@ describe("URLs de fotos en Storage", () => {
     "https://ABC.supabase.co",
   ])("acepta la URL que genera supabase-js con NEXT_PUBLIC_SUPABASE_URL=%j", (env) => {
     process.env.NEXT_PUBLIC_SUPABASE_URL = env;
-    const url = createSupabaseClient(env.trim(), "k").storage.from("catalogo").getPublicUrl(`${STORE}/productos/x.webp`)
+    const url = createSupabaseClient(env.trim(), "k").storage.from(BUCKET).getPublicUrl(`${STORE}/productos/x.webp`)
       .data.publicUrl;
     expect(isOwnStorageUrl(url, STORE)).toBe(true);
     expect(storagePath(url)).toBe(`${STORE}/productos/x.webp`);
-    expect(publicUrl("a.webp").toLowerCase()).toBe("https://abc.supabase.co/storage/v1/object/public/catalogo/a.webp");
+    expect(publicUrl("a.webp").toLowerCase()).toBe(`https://abc.supabase.co/storage/v1/object/public/${BUCKET}/a.webp`);
   });
 
   it("rechaza fotos de otra tienda, otro dominio o con rutas raras", () => {
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://abc.supabase.co/";
-    const base = "https://abc.supabase.co/storage/v1/object/public/catalogo";
+    const base = `https://abc.supabase.co/storage/v1/object/public/${BUCKET}`;
     expect(isOwnStorageUrl(null, STORE)).toBe(true);
     expect(isOwnStorageUrl(`${base}/otra-tienda/productos/x.webp`, STORE)).toBe(false);
-    expect(isOwnStorageUrl(`https://evil.example/storage/v1/object/public/catalogo/${STORE}/x.webp`, STORE)).toBe(
+    expect(isOwnStorageUrl(`https://evil.example/storage/v1/object/public/${BUCKET}/${STORE}/x.webp`, STORE)).toBe(
       false,
     );
     expect(isOwnStorageUrl(`${base}/${STORE}/../otra/x.webp`, STORE)).toBe(false);
