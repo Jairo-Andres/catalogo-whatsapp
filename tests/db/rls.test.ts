@@ -29,9 +29,9 @@ beforeAll(async () => {
   // Registro de usuarios (lo que hace Supabase Auth). El rol del metadata debe ignorarse.
   await db.query(
     `insert into auth.users (id, email, raw_user_meta_data) values
-       ($1, 'a@example.test', '{"full_name":"Vendedora A","role":"admin"}'),
-       ($2, 'b@example.test', '{"full_name":"Vendedor B"}'),
-       ($3, 'admin@example.test', '{}')`,
+       ($1, 'a@example.test', '{"full_name":"Vendedora A","role":"admin","app":"mitiendaw"}'),
+       ($2, 'b@example.test', '{"full_name":"Vendedor B","app":"mitiendaw"}'),
+       ($3, 'admin@example.test', '{"app":"mitiendaw"}')`,
     [ids.userA, ids.userB, ids.admin],
   );
   // Primer admin: igual que el SQL manual del documento (como superusuario).
@@ -150,9 +150,20 @@ describe("tiendas", () => {
     }
   });
 
+  it("solo las cuentas registradas desde MiTiendaW reciben perfil", async () => {
+    const otra = "00000000-0000-4000-8000-00000000000d";
+    await db.query(
+      `insert into auth.users (id, email, raw_user_meta_data) values ($1, 'otra-app@example.test', '{"app":"otra"}')`,
+      [otra],
+    );
+    const sinPerfil = await db.query(`select 1 from public.profiles where id = $1`, [otra]);
+    expect(sinPerfil.rowCount).toBe(0);
+    await db.query(`delete from auth.users where id = $1`, [otra]);
+  });
+
   it("no se puede crear una tienda ya activa, ni una segunda tienda, ni a nombre de otro", async () => {
     await db.query(
-      `insert into auth.users (id, email) values ('00000000-0000-4000-8000-00000000000c', 'c@example.test')`,
+      `insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-4000-8000-00000000000c', 'c@example.test', '{"app":"mitiendaw"}')`,
     );
     const C = { role: "authenticated" as const, uid: "00000000-0000-4000-8000-00000000000c" };
     const activa = await errorAs(

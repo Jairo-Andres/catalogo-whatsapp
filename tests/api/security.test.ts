@@ -27,7 +27,7 @@ async function signUp(email: string) {
   const { error } = await c.auth.signUp({
     email,
     password: "Clave-segura-123",
-    options: { data: { full_name: email } },
+    options: { data: { full_name: email, app: "mitiendaw" } },
   });
   if (error) throw error;
   return c;

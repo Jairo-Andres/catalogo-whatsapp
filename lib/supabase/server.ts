@@ -44,10 +44,12 @@ export const getSession = cache(async (): Promise<SessionInfo | null> => {
     supabase.from("profiles").select("role").eq("id", claims.sub).maybeSingle(),
     supabase.from("stores").select("*").eq("owner_id", claims.sub).maybeSingle(),
   ]);
+  // Sin perfil en MiTiendaW (cuenta de otra app del mismo proyecto de Supabase): no hay sesión aquí.
+  if (!profile) return null;
   return {
     userId: claims.sub,
     email: (claims.email as string | undefined) ?? null,
-    role: profile?.role ?? "vendedor",
+    role: profile.role,
     store: store ?? null,
   };
 });

@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { fieldErrors, safeNext, signInSchema, signUpSchema, type FieldErrors } from "@/lib/validators";
 import { siteUrl } from "@/lib/site";
 
+const NOT_MITIENDAW = "Esta cuenta no es de MiTiendaW. Regístrate con otro correo para crear tu tienda.";
+
 export type AuthState = { error?: string; success?: string; fields?: FieldErrors; values?: Record<string, string> };
 
 export async function signUp(_prev: AuthState, formData: FormData): Promise<AuthState> {
@@ -18,7 +20,9 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      data: { full_name: parsed.data.full_name },
+      // "app" marca la cuenta como de MiTiendaW: el proyecto de Supabase es compartido y
+      // solo esas cuentas reciben perfil (ver la migración 20261218000100_app_signups).
+      data: { full_name: parsed.data.full_name, app: "mitiendaw" },
       emailRedirectTo: `${siteUrl()}/auth/callback?next=/panel/tienda`,
     },
   });
@@ -44,12 +48,18 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
   if (!parsed.success) return { fields: fieldErrors(parsed.error), values };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
     const msg = /not confirmed/i.test(error.message)
       ? "Confirma tu correo antes de entrar (revisa tu bandeja de entrada o spam)."
       : "Correo o contraseña incorrectos.";
     return { error: msg, values };
+  }
+  // Cuenta del mismo proyecto de Supabase pero registrada en otra app: sin perfil de MiTiendaW.
+  const { data: profile } = await supabase.from("profiles").select("id").eq("id", data.user.id).maybeSingle();
+  if (!profile) {
+    await supabase.auth.signOut();
+    return { error: NOT_MITIENDAW, values };
   }
   redirect(safeNext(raw.next));
 }
