@@ -400,8 +400,8 @@ test("cerrar sesión está en Cuenta (no en la barra) y pide confirmación", asy
 });
 
 test("resumen reúne las estadísticas; /panel/estadisticas lleva a Resumen", async ({ page }) => {
-  await login(page, seller, "/panel/estadisticas");
-  await expect(page).toHaveURL(/\/panel$/);
+  // La ruta vieja redirige en el servidor: el navegador nunca ve /panel/estadisticas.
+  await login(page, seller, "/panel/estadisticas", /\/panel$/);
   await expect(page.getByRole("navigation", { name: "Panel" }).getByRole("link", { name: "Estadísticas" })).toHaveCount(
     0,
   );
@@ -442,6 +442,6 @@ test("tienda: elegir tipo de letra y usar emojis; la tienda pública los muestra
   expect(row).toEqual({ font: "manuscrita", description: "Postres hechos en casa 🍰✨" });
   await page.goto(`/${slug}`);
   const title = page.getByRole("heading", { level: 1, name: storeName });
-  expect(await title.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Pacifico/);
+  expect(await title.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/pacifico/i);
   await expect(page.getByText("Postres hechos en casa 🍰✨")).toBeVisible();
 });

@@ -31,10 +31,11 @@ export async function register(page: Page, name: string, email: string) {
   await expect(page).toHaveURL(/\/panel\/tienda/);
 }
 
-export async function login(page: Page, email: string, next = "/panel") {
+/** Entra y espera llegar a `next` (o a `landing`, si `next` redirige en el servidor a otra ruta). */
+export async function login(page: Page, email: string, next = "/panel", landing?: RegExp) {
   await page.goto(`/login?next=${encodeURIComponent(next)}`);
   await page.getByLabel("Correo").fill(email);
   await page.getByLabel("Contraseña").fill(PASSWORD);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL(new RegExp(next.replace(/\//g, "\\/")));
+  await expect(page).toHaveURL(landing ?? new RegExp(next.replace(/\//g, "\\/")));
 }
