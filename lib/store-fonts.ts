@@ -1,18 +1,53 @@
 import type { CSSProperties } from "react";
-import { Lora, Nunito, Pacifico, Playfair_Display, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import type { StoreFont } from "./store-font-keys";
 
 /**
  * Tipos de letra que el vendedor puede elegir para el nombre y la descripción de su tienda.
  * Las claves son las mismas de la restricción stores_font_check en la base.
  * Solo se cargan los pesos que se usan y sin precarga: cada archivo baja solo si una tienda lo usa.
+ * Los archivos están en app/fonts (OFL) para que el build no dependa de Google Fonts.
  * Se aplican con style (fontFamily) para ganarle a las clases de la marca sin pelear especificidad.
  */
-const playfair = Playfair_Display({ subsets: ["latin"], weight: ["400", "800"], display: "swap", preload: false });
-const nunito = Nunito({ subsets: ["latin"], weight: ["400", "900"], display: "swap", preload: false });
-const pacifico = Pacifico({ subsets: ["latin"], weight: ["400"], display: "swap", preload: false });
-const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], weight: ["400", "700"], display: "swap", preload: false });
-const lora = Lora({ subsets: ["latin"], weight: ["400", "700"], display: "swap", preload: false });
+const playfair = localFont({
+  src: [
+    { path: "../app/fonts/playfair-display-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../app/fonts/playfair-display-latin-800-normal.woff2", weight: "800", style: "normal" },
+  ],
+  display: "swap",
+  preload: false,
+});
+const nunito = localFont({
+  src: [
+    { path: "../app/fonts/nunito-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../app/fonts/nunito-latin-900-normal.woff2", weight: "900", style: "normal" },
+  ],
+  display: "swap",
+  preload: false,
+});
+const pacifico = localFont({
+  src: "../app/fonts/pacifico-latin-400-normal.woff2",
+  weight: "400",
+  style: "normal",
+  display: "swap",
+  preload: false,
+});
+const spaceGrotesk = localFont({
+  src: [
+    { path: "../app/fonts/space-grotesk-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../app/fonts/space-grotesk-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  display: "swap",
+  preload: false,
+});
+const lora = localFont({
+  src: [
+    { path: "../app/fonts/lora-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../app/fonts/lora-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  display: "swap",
+  preload: false,
+});
 
 type FontDef = { label: string; title: CSSProperties; body: CSSProperties };
 

@@ -1,25 +1,34 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible, Atkinson_Hyperlegible_Mono, Overpass } from "next/font/google";
+import localFont from "next/font/local";
 import { SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const atkinson = Atkinson_Hyperlegible({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
+// Fuentes servidas desde el repo (app/fonts, licencia OFL): el build no depende de Google Fonts,
+// que en GitHub Actions a veces responde distinto y rompe Turbopack.
+const atkinson = localFont({
+  src: [
+    { path: "./fonts/atkinson-hyperlegible-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/atkinson-hyperlegible-latin-400-italic.woff2", weight: "400", style: "italic" },
+    { path: "./fonts/atkinson-hyperlegible-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/atkinson-hyperlegible-latin-700-italic.woff2", weight: "700", style: "italic" },
+  ],
   variable: "--font-atkinson",
   display: "swap",
 });
-const atkinsonMono = Atkinson_Hyperlegible_Mono({
-  subsets: ["latin"],
-  weight: ["400", "700"],
+const atkinsonMono = localFont({
+  src: [
+    { path: "./fonts/atkinson-hyperlegible-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/atkinson-hyperlegible-mono-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-atkinson-mono",
   display: "swap",
   adjustFontFallback: false,
 });
-const overpass = Overpass({
-  subsets: ["latin"],
-  weight: ["800", "900"],
+const overpass = localFont({
+  src: [
+    { path: "./fonts/overpass-latin-800-normal.woff2", weight: "800", style: "normal" },
+    { path: "./fonts/overpass-latin-900-normal.woff2", weight: "900", style: "normal" },
+  ],
   variable: "--font-overpass",
   display: "swap",
 });
