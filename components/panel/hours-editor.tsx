@@ -24,8 +24,8 @@ export function HoursEditor({ schedule, error }: { schedule: Schedule | null; er
     : "";
 
   return (
-    <fieldset className="grid gap-3">
-      <legend className="mb-1.5 font-bold">Horario de atención</legend>
+    <fieldset className="grid min-w-0 gap-3">
+      <legend className="sr-only">Horario de atención</legend>
       <input type="hidden" name="schedule" value={value} />
       <label className="flex items-start gap-3">
         <input
@@ -42,9 +42,9 @@ export function HoursEditor({ schedule, error }: { schedule: Schedule | null; er
         </span>
       </label>
       {shown && (
-        <div className="grid gap-2 rounded-xl border border-border p-4">
+        <div className="grid gap-2 rounded-xl border border-border bg-[var(--mt-card-bg)] p-4">
           {rows.map((r, i) => (
-            <div key={DAYS[i]} className="grid min-h-11 items-center gap-2 sm:grid-cols-[7.5rem_1fr]">
+            <div key={DAYS[i]} className="grid min-h-11 items-center gap-2 sm:grid-cols-[7.5rem_minmax(0,1fr)]">
               <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
@@ -55,7 +55,7 @@ export function HoursEditor({ schedule, error }: { schedule: Schedule | null; er
                 {DAYS[i]}
               </label>
               {r.on ? (
-                <span className="flex items-center gap-2">
+                <span className="flex min-w-0 items-center gap-2">
                   <Input
                     type="time"
                     required

@@ -12,9 +12,10 @@ import { buildOrderMessage, whatsappLink } from "@/lib/whatsapp";
 import { emptyCart, lineKey, useCart } from "@/stores/cart";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/field";
+import { ProductThumb } from "./product-image";
 
 /** Por línea: el id del producto, o "producto:variante" si tiene tallas o colores. */
-type Catalog = Record<string, { name: string; unitPrice: number; available: boolean }>;
+type Catalog = Record<string, { name: string; unitPrice: number; available: boolean; image?: string }>;
 type Props = {
   store: {
     id: string;
@@ -71,7 +72,12 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
       cart.items
         .map((i) => ({ ...i, key: lineKey(i) }))
         .filter((i) => catalog[i.key]?.available)
-        .map((i) => ({ ...i, name: catalog[i.key].name, unitPrice: catalog[i.key].unitPrice })),
+        .map((i) => ({
+          ...i,
+          name: catalog[i.key].name,
+          unitPrice: catalog[i.key].unitPrice,
+          image: catalog[i.key].image,
+        })),
     [cart.items, catalog],
   );
   const dropped = cart.items.length - lines.length;
@@ -184,8 +190,11 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
             </span>
             <div className="min-w-0">
               <p className="ja-label">Tu pedido</p>
-              <p className="ja-num whitespace-nowrap font-display font-black sm:text-lg">
-                {count} {count === 1 ? "producto" : "productos"} · {formatCOP(subtotal)}
+              <p className="ja-num flex gap-3 whitespace-nowrap font-display font-black sm:text-lg">
+                <span>
+                  {count} {count === 1 ? "producto" : "productos"}
+                </span>
+                <span>{formatCOP(subtotal)}</span>
               </p>
             </div>
           </div>
@@ -204,7 +213,9 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
             aria-haspopup="dialog"
           >
             <MessageCircle aria-hidden="true" className="size-5" />
-            Pedir<span className="sr-only sm:not-sr-only">&nbsp;por WhatsApp</span>
+            <span>
+              Pedir<span className="sr-only sm:not-sr-only"> por WhatsApp</span>
+            </span>
           </Button>
         </div>
       </div>
@@ -213,11 +224,11 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
         ref={dialogRef}
         aria-labelledby={titleId}
         onClose={() => setOpen(false)}
-        className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl border border-border bg-bg p-0 text-fg shadow-lg backdrop:bg-black/50 sm:m-auto sm:max-w-lg sm:rounded-3xl"
+        className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl border-0 bg-[var(--mt-card-bg)] p-0 text-fg shadow-lg backdrop:bg-black/60 sm:m-0 sm:ml-auto sm:h-dvh sm:max-h-none sm:max-w-[30rem] sm:rounded-none"
       >
-        <div className="grid gap-4 p-5">
+        <div className="grid gap-5 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
-            <h2 id={titleId} className="font-display text-2xl font-black">
+            <h2 id={titleId} className="ja-display text-3xl">
               Tu pedido
             </h2>
             <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
@@ -243,18 +254,25 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
 
           <ul className="grid gap-3">
             {lines.map((l) => (
-              <li key={l.key} className="grid grid-cols-[1fr_auto] items-center gap-2 border-b border-border pb-3">
+              <li
+                key={l.key}
+                className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 border-b border-border pb-4 sm:grid-cols-[auto_1fr_auto]"
+              >
+                <ProductThumb url={l.image ?? null} className="size-16 rounded-xl" />
                 <div className="min-w-0">
-                  <p className="font-bold">{l.name}</p>
+                  <p className="font-bold leading-snug">{l.name}</p>
                   <p className="ja-num text-sm text-fg-muted">
-                    {formatCOP(l.unitPrice)} c/u · {formatCOP(l.unitPrice * l.quantity)}
+                    <span className="whitespace-nowrap">{formatCOP(l.unitPrice)} c/u</span>
+                    {l.quantity > 1 && (
+                      <span className="whitespace-nowrap font-bold"> · {formatCOP(l.unitPrice * l.quantity)}</span>
+                    )}
                   </p>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="col-start-2 flex items-center gap-1 sm:col-start-auto">
                   <Button
                     variant="secondary"
                     size="sm"
-                    className="px-2"
+                    className="w-11 px-0"
                     onClick={() => setQuantity(store.id, l.key, l.quantity - 1)}
                   >
                     <Minus aria-hidden="true" className="size-4" />
@@ -266,13 +284,13 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
                   <Button
                     variant="secondary"
                     size="sm"
-                    className="px-2"
+                    className="w-11 px-0"
                     onClick={() => setQuantity(store.id, l.key, l.quantity + 1)}
                   >
                     <Plus aria-hidden="true" className="size-4" />
                     <span className="sr-only">Agregar uno de {l.name}</span>
                   </Button>
-                  <Button variant="ghost" size="sm" className="px-2" onClick={() => remove(store.id, l.key)}>
+                  <Button variant="ghost" size="sm" className="w-11 px-0" onClick={() => remove(store.id, l.key)}>
                     <Trash2 aria-hidden="true" className="size-4" />
                     <span className="sr-only">Eliminar {l.name}</span>
                   </Button>
@@ -294,17 +312,20 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
             />
           </div>
           {deliveryOptions.length > 1 && (
-            <fieldset className="grid gap-2">
-              <legend className="mb-1 font-bold">Entrega</legend>
+            <fieldset className="grid grid-cols-2 gap-2">
+              <legend className="mb-1.5 font-bold">Entrega</legend>
               {deliveryOptions.map((opt) => (
-                <label key={opt} className="flex min-h-11 items-center gap-3">
+                <label
+                  key={opt}
+                  className="flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border border-border-strong px-3 py-2 text-sm font-bold leading-tight has-checked:border-accent has-checked:bg-[var(--mt-soft)]"
+                >
                   <input
                     type="radio"
                     name="delivery"
                     value={opt}
                     checked={cart.delivery === opt}
                     onChange={() => setInfo(store.id, { delivery: opt })}
-                    className="size-5 accent-[var(--color-accent)]"
+                    className="size-5 shrink-0 accent-[var(--color-accent)]"
                   />
                   {opt === "domicilio" ? "Domicilio" : "Recoger en tienda"}
                 </label>
@@ -388,27 +409,34 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
             />
           </div>
 
+          <p className="text-sm text-fg-muted">
+            El vendedor confirmará disponibilidad y precio final por WhatsApp. La tienda guarda los productos de tu
+            pedido; tu nombre y tu nota solo van en el mensaje.
+          </p>
+
           {/* Total y botón siempre a la vista al fondo del diálogo. */}
-          <div className="sticky bottom-0 -mx-5 -mb-5 grid gap-3 border-t border-border bg-bg px-5 pb-5 pt-4">
+          <div className="sticky bottom-0 -mx-5 -mb-5 grid gap-3 border-t border-border bg-[var(--mt-card-bg)] px-5 pb-5 pt-4 sm:-mx-6 sm:-mb-6 sm:px-6">
             {discount > 0 && (
               <p className="ja-num flex justify-between text-sm">
                 <span>Cupón {coupon?.code}</span>
                 <span>-{formatCOP(discount)}</span>
               </p>
             )}
-            {zone !== undefined && (
+            {deliveryOptions.length > 1 && !delivery && (
+              <p className="flex justify-between text-sm">
+                <span>Entrega</span>
+                <span className="font-bold">Por elegir</span>
+              </p>
+            )}
+            {orderDelivery === "domicilio" && (
               <p className="ja-num flex justify-between text-sm">
                 <span>Domicilio</span>
                 <span>{!zone ? "Por acordar" : zone.price ? formatCOP(zone.price) : "Gratis"}</span>
               </p>
             )}
-            <p className="ja-num flex justify-between text-lg">
+            <p className="ja-num flex items-baseline justify-between text-lg">
               <span className="font-bold">Total</span>
-              <strong className="mt-price text-xl">{formatCOP(total)}</strong>
-            </p>
-            <p className="text-sm text-fg-muted">
-              El vendedor confirmará disponibilidad y precio final por WhatsApp. La tienda guarda los productos de tu
-              pedido; tu nombre y tu nota solo van en el mensaje.
+              <strong className="mt-price text-2xl">{formatCOP(total)}</strong>
             </p>
             {canOrder ? (
               <a
@@ -418,7 +446,8 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
                 onClick={onOrder}
                 className="ja-btn ja-btn--wa ja-btn--lg w-full"
               >
-                Pedir por WhatsApp<span className="sr-only"> (abre WhatsApp)</span>
+                <MessageCircle aria-hidden="true" className="size-5" /> Pedir por WhatsApp
+                <span className="sr-only"> (abre WhatsApp)</span>
               </a>
             ) : (
               <p className="rounded-md bg-surface p-3 text-sm">Esta tienda aún no recibe pedidos (vista previa).</p>

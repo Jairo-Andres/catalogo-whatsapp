@@ -6,7 +6,13 @@ import { LIMITS } from "./site";
 export type Variant = { id: string; size: string; color: string; price: number | null; stock: number | null };
 
 type Priced = { price: number; sale_price: number | null };
-type WithVariants = Priced & { id: string; name: string; status: string; variants: Variant[] };
+type WithVariants = Priced & {
+  id: string;
+  name: string;
+  status: string;
+  image_url?: string | null;
+  variants: Variant[];
+};
 
 /** "M / Rojo". Mismo formato que private.variant_label en la base. */
 export function variantLabel(v: { size: string; color: string }): string {
@@ -35,15 +41,17 @@ export function displayPrice(p: Priced & { variants: Variant[] }) {
 
 /** Qué se puede pedir y a qué precio, por línea de carrito (ver lineKey en stores/cart.ts). */
 export function cartCatalog(products: WithVariants[]) {
-  const out: Record<string, { name: string; unitPrice: number; available: boolean }> = {};
+  const out: Record<string, { name: string; unitPrice: number; available: boolean; image?: string }> = {};
   for (const p of products) {
     const available = p.status === "disponible";
-    if (!p.variants.length) out[p.id] = { name: p.name, unitPrice: effectivePrice(p), available };
+    const image = p.image_url ?? undefined;
+    if (!p.variants.length) out[p.id] = { name: p.name, unitPrice: effectivePrice(p), available, image };
     for (const v of p.variants) {
       out[`${p.id}:${v.id}`] = {
         name: `${p.name} (${variantLabel(v)})`,
         unitPrice: variantPrice(p, v),
         available: available && v.stock !== 0,
+        image,
       };
     }
   }

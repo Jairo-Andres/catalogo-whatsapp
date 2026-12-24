@@ -47,7 +47,7 @@ export function VariantsEditor({
   }
 
   return (
-    <details open={openAtStart} className="group rounded-lg border border-border">
+    <details open={openAtStart} className="group rounded-xl border border-border">
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 py-3 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
         <span>
           Tallas y colores{" "}
@@ -91,7 +91,7 @@ export function VariantsEditor({
                 return (
                   <li
                     key={r.id ?? i}
-                    className="grid grid-cols-2 gap-2 rounded-md bg-surface p-3 sm:grid-cols-[1fr_1fr_1fr_6rem_auto] sm:items-end"
+                    className="grid grid-cols-2 gap-2 rounded-xl bg-[var(--mt-inset)] p-3 sm:grid-cols-[1fr_1fr_1fr_6rem_auto] sm:items-end"
                   >
                     {(
                       [

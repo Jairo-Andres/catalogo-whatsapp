@@ -13,7 +13,7 @@ export function SignOutButton() {
         if (!confirm("¿Cerrar sesión en este dispositivo?")) e.preventDefault();
       }}
     >
-      <button type="submit" className={buttonClass("danger")}>
+      <button type="submit" className={buttonClass("secondary")}>
         <LogOut aria-hidden="true" className="size-5" />
         Cerrar sesión
       </button>

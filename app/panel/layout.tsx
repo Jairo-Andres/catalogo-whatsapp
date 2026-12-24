@@ -14,9 +14,9 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
   const store = session.store;
   const status = store ? STORE_STATUS[store.status] : null;
   return (
-    <>
-      <header className="px-3 pt-3 sm:px-4">
-        <div className="mt-nav mx-auto max-w-6xl">
+    <div className="mt-panel">
+      <header className="mt-bar">
+        <div className="mt-nav mx-auto max-w-7xl px-4 sm:px-6">
           <BrandLink label={store?.name ?? "Mi panel"} href="/panel" />
           <div className="flex shrink-0 items-center gap-0.5">
             {status && (
@@ -27,7 +27,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
             {store && (
               <Link
                 href={`/${store.slug}`}
-                className={buttonClass("primary", "sm", "mt-btn-dark mt-pill whitespace-nowrap")}
+                className={buttonClass("secondary", "sm", "whitespace-nowrap")}
                 target="_blank"
               >
                 <Eye aria-hidden="true" className="size-4" />
@@ -46,15 +46,15 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
           </div>
         </div>
       </header>
-      <div className="mx-auto flex w-full max-w-6xl flex-1 px-4 pb-28 pt-6 md:gap-8 md:pb-10">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 px-4 pb-28 pt-6 sm:px-6 md:gap-8 md:pb-16 md:pt-8 lg:gap-12">
         {store && (
-          <aside className="md:w-52 md:shrink-0">
+          <aside className="md:w-48 md:shrink-0">
             <PanelNav />
           </aside>
         )}
         <main id="contenido" className="min-w-0 flex-1">
           {store?.status === "pendiente" && (
-            <div className="mb-6 rounded-2xl border border-border bg-status-warn-bg p-4 text-status-warn" role="note">
+            <div className="mb-6 rounded-2xl bg-status-warn-bg p-4 text-status-warn" role="note">
               <p className="font-bold">Tu tienda está en revisión.</p>
               <p className="text-fg">
                 Cuando el administrador la apruebe será pública. Mientras tanto puedes subir productos y ver la vista
@@ -70,6 +70,6 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
           {children}
         </main>
       </div>
-    </>
+    </div>
   );
 }

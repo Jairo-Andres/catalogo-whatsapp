@@ -44,7 +44,7 @@ function NewSecret({ state, label }: { state: IntegrationState; label: string })
   const id = useId();
   if (!state.secret) return null;
   return (
-    <div className="grid gap-1.5 rounded-md bg-status-warn-bg p-3">
+    <div className="grid gap-1.5 rounded-xl bg-status-warn-bg p-3">
       <label htmlFor={id} className="font-bold text-status-warn">
         {label}: cópialo ahora, no se vuelve a mostrar
       </label>
@@ -127,7 +127,13 @@ export function ActionButton({
     >
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="op" value={op} />
-      <Button type="submit" size="sm" variant={variant} disabled={pending}>
+      <Button
+        type="submit"
+        size="sm"
+        variant={variant}
+        disabled={pending}
+        className={op.startsWith("borrar") ? "text-status-bad" : undefined}
+      >
         {children}
         <span className="sr-only">: {about}</span>
       </Button>

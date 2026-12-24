@@ -41,6 +41,7 @@ export function OrderActions({ id, reference, status }: { id: string; reference:
             value={s}
             size="sm"
             variant={s === "cancelado" ? "ghost" : i === 0 ? "primary" : "secondary"}
+            className={s === "cancelado" ? "ml-auto text-fg-muted" : undefined}
             disabled={pending}
           >
             {LABELS[s]}

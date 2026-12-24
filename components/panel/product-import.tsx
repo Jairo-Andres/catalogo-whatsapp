@@ -116,7 +116,7 @@ export function ProductImport({ storeId, existing }: { storeId: string; existing
   const photoCount = ready.reduce((n, r) => n + r.images.length, 0);
 
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 grid-cols-1 gap-6">
       <div className="ja-card grid gap-3">
         <label htmlFor={inputId} className="font-bold">
           Archivo CSV
@@ -151,12 +151,12 @@ export function ProductImport({ storeId, existing }: { storeId: string; existing
               {count("error")} por corregir.
             </p>
           </div>
-          <ul className="grid gap-2">
+          <ul className="ja-card gap-0 p-0">
             {plan.rows.map((r) => (
-              <li key={`${r.line}-${r.name}`} className="grid gap-1 rounded-lg border border-border p-3">
+              <li key={`${r.line}-${r.name}`} className="grid gap-1 border-b border-border p-4 last:border-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="min-w-0 break-words font-bold">
-                    {r.name} <span className="font-mono text-sm font-normal text-fg-muted">línea {r.line}</span>
+                    {r.name} <span className="text-sm font-normal text-fg-muted">línea {r.line}</span>
                   </p>
                   <StatusBadge tone={KIND[r.kind].tone}>{KIND[r.kind].label}</StatusBadge>
                 </div>

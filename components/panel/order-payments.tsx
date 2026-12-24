@@ -52,12 +52,12 @@ export function OrderPayments({ order, payments, canCharge, now }: Props) {
             </span>
           </p>
           {p.review && (
-            <p role="note" className="rounded-md bg-status-warn-bg p-3 text-status-warn">
+            <p role="note" className="rounded-xl bg-status-warn-bg p-3 text-status-warn">
               {REVIEW[p.review]}
             </p>
           )}
           {p === current && order.status === "cancelado" && (
-            <p role="note" className="rounded-md bg-status-warn-bg p-3 text-status-warn">
+            <p role="note" className="rounded-xl bg-status-warn-bg p-3 text-status-warn">
               El pedido está cancelado, pero este link se puede pagar hasta que venza. Avísale al cliente.
             </p>
           )}

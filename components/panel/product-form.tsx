@@ -11,6 +11,7 @@ import { readRows, toRows, type Variant } from "@/lib/variants";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/field";
 import { ImageUpload } from "./image-upload";
+import { SaveBar } from "./page-head";
 import { PhotoSuggest } from "./photo-suggest";
 import { VariantsEditor } from "./variants-editor";
 
@@ -138,12 +139,14 @@ function ProductFormFields({
       action={action}
       onChange={persistDraft}
       onSubmit={() => clearDraft(draftStorageKey)}
-      className="grid gap-5"
+      className="grid grid-cols-1 gap-6"
       noValidate
     >
-      <FormMessage error={state.error} />
       {draft && !state.values && (
-        <div role="status" className="grid gap-2 rounded-md bg-surface-2 px-4 py-3">
+        <div
+          role="status"
+          className="grid gap-2 rounded-xl bg-[var(--mt-sun-soft)] px-4 py-3 text-[var(--mt-on-sun-soft)]"
+        >
           <p>
             <strong>Recuperamos lo que llevabas en este formulario.</strong>{" "}
             {wasDiscarded && "Chrome recargó la página por falta de memoria."}
@@ -154,249 +157,259 @@ function ProductFormFields({
         </div>
       )}
       {!draft && wasDiscarded && (
-        <p role="status" className="rounded-md bg-surface-2 px-4 py-3">
+        <p role="status" className="rounded-xl bg-[var(--mt-sun-soft)] px-4 py-3 text-[var(--mt-on-sun-soft)]">
           Chrome cerró la página por falta de memoria mientras usabas la cámara o la galería. Cierra las pestañas que no
           uses y vuelve a intentarlo.
         </p>
       )}
       {(product || state.values?.id) && <input type="hidden" name="id" value={product?.id ?? state.values?.id} />}
 
-      <div className="grid gap-2">
-        <h2 className="font-bold">
-          Fotos <span className="font-normal text-fg-muted">(hasta {LIMITS.imagesPerProduct})</span>
-        </h2>
-        <p className="text-sm text-fg-muted">
-          La principal sale en el catálogo; en la página del producto el cliente desliza para ver las demás.
-        </p>
-        <div className="grid gap-4 rounded-lg border border-border p-4">
-          {IMAGE_FIELDS.slice(0, photoSlots).map((name, i) => (
-            <ImageUpload
-              key={name}
-              storeId={storeId}
-              folder="productos"
-              name={name}
-              label={i === 0 ? "Foto principal" : `Foto ${i + 1}`}
-              defaultUrl={initialImages[i] ?? null}
-              onUrlChange={(url) => {
-                if (i === 0) setMainPhoto(url);
-                persistDraft();
-              }}
-            />
-          ))}
-          {photoSlots < IMAGE_FIELDS.length && (
-            <Button
-              variant="secondary"
-              size="sm"
-              className="justify-self-start"
-              onClick={() => setPhotoSlots((n) => Math.min(n + 1, IMAGE_FIELDS.length))}
-            >
-              + Agregar otra foto
-            </Button>
-          )}
-        </div>
-        {canSuggest && <PhotoSuggest formRef={formRef} photoUrl={mainPhoto} onFilled={persistDraft} />}
-      </div>
-
-      <Field label="Nombre" error={f.name}>
-        {({ id, describedBy, invalid }) => (
-          <Input
-            id={id}
-            name="name"
-            required
-            defaultValue={v?.name ?? product?.name}
-            aria-describedby={describedBy}
-            aria-invalid={invalid}
-          />
-        )}
-      </Field>
-
-      <Field label="Descripción" error={f.description} optional>
-        {({ id, describedBy, invalid }) => (
-          <Textarea
-            id={id}
-            name="description"
-            rows={3}
-            defaultValue={v?.description ?? product?.description ?? ""}
-            aria-describedby={describedBy}
-            aria-invalid={invalid}
-          />
-        )}
-      </Field>
-
-      <Field
-        label="Categoría"
-        error={f.category}
-        optional
-        hint="Escribe una nueva o elige una que ya uses. Tus clientes podrán filtrar por ella."
-      >
-        {({ id, describedBy, invalid }) => (
-          <>
-            <Input
-              id={id}
-              name="category"
-              list={`${id}-lista`}
-              maxLength={40}
-              autoComplete="off"
-              placeholder="Bebidas"
-              defaultValue={v?.category ?? product?.category ?? ""}
-              aria-describedby={describedBy}
-              aria-invalid={invalid}
-            />
-            <datalist id={`${id}-lista`}>
-              {categories.map((c) => (
-                <option key={c} value={c} />
-              ))}
-            </datalist>
-          </>
-        )}
-      </Field>
-
-      <Field
-        label="Precio (COP)"
-        error={f.price}
-        hint={priceNum > 0 ? formatCOP(priceNum) : "Sin puntos ni decimales, por ejemplo 25000."}
-      >
-        {({ id, describedBy, invalid }) => (
-          <Input
-            id={id}
-            name="price"
-            inputMode="numeric"
-            required
-            value={price}
-            aria-describedby={describedBy}
-            aria-invalid={invalid}
-            onChange={(e) => {
-              const next = e.target.value.replace(/\D/g, "");
-              setPrice(next);
-              const p = Number(percent);
-              if (p > 0) setSalePrice(String(salePriceFromPercent(Number(next), p) ?? ""));
-            }}
-          />
-        )}
-      </Field>
-
-      <details open={hasDiscountAtStart} className="group rounded-lg border border-border">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 py-3 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
-          <span>
-            Descuento <span className="font-normal text-fg-muted">(opcional)</span>
-          </span>
-          <ChevronDown aria-hidden="true" className="size-5 shrink-0 transition-transform group-open:rotate-180" />
-        </summary>
-        <div className="grid gap-3 px-4 pb-4">
-          <p className="text-sm text-fg-muted">Escribe el porcentaje o el precio de oferta; el otro se calcula solo.</p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Porcentaje">
-              {({ id }) => (
-                <Input
-                  id={id}
-                  inputMode="numeric"
-                  value={percent}
-                  placeholder="20"
-                  onChange={(e) => {
-                    const next = e.target.value.replace(/\D/g, "").slice(0, 2);
-                    setPercent(next);
-                    setSalePrice(next ? String(salePriceFromPercent(priceNum, Number(next)) ?? "") : "");
-                  }}
-                />
-              )}
-            </Field>
-            <Field label="Precio de oferta (COP)" error={f.sale_price}>
-              {({ id, describedBy, invalid }) => (
-                <Input
-                  id={id}
-                  name="sale_price"
-                  inputMode="numeric"
-                  value={salePrice}
-                  aria-describedby={describedBy}
-                  aria-invalid={invalid}
-                  onChange={(e) => {
-                    const next = e.target.value.replace(/\D/g, "");
-                    setSalePrice(next);
-                    const p = discountPercent(priceNum, next === "" ? null : Number(next));
-                    setPercent(p ? String(p) : "");
-                  }}
-                />
-              )}
-            </Field>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-8">
+        <div className="grid gap-3 lg:sticky lg:top-6">
+          <h2 className="font-display text-xl font-black">
+            Fotos{" "}
+            <span className="font-body text-base font-normal text-fg-muted">(hasta {LIMITS.imagesPerProduct})</span>
+          </h2>
+          <p className="text-sm text-fg-muted">
+            La principal sale en el catálogo; en la página del producto el cliente desliza para ver las demás.
+          </p>
+          <div className="ja-card gap-5">
+            {IMAGE_FIELDS.slice(0, photoSlots).map((name, i) => (
+              <ImageUpload
+                key={name}
+                storeId={storeId}
+                folder="productos"
+                name={name}
+                label={i === 0 ? "Foto principal" : `Foto ${i + 1}`}
+                defaultUrl={initialImages[i] ?? null}
+                onUrlChange={(url) => {
+                  if (i === 0) setMainPhoto(url);
+                  persistDraft();
+                }}
+              />
+            ))}
+            {photoSlots < IMAGE_FIELDS.length && (
+              <Button
+                variant="secondary"
+                size="sm"
+                className="justify-self-start"
+                onClick={() => setPhotoSlots((n) => Math.min(n + 1, IMAGE_FIELDS.length))}
+              >
+                + Agregar otra foto
+              </Button>
+            )}
           </div>
-          {pct !== null && saleNum !== null && (
-            <p className="text-sm" aria-live="polite">
-              Se verá así: <s className="text-fg-muted">{formatCOP(priceNum)}</s> <strong>{formatCOP(saleNum)}</strong>{" "}
-              <span className="tag-discount">-{pct}%</span>
-            </p>
-          )}
+          {canSuggest && <PhotoSuggest formRef={formRef} photoUrl={mainPhoto} onFilled={persistDraft} />}
         </div>
-      </details>
 
-      <VariantsEditor
-        rows={variants}
-        error={f.variants}
-        onChange={(rows) => {
-          setVariants(rows);
-          if (rows.length) setIsUnique(false);
-          persistDraft();
-        }}
-      />
-
-      <div className="grid gap-5 sm:grid-cols-2">
-        {variants.length > 0 ? (
-          <div className="grid content-start gap-1.5">
-            <p className="font-bold">Stock</p>
-            <p className="text-fg-muted">
-              {variantStock === null ? "Sin control de unidades" : `${variantStock} en total`}: se suma de las tallas y
-              colores.
-            </p>
-          </div>
-        ) : (
-          <Field label="Stock" error={f.stock} optional hint="Déjalo vacío si no llevas control de unidades.">
+        <div className="ja-card gap-5 sm:p-6">
+          <Field label="Nombre" error={f.name}>
             {({ id, describedBy, invalid }) => (
               <Input
                 id={id}
-                name="stock"
-                inputMode="numeric"
-                defaultValue={v?.stock ?? product?.stock ?? ""}
+                name="name"
+                required
+                defaultValue={v?.name ?? product?.name}
                 aria-describedby={describedBy}
                 aria-invalid={invalid}
               />
             )}
           </Field>
-        )}
-        <Field label="Estado" error={f.status}>
-          {({ id, describedBy }) => (
-            <Select
-              id={id}
-              name="status"
-              defaultValue={v?.status ?? product?.status ?? "disponible"}
-              aria-describedby={describedBy}
-            >
-              <option value="disponible">Disponible</option>
-              <option value="agotado">Agotado</option>
-              <option value="vendido">Vendido</option>
-            </Select>
-          )}
-        </Field>
+
+          <Field label="Descripción" error={f.description} optional>
+            {({ id, describedBy, invalid }) => (
+              <Textarea
+                id={id}
+                name="description"
+                rows={3}
+                defaultValue={v?.description ?? product?.description ?? ""}
+                aria-describedby={describedBy}
+                aria-invalid={invalid}
+              />
+            )}
+          </Field>
+
+          <Field
+            label="Categoría"
+            error={f.category}
+            optional
+            hint="Escribe una nueva o elige una que ya uses. Tus clientes podrán filtrar por ella."
+          >
+            {({ id, describedBy, invalid }) => (
+              <>
+                <Input
+                  id={id}
+                  name="category"
+                  list={`${id}-lista`}
+                  maxLength={40}
+                  autoComplete="off"
+                  placeholder="Bebidas"
+                  defaultValue={v?.category ?? product?.category ?? ""}
+                  aria-describedby={describedBy}
+                  aria-invalid={invalid}
+                />
+                <datalist id={`${id}-lista`}>
+                  {categories.map((c) => (
+                    <option key={c} value={c} />
+                  ))}
+                </datalist>
+              </>
+            )}
+          </Field>
+
+          <Field
+            label="Precio (COP)"
+            error={f.price}
+            hint={priceNum > 0 ? formatCOP(priceNum) : "Sin puntos ni decimales, por ejemplo 25000."}
+          >
+            {({ id, describedBy, invalid }) => (
+              <Input
+                id={id}
+                name="price"
+                inputMode="numeric"
+                required
+                value={price}
+                aria-describedby={describedBy}
+                aria-invalid={invalid}
+                onChange={(e) => {
+                  const next = e.target.value.replace(/\D/g, "");
+                  setPrice(next);
+                  const p = Number(percent);
+                  if (p > 0) setSalePrice(String(salePriceFromPercent(Number(next), p) ?? ""));
+                }}
+              />
+            )}
+          </Field>
+
+          <details open={hasDiscountAtStart} className="group rounded-xl border border-border">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 py-3 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+              <span>
+                Descuento <span className="font-normal text-fg-muted">(opcional)</span>
+              </span>
+              <ChevronDown aria-hidden="true" className="size-5 shrink-0 transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="grid gap-3 px-4 pb-4">
+              <p className="text-sm text-fg-muted">
+                Escribe el porcentaje o el precio de oferta; el otro se calcula solo.
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Porcentaje">
+                  {({ id }) => (
+                    <Input
+                      id={id}
+                      inputMode="numeric"
+                      value={percent}
+                      placeholder="20"
+                      onChange={(e) => {
+                        const next = e.target.value.replace(/\D/g, "").slice(0, 2);
+                        setPercent(next);
+                        setSalePrice(next ? String(salePriceFromPercent(priceNum, Number(next)) ?? "") : "");
+                      }}
+                    />
+                  )}
+                </Field>
+                <Field label="Precio de oferta (COP)" error={f.sale_price}>
+                  {({ id, describedBy, invalid }) => (
+                    <Input
+                      id={id}
+                      name="sale_price"
+                      inputMode="numeric"
+                      value={salePrice}
+                      aria-describedby={describedBy}
+                      aria-invalid={invalid}
+                      onChange={(e) => {
+                        const next = e.target.value.replace(/\D/g, "");
+                        setSalePrice(next);
+                        const p = discountPercent(priceNum, next === "" ? null : Number(next));
+                        setPercent(p ? String(p) : "");
+                      }}
+                    />
+                  )}
+                </Field>
+              </div>
+              {pct !== null && saleNum !== null && (
+                <p className="text-sm" aria-live="polite">
+                  Se verá así: <s className="text-fg-muted">{formatCOP(priceNum)}</s>{" "}
+                  <strong>{formatCOP(saleNum)}</strong> <span className="tag-discount">-{pct}%</span>
+                </p>
+              )}
+            </div>
+          </details>
+
+          <VariantsEditor
+            rows={variants}
+            error={f.variants}
+            onChange={(rows) => {
+              setVariants(rows);
+              if (rows.length) setIsUnique(false);
+              persistDraft();
+            }}
+          />
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            {variants.length > 0 ? (
+              <div className="grid content-start gap-1.5">
+                <p className="font-bold">Stock</p>
+                <p className="text-fg-muted">
+                  {variantStock === null ? "Sin control de unidades" : `${variantStock} en total`}: se suma de las
+                  tallas y colores.
+                </p>
+              </div>
+            ) : (
+              <Field label="Stock" error={f.stock} optional hint="Déjalo vacío si no llevas control de unidades.">
+                {({ id, describedBy, invalid }) => (
+                  <Input
+                    id={id}
+                    name="stock"
+                    inputMode="numeric"
+                    defaultValue={v?.stock ?? product?.stock ?? ""}
+                    aria-describedby={describedBy}
+                    aria-invalid={invalid}
+                  />
+                )}
+              </Field>
+            )}
+            <Field label="Estado" error={f.status}>
+              {({ id, describedBy }) => (
+                <Select
+                  id={id}
+                  name="status"
+                  defaultValue={v?.status ?? product?.status ?? "disponible"}
+                  aria-describedby={describedBy}
+                >
+                  <option value="disponible">Disponible</option>
+                  <option value="agotado">Agotado</option>
+                  <option value="vendido">Vendido</option>
+                </Select>
+              )}
+            </Field>
+          </div>
+
+          <label className="flex items-start gap-3">
+            <input
+              type="checkbox"
+              name="is_unique"
+              checked={isUnique}
+              disabled={variants.length > 0}
+              onChange={(e) => setIsUnique(e.target.checked)}
+              className="mt-1 size-5 shrink-0 accent-[var(--color-accent)]"
+            />
+            <span>
+              <span className="font-bold">Es un producto único</span>
+              <span className="block text-sm text-fg-muted">
+                Por ejemplo una artesanía o ropa de segunda. Al venderlo pasa a “Vendido”. No lleva tallas ni colores.
+              </span>
+            </span>
+          </label>
+        </div>
       </div>
 
-      <label className="flex items-start gap-3">
-        <input
-          type="checkbox"
-          name="is_unique"
-          checked={isUnique}
-          disabled={variants.length > 0}
-          onChange={(e) => setIsUnique(e.target.checked)}
-          className="mt-1 size-5 shrink-0 accent-[var(--color-accent)]"
-        />
-        <span>
-          <span className="font-bold">Es un producto único</span>
-          <span className="block text-sm text-fg-muted">
-            Por ejemplo una artesanía o ropa de segunda. Al venderlo pasa a “Vendido”. No lleva tallas ni colores.
-          </span>
-        </span>
-      </label>
-
-      <Button type="submit" size="lg" disabled={pending}>
-        {pending ? "Guardando…" : product ? "Guardar cambios" : "Publicar producto"}
-      </Button>
+      <SaveBar>
+        <FormMessage error={state.error} />
+        <Button type="submit" size="lg" disabled={pending} className="w-full sm:w-auto">
+          {pending ? "Guardando…" : product ? "Guardar cambios" : "Publicar producto"}
+        </Button>
+      </SaveBar>
     </form>
   );
 }

@@ -14,9 +14,9 @@ export function MoveButtons({
   isLast: boolean;
 }) {
   const cls =
-    "grid size-11 place-items-center rounded-xl border border-border bg-bg text-fg shadow-[inset_0_-3px_0_var(--color-border)] hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none";
+    "grid h-9 w-11 place-items-center rounded-lg text-fg-muted hover:bg-surface-2 hover:text-fg disabled:cursor-not-allowed disabled:opacity-30";
   return (
-    <div className="grid gap-1">
+    <div className="grid">
       <form action={moveProduct}>
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="direction" value="subir" />

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "wa" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "soft" | "ghost" | "wa" | "danger" | "sun" | "dark" | "wall";
 type Size = "sm" | "md" | "lg";
 
 export function buttonClass(variant: ButtonVariant = "primary", size: Size = "md", className?: string) {

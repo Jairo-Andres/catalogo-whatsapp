@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { after } from "next/server";
 import { AdminStoreActions } from "@/components/admin/store-actions";
+import { PageHead } from "@/components/panel/page-head";
 import { STORE_STATUS, StatusBadge } from "@/components/ui/badge";
 import { reportError } from "@/lib/alerts";
 import { formatDateTime } from "@/lib/format";
@@ -41,12 +42,10 @@ export default async function AdminTiendasPage() {
   });
 
   return (
-    <div className="grid gap-6">
-      <div className="grid gap-1">
-        <p className="ja-label">Administración</p>
-        <h1 className="ja-display text-3xl sm:text-4xl">Tiendas</h1>
-        <p className="text-fg-muted">Las pendientes aparecen primero. Una tienda solo es pública cuando está activa.</p>
-      </div>
+    <div className="grid grid-cols-1 gap-6">
+      <PageHead title="Tiendas">
+        Las pendientes aparecen primero. Una tienda solo es pública cuando está activa.
+      </PageHead>
 
       {usageOk ? (
         <section aria-labelledby="espacio-titulo" className="mt-card grid gap-3">
@@ -107,19 +106,19 @@ export default async function AdminTiendasPage() {
                   </div>
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-4">
                     <div>
-                      <dt className="ja-label">Productos</dt>
+                      <dt className="text-fg-muted">Productos</dt>
                       <dd className="ja-num font-bold">{Number(s.products)}</dd>
                     </div>
                     <div>
-                      <dt className="ja-label">Fotos</dt>
+                      <dt className="text-fg-muted">Fotos</dt>
                       <dd className="ja-num font-bold">{s.photos ?? "—"}</dd>
                     </div>
                     <div>
-                      <dt className="ja-label">Archivos</dt>
+                      <dt className="text-fg-muted">Archivos</dt>
                       <dd className="ja-num font-bold">{s.files ?? "—"}</dd>
                     </div>
                     <div>
-                      <dt className="ja-label">Espacio</dt>
+                      <dt className="text-fg-muted">Espacio</dt>
                       <dd className="ja-num font-bold">{s.bytes === null ? "—" : mb(s.bytes)}</dd>
                     </div>
                   </dl>

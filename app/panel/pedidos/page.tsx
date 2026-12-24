@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Search } from "lucide-react";
 import { OrderActions } from "@/components/panel/order-actions";
 import { OrderPayments } from "@/components/panel/order-payments";
+import { PageHead } from "@/components/panel/page-head";
 import { ORDER_STATUS, StatusBadge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
@@ -14,6 +15,8 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata = { title: "Pedidos" };
 
 const PAGE_SIZE = 20;
+/** Los estados en orden, para la barra de avance. "Cancelado" no es un paso. */
+const STEPS = ORDER_STATUSES.filter((s) => s !== "cancelado");
 
 export default async function PedidosPage({ searchParams }: PageProps<"/panel/pedidos">) {
   const { store } = await requireStore("/panel/pedidos");
@@ -55,51 +58,55 @@ export default async function PedidosPage({ searchParams }: PageProps<"/panel/pe
   const hasNext = (data ?? []).length > PAGE_SIZE;
 
   return (
-    <div className="grid gap-6">
-      <div>
-        <h1 className="ja-display text-3xl">Pedidos</h1>
-        <p className="text-fg-muted">
-          Busca el código (por ejemplo #7K3M9Q) en tu WhatsApp para ver quién lo pidió. Al confirmar se descuenta el
-          stock y se registra la venta.
-        </p>
-      </div>
-      <form role="search" className="flex max-w-md items-end gap-2">
-        <label className="grid flex-1 gap-1.5 font-bold">
-          Buscar por código
-          <Input
-            name="codigo"
-            defaultValue={typed}
-            placeholder="7K3M9Q"
-            maxLength={7}
-            autoComplete="off"
-            autoCapitalize="characters"
-            spellCheck={false}
-            className="font-mono"
-          />
-        </label>
-        <Button type="submit" variant="secondary">
-          Buscar
-        </Button>
-      </form>
+    <div className="grid grid-cols-1 gap-6">
+      <PageHead
+        title="Pedidos"
+        actions={
+          <form role="search" className="flex items-end gap-2">
+            <label className="grid gap-1.5 text-sm font-bold">
+              Buscar por código
+              <Input
+                name="codigo"
+                defaultValue={typed}
+                placeholder="#7K3M9Q"
+                maxLength={7}
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                className="w-40"
+              />
+            </label>
+            <Button type="submit" variant="dark">
+              <Search aria-hidden="true" className="size-5" /> Buscar
+            </Button>
+          </form>
+        }
+      >
+        Busca el código en tu WhatsApp para ver quién lo pidió. Al confirmar se descuenta el stock y se registra la
+        venta.
+      </PageHead>
       {typed && (
         <p>
-          Resultados para <strong className="font-mono">#{typed}</strong>.{" "}
+          Resultados para <strong>#{typed}</strong>.{" "}
           <Link href="/panel/pedidos" className="font-bold underline underline-offset-4">
             Ver todos los pedidos
           </Link>
         </p>
       )}
-      <nav aria-label="Filtrar por estado" className="flex flex-wrap gap-1">
-        {[null, ...ORDER_STATUSES].map((s) => (
-          <Link
-            key={s ?? "todos"}
-            href={s ? `/panel/pedidos?estado=${s}` : "/panel/pedidos"}
-            aria-current={filter === s ? "true" : undefined}
-            className={`ja-btn ja-btn--sm ${filter === s ? "ja-btn--primary" : "ja-btn--secondary"}`}
-          >
-            {s ? ORDER_STATUS[s].label : "Todos"}
-          </Link>
-        ))}
+      <nav aria-label="Filtrar por estado">
+        <ul className="mt-scroll-row">
+          {[null, ...ORDER_STATUSES].map((s) => (
+            <li key={s ?? "todos"}>
+              <Link
+                href={s ? `/panel/pedidos?estado=${s}` : "/panel/pedidos"}
+                aria-current={filter === s ? "true" : undefined}
+                className="mt-filter"
+              >
+                {s ? ORDER_STATUS[s].label : "Todos"}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
       {error ? (
         <p role="alert" className="ja-card font-bold text-status-bad">
@@ -116,19 +123,28 @@ export default async function PedidosPage({ searchParams }: PageProps<"/panel/pe
                 : "Aún no hay pedidos. Aparecerán aquí cuando un cliente toque “Pedir por WhatsApp”."}
         </p>
       ) : (
-        <ul className="grid gap-4">
+        <ul className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
           {orders.map((o) => (
-            <li key={o.id} className="ja-card grid gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-mono text-xl font-bold">#{o.reference}</h2>
-                <StatusBadge tone={ORDER_STATUS[o.status].tone}>{ORDER_STATUS[o.status].label}</StatusBadge>
+            <li key={o.id} className="ja-card flex flex-col gap-4">
+              <div className="grid gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="ja-num font-display text-2xl font-black">#{o.reference}</h2>
+                  <StatusBadge tone={ORDER_STATUS[o.status].tone}>{ORDER_STATUS[o.status].label}</StatusBadge>
+                </div>
+                {o.status !== "cancelado" && (
+                  <div className="mt-track" aria-hidden="true">
+                    {STEPS.map((s, i) => (
+                      <span key={s} className={i <= ORDER_STATUSES.indexOf(o.status) ? "is-done" : undefined} />
+                    ))}
+                  </div>
+                )}
+                <p className="text-sm text-fg-muted">
+                  {formatDateTime(o.created_at)}
+                  {o.delivery && ` · ${o.delivery === "domicilio" ? "Domicilio" : "Recoger en tienda"}`}
+                  {o.delivery_zone && ` a ${o.delivery_zone}`}
+                </p>
               </div>
-              <p className="text-sm text-fg-muted">
-                {formatDateTime(o.created_at)}
-                {o.delivery && ` · ${o.delivery === "domicilio" ? "Domicilio" : "Recoger en tienda"}`}
-                {o.delivery_zone && ` a ${o.delivery_zone}`}
-              </p>
-              <ul className="grid gap-1">
+              <ul className="grid gap-1.5">
                 {[...o.order_items]
                   .sort((a, b) => a.position - b.position)
                   .map((i) => (
@@ -148,16 +164,17 @@ export default async function PedidosPage({ searchParams }: PageProps<"/panel/pe
               </ul>
               {o.coupon_code && (
                 <p className="text-sm text-fg-muted">
-                  Cupón <strong className="font-mono">{o.coupon_code}</strong>: ahorro de {formatCOP(o.discount)}, ya
-                  incluido en los precios.
+                  Cupón <strong>{o.coupon_code}</strong>: ahorro de {formatCOP(o.discount)}, ya incluido en los precios.
                 </p>
               )}
-              <p className="ja-num flex justify-between border-t border-border pt-2 font-bold">
-                <span>Total</span>
-                <span>{formatCOP(o.total)}</span>
-              </p>
-              <OrderPayments order={o} payments={o.payments} canCharge={canCharge} now={now} />
-              <OrderActions key={o.status} id={o.id} reference={o.reference} status={o.status} />
+              <div className="mt-auto grid gap-4">
+                <p className="flex items-baseline justify-between border-t border-border pt-3">
+                  <span className="font-bold">Total</span>
+                  <span className="mt-price text-2xl">{formatCOP(o.total)}</span>
+                </p>
+                <OrderPayments order={o} payments={o.payments} canCharge={canCharge} now={now} />
+                <OrderActions key={o.status} id={o.id} reference={o.reference} status={o.status} />
+              </div>
             </li>
           ))}
         </ul>
@@ -171,7 +188,7 @@ export default async function PedidosPage({ searchParams }: PageProps<"/panel/pe
           ) : (
             <span />
           )}
-          <span className="font-mono text-sm text-fg-muted">Página {page}</span>
+          <span className="text-sm text-fg-muted">Página {page}</span>
           {hasNext ? (
             <ButtonLink href={href(page + 1)} variant="secondary" size="sm">
               Más antiguos <ArrowRight aria-hidden="true" className="size-4" />

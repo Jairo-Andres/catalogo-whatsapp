@@ -2,7 +2,7 @@
 /* Identidad "Rutas + Cota" sin modificar (copias de identidad-visual/fase-2). */
 @import "./tokens.css";
 @import "./components.css" layer(components);
-/* Capa visual de MiTiendaW (hero, figuras 3D, tarjetas, botones con relieve). */
+/* Capa visual de MiTiendaW (la tienda de barrio: toldos, tarjetas, botones). */
 @import "./mitiendaw.css";
 
 /*
@@ -12,6 +12,8 @@
  */
 @theme {
   --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
   --color-bg: #ffffff;
   --color-surface: #f4f5f7;
   --color-surface-2: #e9ebef;

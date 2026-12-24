@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { setReportResolved } from "@/lib/actions/admin";
+import { PageHead } from "@/components/panel/page-head";
 import { STORE_STATUS, StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/format";
@@ -16,18 +17,14 @@ export default async function AdminReportesPage() {
     .order("created_at", { ascending: false })
     .limit(100);
   return (
-    <div className="grid gap-6">
-      <div className="grid gap-1">
-        <p className="ja-label">Administración</p>
-        <h1 className="ja-display text-3xl sm:text-4xl">Reportes</h1>
-        <p className="text-fg-muted">
-          Los pendientes aparecen primero. Para suspender una tienda, ve a{" "}
-          <Link href="/admin/tiendas" className="font-bold underline underline-offset-4">
-            Tiendas
-          </Link>
-          . Los revisados se borran a los 90 días.
-        </p>
-      </div>
+    <div className="grid grid-cols-1 gap-6">
+      <PageHead title="Reportes">
+        Los pendientes aparecen primero. Para suspender una tienda, ve a{" "}
+        <Link href="/admin/tiendas" className="font-bold underline underline-offset-4">
+          Tiendas
+        </Link>
+        . Los revisados se borran a los 90 días.
+      </PageHead>
       {error ? (
         <p role="alert" className="font-bold text-status-bad">
           No se pudieron cargar los reportes.
@@ -35,11 +32,11 @@ export default async function AdminReportesPage() {
       ) : data.length === 0 ? (
         <p className="mt-card text-fg-muted">Nadie ha reportado una tienda.</p>
       ) : (
-        <ul className="grid gap-3">
+        <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {data.map((r) => (
-            <li key={r.id} className="mt-card grid gap-3">
+            <li key={r.id} className="mt-card flex flex-col gap-4">
               <div className="grid gap-1">
-                <h2 className="flex flex-wrap items-center gap-2 font-display text-lg font-black">
+                <h2 className="flex flex-wrap items-center gap-2 font-display text-xl font-black">
                   {r.reason}
                   <StatusBadge tone={r.resolved ? "good" : "warn"}>{r.resolved ? "Revisado" : "Pendiente"}</StatusBadge>
                 </h2>
@@ -60,7 +57,7 @@ export default async function AdminReportesPage() {
                 <p className="text-sm text-fg-muted">{formatDateTime(r.created_at)}</p>
               </div>
               {r.details && <p className="whitespace-pre-line break-words">{r.details}</p>}
-              <form action={setReportResolved}>
+              <form action={setReportResolved} className="mt-auto">
                 <input type="hidden" name="id" value={r.id} />
                 <input type="hidden" name="resolved" value={String(!r.resolved)} />
                 <Button type="submit" variant={r.resolved ? "ghost" : "secondary"} size="sm">

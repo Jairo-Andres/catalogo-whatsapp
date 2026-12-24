@@ -115,7 +115,7 @@ export function ImageUpload({
       <div className="flex flex-wrap items-center gap-3">
         <div
           className={`grid shrink-0 place-items-center overflow-hidden rounded-md border border-border bg-surface ${
-            aspect === "wide" ? "aspect-[3/1] w-48" : "size-24"
+            aspect === "wide" ? "aspect-[3/1] w-full max-w-72" : "size-28"
           }`}
         >
           {url ? (

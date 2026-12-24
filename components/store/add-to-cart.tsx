@@ -31,6 +31,7 @@ export function AddToCart({
   return (
     <>
       <Button
+        variant={size === "lg" ? "primary" : "soft"}
         size={size}
         className={className}
         onClick={() => {

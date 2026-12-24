@@ -31,9 +31,9 @@ export function BrandLink({ label = SITE_NAME, href = "/" }: { label?: string; h
   return (
     <Link
       href={href}
-      className="flex min-h-11 min-w-0 items-center gap-2 font-display text-base font-black no-underline sm:text-lg"
+      className="flex min-h-11 min-w-0 items-center gap-2.5 font-display text-lg font-black no-underline sm:text-xl"
     >
-      <BrandMark className="size-8 shrink-0" />
+      <BrandMark className="size-9 shrink-0" />
       <span className="truncate">{label}</span>
     </Link>
   );
@@ -42,8 +42,8 @@ export function BrandLink({ label = SITE_NAME, href = "/" }: { label?: string; h
 export async function SiteHeader() {
   const session = await getSession();
   return (
-    <header className="px-3 pt-3 sm:px-4">
-      <div className="mt-nav mx-auto max-w-6xl">
+    <header className="mt-bar">
+      <div className="mt-nav mx-auto max-w-6xl px-4">
         <BrandLink />
         <nav aria-label="Principal" className="flex shrink-0 items-center gap-0.5">
           <Link href="/tiendas" className="mt-nav__link hidden sm:inline-flex">
@@ -53,10 +53,7 @@ export async function SiteHeader() {
             Cómo funciona
           </Link>
           {session ? (
-            <Link
-              href={session.role === "admin" ? "/admin" : "/panel"}
-              className={buttonClass("primary", "sm", "mt-btn-dark mt-pill")}
-            >
+            <Link href={session.role === "admin" ? "/admin" : "/panel"} className={buttonClass("dark", "sm")}>
               {session.role === "admin" ? "Admin" : "Mi panel"}
             </Link>
           ) : (
@@ -64,8 +61,10 @@ export async function SiteHeader() {
               <Link href="/login" className="mt-nav__link">
                 Entrar
               </Link>
-              <Link href="/registro" className={buttonClass("primary", "sm", "mt-btn-dark mt-pill whitespace-nowrap")}>
-                Crear<span className="sr-only min-[400px]:not-sr-only"> mi tienda</span>
+              <Link href="/registro" className={buttonClass("primary", "sm", "whitespace-nowrap")}>
+                <span>
+                  Crear<span className="sr-only min-[400px]:not-sr-only"> mi tienda</span>
+                </span>
               </Link>
             </>
           )}

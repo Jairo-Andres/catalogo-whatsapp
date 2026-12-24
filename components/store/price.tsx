@@ -1,7 +1,7 @@
 import { discountPercent, formatCOP } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
-/** Precio en monoespaciada + precio anterior tachado + pastilla "-20%". */
+/** Precio + precio anterior tachado + pastilla "-20%". */
 export function Price({
   price,
   salePrice,
@@ -17,7 +17,7 @@ export function Price({
   from?: boolean;
 }) {
   const pct = discountPercent(price, salePrice);
-  const big = size === "lg" ? "text-2xl" : "text-lg";
+  const big = size === "lg" ? "text-3xl" : "text-lg sm:text-xl";
   const tone = muted ? "text-fg-muted" : undefined;
   if (pct === null || salePrice === null) {
     return (
@@ -33,7 +33,7 @@ export function Price({
         <span className="sr-only">Precio de oferta: </span>
         {formatCOP(salePrice)}
       </span>
-      <s className="font-mono text-xs text-fg-muted">
+      <s className="ja-num text-sm text-fg-muted">
         <span className="sr-only">Antes: </span>
         {formatCOP(price)}
       </s>

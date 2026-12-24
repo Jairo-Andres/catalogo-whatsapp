@@ -1,4 +1,6 @@
-import { Shape } from "./decor";
+import { Check } from "lucide-react";
+import { Awning } from "./decor";
+import { ShopWindow } from "./illustrations";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 
@@ -15,22 +17,32 @@ export function PageShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+const PERKS = ["Hasta 60 productos gratis", "Sin comisiones por tus ventas", "Tus clientes no se registran"];
+
+/** Entrar, registrarse y recuperar la contraseña: la vitrina a un lado y el formulario al otro. */
 export function AuthShell({ title, intro, children }: { title: string; intro: string; children: React.ReactNode }) {
   return (
     <PageShell>
-      <div className="px-3 pt-4 sm:px-4">
-        <div className="mt-hero mx-auto max-w-[78rem]">
-          <Shape kind="sphere-q" bob="fast" className="right-[12%] top-6 size-12 sm:size-16" />
-          <Shape kind="cube-d" bob="slow" className="bottom-6 left-[8%] hidden size-14 sm:block" />
-          <Shape kind="sphere-b" className="bottom-10 right-[6%] hidden size-10 md:block" />
-          <div className="mx-auto grid max-w-md gap-2 px-5 pb-24 pt-10 sm:pt-14">
-            <div className="mt-tricolor" aria-hidden="true" />
-            <h1 className="ja-display text-4xl">{title}</h1>
-            <p className="mt-muted">{intro}</p>
+      <div className="mt-wall">
+        <Awning />
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-12 pt-6 sm:pb-16 sm:pt-10 lg:grid-cols-[1fr_27rem] lg:gap-16">
+          <div className="order-last hidden gap-6 lg:order-none lg:grid">
+            <ShopWindow className="w-full max-w-lg" />
+            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              {PERKS.map((p) => (
+                <li key={p} className="mt-muted flex items-center gap-2">
+                  <Check aria-hidden="true" className="size-5 text-[var(--mt-sun)]" /> {p}
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
-        <div className="relative mx-auto -mt-16 mb-12 max-w-md px-2">
-          <div className="mt-card sm:p-7">{children}</div>
+          <div className="mx-auto w-full max-w-md rounded-[var(--radius-2xl)] bg-[var(--mt-card-bg)] p-5 text-fg shadow-[var(--mt-lift)] sm:p-8 [&_:focus-visible]:outline-[var(--color-focus)]">
+            <div className="mb-6 grid gap-2">
+              <h1 className="ja-display text-3xl sm:text-4xl">{title}</h1>
+              <p className="text-fg-muted">{intro}</p>
+            </div>
+            {children}
+          </div>
         </div>
       </div>
     </PageShell>

@@ -76,7 +76,7 @@ function CodeField({ error, initial }: { error?: string; initial: string }) {
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}
-          className="font-mono"
+          className="font-bold"
           onChange={(e) => setCode(cleanCode(e.target.value))}
           aria-describedby={describedBy}
           aria-invalid={invalid}
@@ -86,7 +86,18 @@ function CodeField({ error, initial }: { error?: string; initial: string }) {
   );
 }
 
-export function CouponActions({ id, code, active }: { id: string; code: string; active: boolean }) {
+export function CouponActions({
+  id,
+  code,
+  active,
+  expired,
+}: {
+  id: string;
+  code: string;
+  active: boolean;
+  /** Vencido: pausarlo o activarlo ya no cambia nada. */
+  expired: boolean;
+}) {
   const [state, action, pending] = useActionState(couponAction, {});
   return (
     <form
@@ -98,18 +109,28 @@ export function CouponActions({ id, code, active }: { id: string; code: string; 
       }}
     >
       <input type="hidden" name="id" value={id} />
+      {!expired && (
+        <Button
+          type="submit"
+          name="op"
+          value={active ? "pausar" : "activar"}
+          size="sm"
+          variant="secondary"
+          disabled={pending}
+        >
+          {active ? "Pausar" : "Activar"}
+          <span className="sr-only">: {code}</span>
+        </Button>
+      )}
       <Button
         type="submit"
         name="op"
-        value={active ? "pausar" : "activar"}
+        value="borrar"
         size="sm"
-        variant="secondary"
+        variant="ghost"
+        className="text-status-bad"
         disabled={pending}
       >
-        {active ? "Pausar" : "Activar"}
-        <span className="sr-only">: {code}</span>
-      </Button>
-      <Button type="submit" name="op" value="borrar" size="sm" variant="ghost" disabled={pending}>
         Borrar<span className="sr-only">: {code}</span>
       </Button>
       {state.error && (

@@ -28,10 +28,11 @@ const product = (variants: Variant[]): ProductRow => ({
 
 describe("tallas y colores", () => {
   it("el carrito usa el precio y las unidades de cada opción", () => {
+    const image = "https://x.test/1.webp";
     const c = cartCatalog([product([v("a", "M", "Rojo", null, 2), v("b", "L", "Rojo", 35000, 0)])]);
     expect(c).toEqual({
-      "p1:a": { name: "Camiseta (M / Rojo)", unitPrice: 30000, available: true },
-      "p1:b": { name: "Camiseta (L / Rojo)", unitPrice: 35000, available: false },
+      "p1:a": { name: "Camiseta (M / Rojo)", unitPrice: 30000, available: true, image },
+      "p1:b": { name: "Camiseta (L / Rojo)", unitPrice: 35000, available: false, image },
     });
     expect(Object.keys(cartCatalog([product([])]))).toEqual(["p1"]);
   });

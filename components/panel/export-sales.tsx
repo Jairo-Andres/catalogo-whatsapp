@@ -36,7 +36,7 @@ export function ExportSalesButton({ rows, slug, storeName }: { rows: SaleRow[]; 
 
   return (
     <div className="grid justify-items-start gap-1">
-      <Button variant="wa" onClick={onExport} disabled={busy || rows.length === 0}>
+      <Button variant="secondary" onClick={onExport} disabled={busy || rows.length === 0}>
         <FileSpreadsheet aria-hidden="true" className="size-5" />
         {busy ? "Exportando…" : "Exportar a Excel"}
       </Button>

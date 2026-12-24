@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Meter } from "./bars";
 
 export type TopProduct = { product_id: string; name: string; views: number; in_orders: number };
 
@@ -14,7 +15,7 @@ export function TopProducts({ items, days }: { items: TopProduct[]; days: number
   const max = Math.max(1, ...top.map((p) => p.views));
 
   return (
-    <section aria-labelledby="mas-vistos" className="ja-card ja-card--raised gap-4">
+    <section aria-labelledby="mas-vistos" className="ja-card gap-4">
       <div className="grid gap-1">
         <h2 id="mas-vistos" className="font-display text-xl font-black">
           Productos más vistos ({days} días)
@@ -24,46 +25,36 @@ export function TopProducts({ items, days }: { items: TopProduct[]; days: number
         </p>
       </div>
       {top.length === 0 ? (
-        <p className="rounded-2xl bg-surface p-4 text-fg-muted">
+        <p className="rounded-2xl bg-[var(--mt-inset)] p-4 text-fg-muted">
           Todavía no hay vistas de productos. Comparte el link de tu tienda y aquí verás cuáles atraen más.
         </p>
       ) : (
-        <table className="w-full border-collapse text-sm">
+        <table className="w-full border-collapse">
           <caption className="sr-only">Productos más vistos en los últimos {days} días</caption>
           <thead>
-            <tr className="ja-label text-left">
-              <th scope="col" className="pb-2 font-bold">
+            <tr className="text-left text-sm text-fg-muted">
+              <th scope="col" className="pb-2 font-normal">
                 Producto
               </th>
-              <th scope="col" className="pb-2 text-right font-bold">
+              <th scope="col" className="pb-2 text-right font-normal">
                 Vistas
               </th>
-              <th scope="col" className="pb-2 pl-3 text-right font-bold">
+              <th scope="col" className="pb-2 pl-3 whitespace-nowrap text-right font-normal">
                 En pedidos
               </th>
             </tr>
           </thead>
           <tbody>
-            {top.map((p, i) => (
+            {top.map((p) => (
               <tr key={p.product_id} className="border-t border-border">
-                <th scope="row" className="py-2.5 pr-3 text-left font-normal">
-                  <span className="flex min-w-0 items-center gap-2">
-                    <span className="font-mono text-xs text-fg-muted" aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <Link
-                      href={`/panel/productos/${p.product_id}`}
-                      className="truncate font-bold underline-offset-4 hover:underline"
-                    >
-                      {p.name}
-                    </Link>
-                  </span>
-                  <span aria-hidden="true" className="mt-1.5 block h-2.5 rounded-full bg-surface-2">
-                    <span
-                      className="block h-full rounded-full bg-accent"
-                      style={{ width: `${Math.max(4, (p.views / max) * 100)}%` }}
-                    />
-                  </span>
+                <th scope="row" className="w-full py-2.5 pr-3 text-left font-normal">
+                  <Link
+                    href={`/panel/productos/${p.product_id}`}
+                    className="font-bold underline-offset-4 hover:underline"
+                  >
+                    {p.name}
+                  </Link>
+                  <Meter share={p.views / max} />
                 </th>
                 <td className="ja-num py-2.5 text-right align-top font-bold">{p.views}</td>
                 <td className="ja-num py-2.5 pl-3 text-right align-top">{p.in_orders}</td>

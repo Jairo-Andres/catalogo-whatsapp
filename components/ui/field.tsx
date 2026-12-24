@@ -17,7 +17,7 @@ export function Field({ label, hint, error, children, className, optional }: Fie
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
   return (
-    <div className={cn("grid gap-1.5", className)}>
+    <div className={cn("grid content-start gap-1.5", className)}>
       <label htmlFor={id} className="font-bold">
         {label}
         {optional && <span className="font-normal text-fg-muted"> (opcional)</span>}
@@ -51,13 +51,13 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
 
 /** Mensaje de error o éxito de un formulario completo (anunciado por lectores de pantalla). */
 export function FormMessage({ error, success }: { error?: string | null; success?: string | null }) {
-  if (!error && !success) return <div role="status" aria-live="polite" />;
+  if (!error && !success) return <div role="status" aria-live="polite" className="sr-only" />;
   return (
     <div
       role={error ? "alert" : "status"}
       aria-live="polite"
       className={cn(
-        "rounded-md px-4 py-3 font-bold",
+        "rounded-xl px-4 py-3 font-bold",
         error ? "bg-status-bad-bg text-status-bad" : "bg-status-good-bg text-status-good",
       )}
     >

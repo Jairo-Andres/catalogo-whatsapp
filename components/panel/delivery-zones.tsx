@@ -21,7 +21,7 @@ export function DeliveryZones({ zones, error }: { zones: DeliveryZone[]; error?:
     .map((r) => ({ name: r.name.trim(), price: r.price.trim() === "" ? null : Number(r.price) }));
 
   return (
-    <fieldset className="grid gap-3 rounded-xl border border-border p-4">
+    <fieldset className="grid gap-3 rounded-xl border border-border bg-[var(--mt-card-bg)] p-4">
       <legend className="px-1 font-bold">
         Valor del domicilio por zona <span className="font-normal text-fg-muted">(opcional)</span>
       </legend>

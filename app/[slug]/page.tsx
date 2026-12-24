@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Clock, MapPin, MessageCircle, Search } from "lucide-react";
-import { Shape } from "@/components/decor";
+import { ChevronDown, Clock, MapPin, MessageCircle, Search } from "lucide-react";
+import { Awning } from "@/components/decor";
 import { storeFont } from "@/lib/store-fonts";
 import { JsonLd } from "@/components/store/json-ld";
 import { ProductCard } from "@/components/store/product-card";
@@ -15,7 +15,7 @@ import { matchesSearch } from "@/lib/search";
 import { siteUrl } from "@/lib/site";
 import { storeJsonLd } from "@/lib/structured-data";
 import { whatsappLink } from "@/lib/whatsapp";
-import { Button, buttonClass } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const store = await getStoreBySlug((await params).slug);
@@ -67,122 +67,100 @@ export default async function StorePage({ params, searchParams }: PageProps<"/[s
     <>
       <TrackView storeId={store.id} />
       {store.status === "activa" && <JsonLd data={storeJsonLd(store, siteUrl())} />}
-      <div className="px-3 pt-4 sm:px-4">
-        <section aria-labelledby="tienda-titulo" className="mt-hero mx-auto max-w-[78rem]">
+      <section aria-labelledby="tienda-titulo">
+        <div className={`relative isolate ${store.banner_url ? "h-52 sm:h-80" : "mt-wall h-36 sm:h-48"}`}>
           {store.banner_url && (
-            <Image
-              src={store.banner_url}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className="-z-10 object-cover opacity-25"
-            />
+            <Image src={store.banner_url} alt="" fill priority sizes="100vw" className="-z-10 object-cover" />
           )}
-          <Shape kind="sphere-q" bob="fast" className="right-[22%] top-5 hidden size-16 sm:block" />
-          <Shape kind="cube-d" bob="slow" className="right-6 top-8 hidden size-20 sm:block" />
-          <Shape kind="sphere-b" className="bottom-8 right-[14%] hidden size-12 sm:block" />
-          <div className="mx-auto grid max-w-6xl gap-4 px-5 py-6 sm:gap-5 sm:px-10 sm:py-12">
-            <nav aria-label="Migas de pan">
-              <ol className="flex flex-wrap gap-2 font-mono text-xs uppercase tracking-[0.12em]">
-                <li>
-                  <Link href="/tiendas" className="mt-muted underline-offset-4 hover:underline">
-                    Tiendas
-                  </Link>
-                </li>
-                <li aria-hidden="true" className="mt-muted">
-                  /
-                </li>
-                <li aria-current="page" className="mt-muted truncate">
-                  {store.name}
-                </li>
-              </ol>
-            </nav>
-            <div className="grid grid-cols-[auto_1fr] items-center gap-4 sm:gap-5">
-              <div className="size-16 overflow-hidden rounded-2xl shadow-lg sm:size-28 sm:rounded-3xl">
-                {store.logo_url ? (
-                  <Image
-                    src={store.logo_url}
-                    alt={`Logo de ${store.name}`}
-                    width={112}
-                    height={112}
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  <div
-                    className="mt-icon-tile mt-icon-tile--q size-full rounded-none font-display text-2xl font-black sm:text-3xl"
-                    aria-hidden="true"
-                  >
-                    {initials}
-                  </div>
-                )}
+          <Awning tone="b" />
+        </div>
+        <div className="mx-auto grid max-w-6xl gap-5 px-4">
+          <div className="relative -mt-12 size-24 overflow-hidden rounded-[var(--radius-2xl)] bg-bg shadow-[var(--mt-lift)] ring-4 ring-bg sm:-mt-20 sm:size-36">
+            {store.logo_url ? (
+              <Image
+                src={store.logo_url}
+                alt={`Logo de ${store.name}`}
+                width={144}
+                height={144}
+                className="size-full object-cover"
+              />
+            ) : (
+              <div
+                className="mt-icon-tile mt-icon-tile--q size-full rounded-none font-display text-3xl font-black sm:text-5xl"
+                aria-hidden="true"
+              >
+                {initials}
               </div>
-              <div className="grid min-w-0 gap-3">
-                <h1 id="tienda-titulo" className="ja-display break-words text-3xl sm:text-6xl" style={look.title}>
-                  {store.name}
-                </h1>
-                {(store.category || store.city || hours) && (
-                  <p className="flex flex-wrap gap-2">
-                    {store.category && <span className="mt-chip">{store.category}</span>}
-                    {store.city && (
-                      <span className="mt-chip">
-                        <MapPin aria-hidden="true" className="size-3.5 text-[var(--mt-yellow)]" />
-                        {store.city}
-                      </span>
-                    )}
-                    {hours && (
-                      <span className="mt-chip">
-                        <Clock aria-hidden="true" className="size-3.5 text-[var(--mt-yellow)]" />
-                        {hours.text}
-                      </span>
-                    )}
-                  </p>
-                )}
-              </div>
+            )}
+          </div>
+          <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+            <div className="grid min-w-0 gap-3">
+              <h1 id="tienda-titulo" className="ja-display break-words text-4xl sm:text-6xl" style={look.title}>
+                {store.name}
+              </h1>
+              {(store.category || store.city || hours) && (
+                <p className="flex flex-wrap items-center gap-2">
+                  {hours && (
+                    <span
+                      className={`mt-chip ${hours.open ? "bg-status-good-bg text-status-good" : "bg-status-warn-bg text-status-warn"}`}
+                    >
+                      <Clock aria-hidden="true" className="size-4" />
+                      {hours.text}
+                    </span>
+                  )}
+                  {store.city && (
+                    <span className="mt-chip">
+                      <MapPin aria-hidden="true" className="size-4" />
+                      {store.city}
+                    </span>
+                  )}
+                  {store.category && <span className="mt-chip">{store.category}</span>}
+                </p>
+              )}
+              {store.description && (
+                <p className="max-w-2xl whitespace-pre-line text-lg text-fg-muted" style={look.body}>
+                  {store.description}
+                </p>
+              )}
+              {store.schedule && (
+                <details className="group w-fit">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-bold text-ink-b [&::-webkit-details-marker]:hidden">
+                    Ver horario
+                    <ChevronDown aria-hidden="true" className="size-5 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 pb-2 text-fg-muted">
+                    {DAYS.map((d, i) => {
+                      const r = store.schedule?.[String(i + 1)];
+                      return (
+                        <div key={d} className="contents">
+                          <dt>{d}</dt>
+                          <dd className="ja-num">{r ? `${formatTime(r[0])} a ${formatTime(r[1])}` : "Cerrado"}</dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                </details>
+              )}
             </div>
-            {store.description && (
-              <p className="mt-muted max-w-2xl whitespace-pre-line text-lg" style={look.body}>
-                {store.description}
-              </p>
-            )}
-            {store.schedule && (
-              <details className="w-fit">
-                <summary className="mt-muted min-h-11 cursor-pointer content-center underline underline-offset-4">
-                  Ver horario
-                </summary>
-                <dl className="mt-muted grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-                  {DAYS.map((d, i) => {
-                    const r = store.schedule?.[String(i + 1)];
-                    return (
-                      <div key={d} className="contents">
-                        <dt>{d}</dt>
-                        <dd>{r ? `${formatTime(r[0])} a ${formatTime(r[1])}` : "Cerrado"}</dd>
-                      </div>
-                    );
-                  })}
-                </dl>
-              </details>
-            )}
             <a
               href={whatsappLink(store.whatsapp, `Hola ${store.name}, vi tu catálogo y tengo una pregunta.`)}
               target="_blank"
               rel="noopener"
-              className="ja-btn ja-btn--wa ja-btn--lg w-fit"
+              className="ja-btn ja-btn--wa ja-btn--lg sm:w-fit"
             >
               <MessageCircle aria-hidden="true" className="size-5" /> Escribir por WhatsApp
               <span className="sr-only"> (abre WhatsApp)</span>
             </a>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
-      <section aria-labelledby="productos-titulo" className="mx-auto max-w-6xl px-4 py-12">
-        <p className="ja-label">Catálogo</p>
-        <div className="mb-6 mt-2 flex flex-wrap items-end justify-between gap-2">
-          <h2 id="productos-titulo" className="ja-display text-3xl sm:text-4xl">
+      <section aria-labelledby="productos-titulo" className="mx-auto max-w-6xl px-4 pb-12 pt-10 sm:pt-14">
+        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2 border-t border-border pt-8">
+          <h2 id="productos-titulo" className="ja-display scroll-mt-6 text-3xl sm:text-4xl">
             Productos
           </h2>
-          <p className="font-mono text-sm text-fg-muted">
+          <p className="text-fg-muted">
             {products.length} {products.length === 1 ? "producto" : "productos"}
             {category && ` en ${category}`}
             {query && ` con “${query}”`}
@@ -210,14 +188,10 @@ export default async function StorePage({ params, searchParams }: PageProps<"/[s
         )}
         {showCategories && (
           <nav aria-label="Categorías" className="mb-6">
-            <ul className="flex flex-wrap gap-2">
+            <ul className="mt-scroll-row">
               {[null, ...categories].map((c) => (
                 <li key={c ?? ""}>
-                  <Link
-                    href={categoryHref(c)}
-                    aria-current={category === c ? "true" : undefined}
-                    className={buttonClass(category === c ? "primary" : "secondary", "sm")}
-                  >
+                  <Link href={categoryHref(c)} aria-current={category === c ? "true" : undefined} className="mt-filter">
                     {c ?? "Todo"}
                   </Link>
                 </li>
@@ -235,7 +209,7 @@ export default async function StorePage({ params, searchParams }: PageProps<"/[s
         ) : products.length === 0 ? (
           <p className="mt-card text-fg-muted">Esta tienda todavía no ha publicado productos.</p>
         ) : (
-          <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10 md:grid-cols-3 lg:grid-cols-4">
             {products.map((p, i) => (
               <ProductCard key={p.id} product={p} storeId={store.id} slug={store.slug} index={i} />
             ))}

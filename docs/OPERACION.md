@@ -44,7 +44,7 @@ Valores sugeridos por el documento, a confirmar:
 6. **Monetización**: gratis.
 7. **Categorías de tienda**: la lista inicial del documento.
 8. **Login con Google**: después del MVP.
-9. **Identidad visual**: la del portafolio, "Rutas + Cota", sin cambios (`app/tokens.css` y `app/components.css` son copias exactas).
+9. **Identidad visual**: la del portafolio, "Rutas + Cota", sin cambios (`app/tokens.css` y `app/components.css` son copias exactas). Encima va el diseño de MiTiendaW (`app/mitiendaw.css`): la tienda de barrio, con toldo a rayas, el azul de la marca como pared y el amarillo para la acción o lo que está pendiente. En el panel, el título de cada pantalla y las secciones de ajustes salen de `components/panel/page-head.tsx`.
 
 ## Cambios frente al documento inicial y por qué
 
