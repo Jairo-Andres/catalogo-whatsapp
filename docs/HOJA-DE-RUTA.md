@@ -2,16 +2,16 @@
 
 Control de avance. Marca `[x]` al terminar y anota la fecha. Una fase se cierra solo cuando cumple su **“Listo cuando”**.
 
-| Fase | Qué                                  | Estado                                  |
-| ---- | ------------------------------------ | --------------------------------------- |
-| 1    | Pedidos con estado                   | En producción                           |
-| 2    | Webhooks y API                       | En producción · falta probar uno real   |
-| 3    | Catálogo para Meta y Google          | En producción · falta probarlo en ambos |
-| 3b   | Variantes, limpieza y portada nueva  | En producción                           |
-| 4    | Pagos con Wompi                      | Construido · falta activar y probar     |
-| 5a   | Importar CSV                         | En producción · falta un archivo real   |
-| 5b   | Conexión directa Shopify/WooCommerce | Pendiente                               |
-| 6    | Avisos por WhatsApp oficial          | Pendiente                               |
+| Fase | Qué                                  | Estado                                      |
+| ---- | ------------------------------------ | ------------------------------------------- |
+| 1    | Pedidos con estado                   | En producción                               |
+| 2    | Webhooks y API                       | En producción · falta probar uno real       |
+| 3    | Catálogo para Meta y Google          | En producción · falta probarlo en ambos     |
+| 3b   | Variantes, limpieza y portada nueva  | En producción                               |
+| 4    | Pagos con Wompi                      | En producción · falta la llave y una prueba |
+| 5a   | Importar CSV                         | En producción · falta un archivo real       |
+| 5b   | Conexión directa Shopify/WooCommerce | Pendiente                                   |
+| 6    | Avisos por WhatsApp oficial          | Pendiente                                   |
 
 ## Puesta en producción de las fases 1 a 3
 
@@ -31,7 +31,7 @@ Control de avance. Marca `[x]` al terminar y anota la fecha. Una fase se cierra 
 
 ## Antes del piloto
 
-Construido el 24 dic 2026, sin activar. Pasos y detalles en [CORREO.md](CORREO.md) y [PAGOS.md](PAGOS.md).
+En producción desde el 24 dic 2026. El correo y los pagos esperan sus cuentas y llaves. Pasos y detalles en [CORREO.md](CORREO.md) y [PAGOS.md](PAGOS.md).
 
 - [x] Recuperar la contraseña desde “Entrar”
 - [x] Aviso de pedido nuevo por correo, con opción de apagarlo
@@ -45,7 +45,7 @@ Construido el 24 dic 2026, sin activar. Pasos y detalles en [CORREO.md](CORREO.m
 - [x] Precio y disponibilidad para los resultados de Google (JSON-LD)
 - [x] De dónde llegan las visitas y los pedidos, con el QR aparte
 - [x] CI en verde con las pruebas nuevas · 24 dic 2026
-- [ ] Aplicar `supabase/produccion/20261225_antes_del_piloto.sql` y **después** desplegar
+- [x] Aplicar `supabase/produccion/20261225_antes_del_piloto.sql` y **después** desplegar · 24 dic 2026
 - [ ] Dominio, Resend y SMTP de Supabase configurados
 - [ ] Prueba real: recuperar una contraseña y recibir el aviso de un pedido
 - [ ] Comprobar una página de producto en la [prueba de resultados enriquecidos](https://search.google.com/test/rich-results) de Google
