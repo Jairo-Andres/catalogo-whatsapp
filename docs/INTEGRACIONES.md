@@ -100,6 +100,8 @@ Con 5 envíos **Fallidos** seguidos, el webhook se pausa y el panel lo avisa. Un
 
 ## API
 
+Referencia completa en `/api/docs` de tu sitio, [OpenAPI](api/openapi.json) y [colección de Postman](api/postman.json).
+
 `Authorization: Bearer mtw_…`. Responde `{ "datos": … }` o `{ "error": "…" }`. Límite: 120 peticiones por minuto por clave.
 
 | Método y ruta                    | Permiso              | Cuerpo o filtros                                                 |
