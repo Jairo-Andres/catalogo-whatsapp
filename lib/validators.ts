@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { cleanCode } from "./coupons";
+import { bogotaToday } from "./format";
+import { parseSchedule } from "./schedule";
 import { isValidSlug } from "./slug";
 import { STORE_FONT_KEYS } from "./store-font-keys";
 import { isValidWhatsapp, normalizeWhatsapp } from "./whatsapp";
@@ -36,9 +39,18 @@ export const signInSchema = z.object({
 /** Misma regla de clave que el registro. */
 const newPassword = z.string().min(8, "Mínimo 8 caracteres").max(72, "Máximo 72 caracteres");
 
-export const changeEmailSchema = z.object({
+export const emailOnlySchema = z.object({
   email: z.string().trim().toLowerCase().email("Correo no válido"),
 });
+export const changeEmailSchema = emailOnlySchema;
+
+/** Contraseña nueva desde el enlace del correo: no se pide la actual. */
+export const newPasswordSchema = z
+  .object({ new_password: newPassword, confirm_password: z.string() })
+  .refine((d) => d.new_password === d.confirm_password, {
+    path: ["confirm_password"],
+    message: "Las contraseñas no coinciden",
+  });
 
 export const changePasswordSchema = z
   .object({
@@ -54,6 +66,70 @@ export const changePasswordSchema = z
     path: ["new_password"],
     message: "La nueva contraseña debe ser distinta de la actual",
   });
+
+export type DeliveryZone = { name: string; price: number };
+
+/** Zonas de domicilio: el formulario las manda como JSON. Mismas reglas que private.valid_delivery_zones. */
+const deliveryZones = z
+  .string()
+  .max(4000)
+  .default("[]")
+  .transform((v, ctx) => {
+    try {
+      return JSON.parse(v) as unknown;
+    } catch {
+      ctx.addIssue({ code: "custom", message: "No pudimos leer las zonas. Recarga la página" });
+      return z.NEVER;
+    }
+  })
+  .pipe(
+    z
+      .array(
+        z.object({
+          name: required(2, 40, "Cada zona necesita un nombre de al menos 2 letras"),
+          price: z
+            .int("Escribe el valor de cada zona, sin decimales (0 si es gratis)")
+            .min(0, "El valor de una zona no puede ser negativo")
+            .max(999_999, "El valor de una zona es demasiado alto"),
+        }),
+      )
+      .max(20, "Máximo 20 zonas")
+      .refine((l) => new Set(l.map((x) => x.name.toLowerCase())).size === l.length, "Hay zonas repetidas"),
+  );
+
+const schedule = z
+  .string()
+  .max(1000)
+  .default("")
+  .transform((v, ctx) => {
+    const parsed = parseSchedule(v);
+    if (parsed !== undefined) return parsed;
+    ctx.addIssue({ code: "custom", message: "Revisa el horario: cada día necesita hora de apertura y de cierre" });
+    return z.NEVER;
+  });
+
+export const couponSchema = z.object({
+  code: z
+    .string()
+    .transform(cleanCode)
+    .refine((v) => v.length >= 3, "Escribe al menos 3 letras o números"),
+  percent: z.coerce
+    .number({ error: "Escribe un número" })
+    .int("Sin decimales")
+    .min(1, "Mínimo 1 %")
+    .max(90, "Máximo 90 %"),
+  min_total: z.coerce
+    .number({ error: "Escribe un número sin puntos" })
+    .int("Sin decimales")
+    .min(0, "No puede ser negativo")
+    .max(999_999_999, "Demasiado alto")
+    .default(0),
+  expires_on: z
+    .union([z.literal(""), z.iso.date("Fecha no válida")])
+    .default("")
+    .transform((v) => v || null)
+    .refine((v) => !v || v >= bogotaToday(), "Esa fecha ya pasó"),
+});
 
 export const storeSchema = z.object({
   name: required(2, 60, "Mínimo 2 caracteres"),
@@ -85,6 +161,12 @@ export const storeSchema = z.object({
     .literal("on")
     .optional()
     .transform((v) => v === "on"),
+  delivery_zones: deliveryZones,
+  schedule,
+  notify_orders: z
+    .literal("on")
+    .optional()
+    .transform((v) => v === "on"),
   whatsapp_public_ok: z.literal("on", { error: "Confirma que el número se mostrará en tu tienda" }),
 });
 
@@ -99,6 +181,7 @@ export const productSchema = z
   .object({
     name: required(2, 80, "Mínimo 2 caracteres"),
     description: optionalText(1000),
+    category: optionalText(40),
     price: money("Precio"),
     sale_price: z
       .union([z.literal(""), money("Precio de oferta")])

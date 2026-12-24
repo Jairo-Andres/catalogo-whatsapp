@@ -28,7 +28,7 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
   const productId = raw.id || null;
   const parsed = productSchema.safeParse(raw);
   if (!parsed.success) return { fields: fieldErrors(parsed.error), values: raw };
-  const { image_url, image_url_2, image_url_3, ...data } = parsed.data;
+  const { image_url, image_url_2, image_url_3, category, ...data } = parsed.data;
   // Hasta 3 fotos en orden, sin huecos ni repetidas.
   const images = [...new Set([image_url, image_url_2, image_url_3].filter((u): u is string => !!u))].slice(
     0,
@@ -83,6 +83,13 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
       const reason = error.code === "22023" ? `${error.message}.` : "No pudimos guardar las tallas y colores.";
       // Con el id, volver a enviar el formulario edita este producto en vez de crear otro.
       return { error: `El producto se guardó, pero faltan sus opciones. ${reason}`, values: { ...raw, id } };
+    }
+  }
+
+  if (productId || category) {
+    const { error } = await supabase.rpc("set_product_categories", { p_items: [{ id, category }] });
+    if (error) {
+      return { error: "El producto se guardó, pero no pudimos guardar la categoría.", values: { ...raw, id } };
     }
   }
 

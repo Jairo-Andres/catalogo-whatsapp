@@ -3,6 +3,8 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { PRODUCT_FIELDS, toProductRow, type ProductRow } from "@/lib/queries";
 import { isValidSlug } from "@/lib/slug";
+import type { Schedule } from "@/lib/schedule";
+import type { DeliveryZone } from "@/lib/validators";
 
 export type PublicStore = {
   id: string;
@@ -16,6 +18,9 @@ export type PublicStore = {
   status: "pendiente" | "activa" | "suspendida";
   offers_delivery: boolean;
   offers_pickup: boolean;
+  delivery_zones: DeliveryZone[];
+  schedule: Schedule | null;
+  has_coupons: boolean | null;
   category: string | null;
   font: string;
 };
@@ -30,13 +35,18 @@ export const getStoreBySlug = cache(async (slug: string): Promise<PublicStore | 
   const { data } = await supabase
     .from("stores")
     .select(
-      "id, slug, name, description, city, whatsapp, logo_url, banner_url, font, status, offers_delivery, offers_pickup, store_categories(name)",
+      "id, slug, name, description, city, whatsapp, logo_url, banner_url, font, status, offers_delivery, offers_pickup, delivery_zones, schedule, has_coupons, store_categories(name)",
     )
     .eq("slug", slug)
     .maybeSingle();
   if (!data) return null;
   const { store_categories, ...rest } = data as typeof data & { store_categories: { name: string } | null };
-  return { ...rest, category: store_categories?.name ?? null };
+  return {
+    ...rest,
+    delivery_zones: rest.delivery_zones as DeliveryZone[],
+    schedule: rest.schedule as Schedule | null,
+    category: store_categories?.name ?? null,
+  };
 });
 
 async function fetchPublicProducts(storeId: string) {

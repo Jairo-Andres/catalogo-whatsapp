@@ -2,15 +2,20 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MapPin, MessageCircle, Search } from "lucide-react";
+import { Clock, MapPin, MessageCircle, Search } from "lucide-react";
 import { Shape } from "@/components/decor";
 import { storeFont } from "@/lib/store-fonts";
+import { JsonLd } from "@/components/store/json-ld";
 import { ProductCard } from "@/components/store/product-card";
 import { TrackView } from "@/components/store/track-view";
 import { getPublicProducts, getStoreBySlug } from "@/lib/public-store";
+import { categoriesOf } from "@/lib/queries";
+import { DAYS, formatTime, storeHours } from "@/lib/schedule";
 import { matchesSearch } from "@/lib/search";
+import { siteUrl } from "@/lib/site";
+import { storeJsonLd } from "@/lib/structured-data";
 import { whatsappLink } from "@/lib/whatsapp";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const store = await getStoreBySlug((await params).slug);
@@ -36,9 +41,20 @@ export default async function StorePage({ params, searchParams }: PageProps<"/[s
   const store = await getStoreBySlug((await params).slug);
   if (!store) notFound();
   const all = await getPublicProducts(store.id);
-  const { q } = await searchParams;
+  const { q, categoria } = await searchParams;
   const query = typeof q === "string" ? q.trim().slice(0, 40) : "";
-  const products = all.filter((p) => matchesSearch(`${p.name} ${p.description ?? ""}`, query));
+  const categories = categoriesOf(all);
+  const category = typeof categoria === "string" && categories.includes(categoria) ? categoria : null;
+  const products = all.filter(
+    (p) =>
+      (!category || p.category === category) &&
+      matchesSearch(`${p.name} ${p.description ?? ""} ${p.category ?? ""}`, query),
+  );
+  // Con una sola categoría y todo dentro de ella, filtrar no sirve de nada.
+  const showCategories = categories.length > 1 || (categories.length === 1 && all.some((p) => !p.category));
+  const categoryHref = (c: string | null) =>
+    `/${store.slug}${c ? `?${new URLSearchParams({ categoria: c })}` : ""}#productos-titulo`;
+  const hours = storeHours(store.schedule);
   const look = storeFont(store.font);
   const initials = store.name
     .split(/\s+/)
@@ -50,6 +66,7 @@ export default async function StorePage({ params, searchParams }: PageProps<"/[s
   return (
     <>
       <TrackView storeId={store.id} />
+      {store.status === "activa" && <JsonLd data={storeJsonLd(store, siteUrl())} />}
       <div className="px-3 pt-4 sm:px-4">
         <section aria-labelledby="tienda-titulo" className="mt-hero mx-auto max-w-[78rem]">
           {store.banner_url && (
@@ -104,13 +121,19 @@ export default async function StorePage({ params, searchParams }: PageProps<"/[s
                 <h1 id="tienda-titulo" className="ja-display break-words text-3xl sm:text-6xl" style={look.title}>
                   {store.name}
                 </h1>
-                {(store.category || store.city) && (
+                {(store.category || store.city || hours) && (
                   <p className="flex flex-wrap gap-2">
                     {store.category && <span className="mt-chip">{store.category}</span>}
                     {store.city && (
                       <span className="mt-chip">
                         <MapPin aria-hidden="true" className="size-3.5 text-[var(--mt-yellow)]" />
                         {store.city}
+                      </span>
+                    )}
+                    {hours && (
+                      <span className="mt-chip">
+                        <Clock aria-hidden="true" className="size-3.5 text-[var(--mt-yellow)]" />
+                        {hours.text}
                       </span>
                     )}
                   </p>
@@ -121,6 +144,24 @@ export default async function StorePage({ params, searchParams }: PageProps<"/[s
               <p className="mt-muted max-w-2xl whitespace-pre-line text-lg" style={look.body}>
                 {store.description}
               </p>
+            )}
+            {store.schedule && (
+              <details className="w-fit">
+                <summary className="mt-muted min-h-11 cursor-pointer content-center underline underline-offset-4">
+                  Ver horario
+                </summary>
+                <dl className="mt-muted grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                  {DAYS.map((d, i) => {
+                    const r = store.schedule?.[String(i + 1)];
+                    return (
+                      <div key={d} className="contents">
+                        <dt>{d}</dt>
+                        <dd>{r ? `${formatTime(r[0])} a ${formatTime(r[1])}` : "Cerrado"}</dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </details>
             )}
             <a
               href={whatsappLink(store.whatsapp, `Hola ${store.name}, vi tu catálogo y tengo una pregunta.`)}
@@ -143,11 +184,13 @@ export default async function StorePage({ params, searchParams }: PageProps<"/[s
           </h2>
           <p className="font-mono text-sm text-fg-muted">
             {products.length} {products.length === 1 ? "producto" : "productos"}
+            {category && ` en ${category}`}
             {query && ` con “${query}”`}
           </p>
         </div>
         {(all.length > 8 || query) && (
           <form action={`/${store.slug}`} role="search" className="mb-6 flex max-w-xl gap-2">
+            {category && <input type="hidden" name="categoria" value={category} />}
             <label htmlFor="buscar-producto" className="sr-only">
               Buscar en esta tienda
             </label>
@@ -165,9 +208,26 @@ export default async function StorePage({ params, searchParams }: PageProps<"/[s
             </Button>
           </form>
         )}
+        {showCategories && (
+          <nav aria-label="Categorías" className="mb-6">
+            <ul className="flex flex-wrap gap-2">
+              {[null, ...categories].map((c) => (
+                <li key={c ?? ""}>
+                  <Link
+                    href={categoryHref(c)}
+                    aria-current={category === c ? "true" : undefined}
+                    className={buttonClass(category === c ? "primary" : "secondary", "sm")}
+                  >
+                    {c ?? "Todo"}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         {products.length === 0 && query ? (
           <p className="mt-card text-fg-muted">
-            No encontramos “{query}”.{" "}
+            No encontramos “{query}”{category && ` en ${category}`}.{" "}
             <Link href={`/${store.slug}`} className="font-bold text-fg underline underline-offset-4">
               Ver todos los productos
             </Link>

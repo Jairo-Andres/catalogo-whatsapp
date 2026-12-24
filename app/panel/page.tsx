@@ -10,6 +10,14 @@ export const metadata = { title: "Resumen" };
 
 const monthFmt = new Intl.DateTimeFormat("es-CO", { month: "short", year: "2-digit", timeZone: "UTC" });
 
+const SOURCE: Record<string, string> = {
+  whatsapp: "WhatsApp",
+  instagram: "Instagram",
+  facebook: "Facebook",
+  qr: "Código QR",
+  directo: "Directo u otro",
+};
+
 type Summary = Record<
   | "visitas_hoy"
   | "visitas_7d"
@@ -32,6 +40,7 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
     { data: months },
     { count: newOrders },
     { count: pausedHooks },
+    { data: sources },
   ] = await Promise.all([
     supabase.rpc("store_summary", { p_store_id: store.id }),
     supabase.rpc("stats_by_day", { p_store_id: store.id, p_days: days }),
@@ -43,6 +52,7 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
       .select("id", { count: "exact", head: true })
       .eq("store_id", store.id)
       .not("paused_at", "is", null),
+    supabase.rpc("stats_by_source", { p_store_id: store.id, p_days: 30 }),
   ]);
   const short = (t: string) => ([...t].length > 16 ? `${[...t].slice(0, 15).join("")}…` : t);
   const topOrders = [...(topRaw ?? [])]
@@ -79,7 +89,7 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
         </p>
       </div>
       {!!newOrders && (
-        <p className="ja-card">
+        <p className="ja-card block">
           <Link href="/panel/pedidos?estado=nuevo" className="font-bold underline underline-offset-4">
             {newOrders === 1 ? "Tienes 1 pedido nuevo" : `Tienes ${newOrders} pedidos nuevos`}
           </Link>{" "}
@@ -146,6 +156,42 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
           )}
         </section>
       </div>
+      {!!sources?.length && (
+        <section aria-labelledby="origen" className="ja-card ja-card--raised">
+          <h2 id="origen" className="font-display text-xl font-black">
+            De dónde llegan (30 días)
+          </h2>
+          <table className="w-full text-left">
+            <thead className="text-sm text-fg-muted">
+              <tr>
+                <th scope="col" className="py-2 font-normal">
+                  Origen
+                </th>
+                <th scope="col" className="py-2 text-right font-normal">
+                  Visitantes
+                </th>
+                <th scope="col" className="py-2 text-right font-normal">
+                  Pedidos
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {sources.map((o) => (
+                <tr key={o.source} className="border-t border-border">
+                  <th scope="row" className="py-2">
+                    {SOURCE[o.source] ?? o.source}
+                  </th>
+                  <td className="ja-num py-2 text-right">{o.visitors}</td>
+                  <td className="ja-num py-2 text-right">{o.orders}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="text-sm text-fg-muted">
+            Agrega <code>?src=instagram</code> al link que pones en Instagram para contarlo aparte. El QR ya lo trae.
+          </p>
+        </section>
+      )}
       <TopProducts items={top} days={30} />
       {n("unidades_vendidas_30d") === 0 && (
         <p className="ja-card">

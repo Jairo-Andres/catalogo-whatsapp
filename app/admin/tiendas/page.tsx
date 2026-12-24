@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { after } from "next/server";
 import { AdminStoreActions } from "@/components/admin/store-actions";
 import { STORE_STATUS, StatusBadge } from "@/components/ui/badge";
+import { reportError } from "@/lib/alerts";
 import { formatDateTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -20,8 +22,8 @@ export default async function AdminTiendasPage() {
   const usage = new Map((usageRes.data ?? []).map((u) => [u.store_id, u]));
   const usageOk = !usageRes.error;
   if (usageRes.error) {
-    // Para diagnosticar en los logs de Vercel (código de Postgres/PostgREST y mensaje).
-    console.error("admin_store_usage falló", usageRes.error.code, usageRes.error.message);
+    // Para diagnosticar en los logs de Vercel.
+    after(() => reportError("uso de tiendas (admin)", usageRes.error));
   }
   const totalBytes = (usageRes.data ?? []).reduce((n, u) => n + Number(u.storage_bytes), 0);
   const pct = Math.min(100, (totalBytes / STORAGE_LIMIT_BYTES) * 100);

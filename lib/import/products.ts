@@ -14,6 +14,7 @@ export type ImportItem = {
   external_id: string;
   name: string;
   description?: string | null;
+  category?: string | null;
   price: number;
   sale_price: number | null;
   stock?: number | null;
@@ -39,6 +40,8 @@ const SHOPIFY = {
   handle: ["handle", "url handle"],
   title: ["title"],
   body: ["body (html)", "description"],
+  // "Type" lo escribe el vendedor; "Product category" es el árbol largo de Shopify.
+  category: ["type"],
   status: ["status"],
   published: ["published", "published on online store"],
   price: ["variant price", "price"],
@@ -58,6 +61,7 @@ const WOO = {
   published: ["published", "publicado"],
   short: ["short description", "descripcion corta"],
   body: ["description", "descripcion"],
+  category: ["categories", "categorias"],
   inStock: ["in stock?", "¿existencias?", "¿en inventario?", "¿hay existencias?"],
   stock: ["stock", "inventario", "existencias"],
   sale: ["sale price", "precio rebajado"],
@@ -69,6 +73,7 @@ const OWN = {
   id: ["codigo", "sku", "id", "referencia"],
   name: ["nombre", "producto"],
   body: ["descripcion"],
+  category: ["categoria"],
   price: ["precio"],
   sale: ["precio_oferta", "precio oferta", "oferta"],
   stock: ["stock", "cantidad", "unidades", "inventario"],
@@ -128,6 +133,7 @@ type RawProduct = {
   externalId: string;
   name: string;
   description?: string;
+  category?: string;
   images: string[];
   variants: RawVariant[];
   hasOptions: boolean;
@@ -191,6 +197,7 @@ function assemble(p: RawProduct): ImportRow {
     sale_price: same ? first.sale : null,
   };
   if (description !== undefined) item.description = description || null;
+  if (p.category !== undefined) item.category = [...p.category].slice(0, 40).join("").trim() || null;
   if (p.hasOptions) {
     item.variants = priced.map((v) => ({
       size: v.size,
@@ -266,6 +273,7 @@ function fromShopify(lines: Line[], has: Has): ImportRow[] {
       line: head.line,
       externalId: `shopify:${handle}`,
       name,
+      category: has(SHOPIFY.category) ? head.get(SHOPIFY.category) : undefined,
       description: has(SHOPIFY.body) ? htmlToText(head.get(SHOPIFY.body)) : undefined,
       images,
       variants,
@@ -320,6 +328,8 @@ function fromWoo(lines: Line[], has: Has): ImportRow[] {
         line: l.line,
         externalId: id ? `woo:${id}` : `woo:${sku || normalize(l.get(WOO.name))}`,
         name: l.get(WOO.name),
+        // "Ropa > Camisetas, Ofertas": la primera, y de ella lo más específico.
+        category: has(WOO.category) ? (l.get(WOO.category).split(",")[0].split(">").at(-1) ?? "").trim() : undefined,
         description: has(WOO.body) || has(WOO.short) ? htmlToText(l.get(WOO.body) || l.get(WOO.short)) : undefined,
         images: l.get(WOO.images).split(/,\s*/).filter(Boolean),
         variants: variable ? kids.map((k) => toVariant(k, true)) : [toVariant(l, false)],
@@ -362,6 +372,7 @@ function fromOwn(lines: Line[], has: Has): ImportRow[] {
       line: head.line,
       externalId,
       name: head.get(OWN.name),
+      category: has(OWN.category) ? head.get(OWN.category) : undefined,
       description: has(OWN.body) ? htmlToText(head.get(OWN.body)) : undefined,
       images: ls.flatMap((l) => l.get(OWN.images).split(/[\s|]+/)).filter(Boolean),
       variants,

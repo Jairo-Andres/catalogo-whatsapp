@@ -19,7 +19,10 @@
     "sql:produccion": "node scripts/sql-produccion.mjs",
     "test:api": "vitest run --project api",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "demo": "node scripts/demo.mjs --docker",
+    "demo:datos": "node scripts/demo.mjs",
+    "test:contrato": "npx --yes newman@6.2.3 run docs/api/postman.json"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",
@@ -38,6 +41,7 @@
     "recharts": "^3.10.1",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.0",
+    "uqr": "^0.1.3",
     "zod": "^4.6.5",
     "zustand": "^5.0.15"
   },
@@ -58,5 +62,6 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.0.3"
-  }
+  },
+  "license": "MIT"
 }

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
+import { reportError } from "@/lib/alerts";
 import { LIMITS } from "@/lib/site";
 import { isOwnStorageUrl } from "@/lib/storage";
 import { createClient, getSession } from "@/lib/supabase/server";
@@ -19,6 +20,7 @@ const itemsSchema = z
       external_id: text(120).min(1),
       name: text(80).min(1),
       description: text(1000).nullable().optional(),
+      category: text(40).nullable().optional(),
       price: money,
       sale_price: money.nullable(),
       stock,
@@ -50,6 +52,15 @@ export async function importProducts(items: unknown): Promise<{ results: ImportR
   const results = data as ImportResult[];
 
   const ids = results.flatMap((r) => (r.id ? [r.id] : []));
+  const categories = parsed.data.flatMap((i) => {
+    const id = results.find((r) => r.external_id === i.external_id)?.id;
+    return id && i.category !== undefined ? [{ id, category: i.category }] : [];
+  });
+  if (categories.length) {
+    const { error: e } = await supabase.rpc("set_product_categories", { p_items: categories });
+    // Los productos ya quedaron guardados: la categoría se puede poner después.
+    if (e) after(() => reportError("importar categorías", e));
+  }
   const { data: photos } = await supabase.from("product_images").select("product_id").in("product_id", ids);
   const withPhotos = new Set((photos ?? []).map((p) => p.product_id));
   revalidatePath("/panel", "layout");

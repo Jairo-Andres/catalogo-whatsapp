@@ -53,10 +53,12 @@ for (const vp of VIEWPORTS) {
         `/${s.slug}`,
         `/${s.slug}/${s.productId}`,
         "/login",
+        "/login/recuperar",
         "/registro",
         "/terminos",
         "/privacidad",
         "/no-existe-esta-tienda",
+        "/api/docs",
       ]) {
         await page.goto(url);
         await audit(page, `${url} ${vp.name} ${scheme}`);
@@ -91,6 +93,7 @@ for (const vp of VIEWPORTS) {
         "/panel/tienda",
         "/panel/ventas",
         "/panel/pedidos",
+        "/panel/cupones",
         "/panel/integraciones",
         "/panel/cuenta",
       ]) {

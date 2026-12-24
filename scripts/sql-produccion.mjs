@@ -10,6 +10,10 @@ const BUNDLES = {
     "20261223000200_integrations.sql",
   ],
   "supabase/produccion/20261224_variantes_importar_y_limpieza.sql": ["20261224000100_variants_import_cleanup.sql"],
+  "supabase/produccion/20261225_antes_del_piloto.sql": [
+    "20261224000200_before_pilot.sql",
+    "20261224000300_payments.sql",
+  ],
 };
 
 export const toProduction = (sql) =>

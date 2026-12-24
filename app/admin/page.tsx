@@ -45,7 +45,7 @@ export default async function AdminPage() {
         <StatCard
           label="Reportes pendientes"
           value={String(n("reportes_pendientes"))}
-          hint="El formulario de reportes llega en la fase 2."
+          hint="Todavía no hay un formulario público para reportar."
         />
       </section>
       <Link href="/admin/tiendas" className="ja-btn ja-btn--primary w-fit">

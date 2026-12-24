@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Share2 } from "lucide-react";
 import { AddToCart } from "@/components/store/add-to-cart";
+import { JsonLd } from "@/components/store/json-ld";
 import { Price } from "@/components/store/price";
 import { ProductGallery } from "@/components/store/product-gallery";
 import { TrackView } from "@/components/store/track-view";
@@ -12,6 +13,7 @@ import { effectivePrice, formatCOP } from "@/lib/format";
 import { getProduct } from "@/lib/queries";
 import { getStoreBySlug } from "@/lib/public-store";
 import { siteUrl } from "@/lib/site";
+import { productJsonLd } from "@/lib/structured-data";
 import { displayPrice, priceFrom } from "@/lib/variants";
 import { whatsappLink } from "@/lib/whatsapp";
 
@@ -58,6 +60,7 @@ export default async function ProductPage({ params }: PageProps<"/[slug]/[produc
   return (
     <div className="mx-auto grid max-w-6xl gap-4 px-4 py-6">
       <TrackView storeId={store.id} productId={product.id} />
+      {store.status === "activa" && <JsonLd data={productJsonLd(store, product, siteUrl())} />}
       <nav aria-label="Migas de pan">
         <ol className="flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-fg-muted">
           <li>
