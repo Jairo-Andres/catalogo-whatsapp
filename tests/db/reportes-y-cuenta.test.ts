@@ -147,8 +147,8 @@ describe("reportar una tienda", () => {
       [staying],
     );
     await db.query(
-      `insert into private.ai_suggestions (store_id, model, created_at) values
-         ($1, 'm', now() - interval '91 days'), ($1, 'm', now() - interval '89 days')`,
+      `insert into private.ai_suggestions (store_id, model, cost_usd, created_at) values
+         ($1, 'm', 0.01, now() - interval '91 days'), ($1, 'm', 0.01, now() - interval '89 days')`,
       [staying],
     );
     await as(db, ANON, () => db.query(`select public.cleanup_old_data($1)`, [WORKER]), { commit: true });
