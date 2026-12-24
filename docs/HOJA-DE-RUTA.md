@@ -60,8 +60,8 @@ En producción desde el 24 dic 2026. El correo y los pagos esperan sus cuentas y
 - [ ] Piloto con 2 o 3 vendedores reales: qué usaron, qué pidieron y qué cambió
 - [x] Sugerir nombre, descripción y categoría a partir de la foto, con tope de gasto ([IA.md](IA.md))
 - [x] Pruebas en verde en GitHub, con la IA simulada · 24 dic 2026
-- [ ] Aplicar `supabase/produccion/20261226_sugerir_con_foto.sql` y **después** desplegar
-- [ ] Clave de Anthropic, medir aciertos y costo con `scripts/evaluar-ia.mjs` y elegir modelo
+- [x] Aplicar `supabase/produccion/20261226_sugerir_con_foto.sql` y **después** desplegar · 24 dic 2026
+- [ ] **Aplazado el 24 dic 2026:** clave de Anthropic, medir aciertos y costo con `scripts/evaluar-ia.mjs`, elegir modelo y poner la clave en Vercel ([pasos](IA.md#activar-en-este-orden)). Mientras tanto el botón no aparece
 
 ## Fase 4 · Pagos con Wompi
 
@@ -131,6 +131,11 @@ En producción desde el 23 dic 2026:
 - [x] Portada nueva y buscador dentro de la tienda (desde 9 productos)
 
 Las que seguían (categorías, cupones y horario) están construidas: ver [Antes del piloto](#antes-del-piloto).
+
+Encontradas al revisar el proyecto completo el 24 dic 2026. Convienen antes de invitar vendedores que no conozcas:
+
+- [ ] Botón “Reportar esta tienda”: la tabla y el contador del administrador ya existen, falta el formulario público
+- [ ] Eliminar la cuenta y la tienda desde el panel: hoy hay que pedirlo por el canal de contacto
 
 ## Decisiones tomadas
 

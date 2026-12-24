@@ -4,12 +4,12 @@ En **Panel → Productos → Nuevo**, el botón “Llenar los datos con la foto�
 
 ## Estado
 
-Construido y probado con un servidor que imita a Anthropic. **Los aciertos reales no se han medido**: hace falta una clave y correr el [medidor](#medir-aciertos-y-costo).
+En producción desde el 24 dic 2026, apagado hasta poner la clave. Probado con un servidor que imita a Anthropic. **Los aciertos reales no se han medido**: hace falta una clave y correr el [medidor](#medir-aciertos-y-costo).
 
 ## Activar (en este orden)
 
-1. **Base de datos.** Pega `supabase/produccion/20261226_sugerir_con_foto.sql` en el editor SQL. La app anterior sigue funcionando con él.
-2. **Desplegar** la app. Sin clave, el botón no aparece.
+1. **Base de datos.** Pega `supabase/produccion/20261226_sugerir_con_foto.sql` en el editor SQL. La app anterior sigue funcionando con él. _Hecho el 24 dic 2026._
+2. **Desplegar** la app. Sin clave, el botón no aparece. _Hecho el 24 dic 2026._
 3. **Medir** y elegir modelo.
 4. **Clave.** Créala en la [consola de Anthropic](https://platform.claude.com/settings/keys), con un límite de gasto en la misma consola. Guárdala en Vercel (Production, sensible) como `ANTHROPIC_API_KEY` y vuelve a desplegar. `CRON_SECRET` ya está puesto y también se necesita.
 
