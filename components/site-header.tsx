@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getSession } from "@/lib/supabase/server";
 import { SITE_NAME } from "@/lib/site";
-import { buttonClass } from "@/components/ui/button";
+import { SiteNav } from "./site-nav";
 
 export function BrandMark({ className = "" }: { className?: string }) {
   // Bolsa con la línea de ruta (azul, amarillo y rosa) en un cuadrado oscuro redondeado.
@@ -39,36 +39,27 @@ export function BrandLink({ label = SITE_NAME, href = "/" }: { label?: string; h
   );
 }
 
+/** El letrero de la tienda. El toldo de cada página cuelga de él. */
 export async function SiteHeader() {
   const session = await getSession();
+  const account = session
+    ? session.role === "admin"
+      ? { href: "/admin", label: "Admin" }
+      : { href: "/panel", label: "Mi panel" }
+    : null;
   return (
-    <header className="mt-bar">
-      <div className="mt-nav mx-auto max-w-6xl px-4">
-        <BrandLink />
-        <nav aria-label="Principal" className="flex shrink-0 items-center gap-0.5">
-          <Link href="/tiendas" className="mt-nav__link hidden sm:inline-flex">
-            Tiendas
-          </Link>
-          <Link href="/#como-funciona" className="mt-nav__link hidden md:inline-flex">
-            Cómo funciona
-          </Link>
-          {session ? (
-            <Link href={session.role === "admin" ? "/admin" : "/panel"} className={buttonClass("dark", "sm")}>
-              {session.role === "admin" ? "Admin" : "Mi panel"}
-            </Link>
-          ) : (
-            <>
-              <Link href="/login" className="mt-nav__link">
-                Entrar
-              </Link>
-              <Link href="/registro" className={buttonClass("primary", "sm", "whitespace-nowrap")}>
-                <span>
-                  Crear<span className="sr-only min-[400px]:not-sr-only"> mi tienda</span>
-                </span>
-              </Link>
-            </>
-          )}
-        </nav>
+    <header className="mt-letrero">
+      <div className="mx-auto flex min-h-[4.5rem] max-w-6xl items-center justify-between gap-3 px-4">
+        <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2 no-underline min-[380px]:gap-3">
+          <BrandMark className="size-9 shrink-0 min-[380px]:size-11" />
+          <span className="grid min-w-0 leading-tight">
+            <span className="truncate font-display text-lg font-black min-[380px]:text-xl sm:text-2xl">
+              {SITE_NAME}
+            </span>
+            <span className="mt-letrero__lema max-[379px]:hidden">Pedidos por WhatsApp</span>
+          </span>
+        </Link>
+        <SiteNav account={account} />
       </div>
     </header>
   );

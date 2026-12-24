@@ -91,6 +91,7 @@ En producción desde el 24 dic 2026. El correo y los pagos esperan sus cuentas y
 - [x] README corto, capturas y licencia MIT
 - [x] Rediseño de todas las pantallas, en claro y oscuro, revisado a 390 y 1280 px · 24 dic 2026
 - [x] Portada ilustrada: una cuadra de barrio, de día arriba y de noche en el cierre, con escenas propias por sección · 24 dic 2026
+- [x] Comparación "De seis mensajes a uno" sobre el mostrador, cabecera como letrero con menú en celular, y pie con el nombre en baldosas · 24 dic 2026
 - [ ] Piloto con 2 o 3 vendedores reales: qué usaron, qué pidieron y qué cambió
 - [x] Sugerir nombre, descripción y categoría a partir de la foto, con tope de gasto ([IA.md](IA.md))
 - [x] Pruebas en verde en GitHub, con la IA simulada · 24 dic 2026

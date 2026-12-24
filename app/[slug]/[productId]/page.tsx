@@ -104,7 +104,7 @@ export default async function ProductPage({ params }: PageProps<"/[slug]/[produc
           name={product.name}
           className="mt-tile-2 aspect-square w-full rounded-[var(--radius-2xl)]"
         />
-        <div className="grid content-start gap-5 md:sticky md:top-6 md:self-start md:py-4">
+        <div className="grid content-start gap-5 md:sticky md:top-24 md:self-start md:py-4">
           <div className="grid gap-3">
             {!available && <span className={`mt-badge mt-badge--${status.tone} w-fit`}>{status.label}</span>}
             <h1 className="ja-display text-3xl sm:text-5xl">{product.name}</h1>

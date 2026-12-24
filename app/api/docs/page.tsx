@@ -134,7 +134,7 @@ export default function ApiDocsPage() {
         </header>
       </div>
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-10 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12">
-        <nav aria-label="En esta página" className="lg:sticky lg:top-6 lg:self-start">
+        <nav aria-label="En esta página" className="lg:sticky lg:top-24 lg:self-start">
           <ul className="mt-scroll-row lg:m-0 lg:grid lg:gap-0 lg:p-0">
             {[
               ["empezar", "Primera petición"],

@@ -10,6 +10,7 @@ import {
   Search,
   TicketPercent,
 } from "lucide-react";
+import { Compare } from "@/components/compare";
 import { Awning } from "@/components/decor";
 import {
   MiniShop,
@@ -86,71 +87,6 @@ const FAQ = [
     a: "La revisamos antes de publicarla. Mientras tanto puedes subir productos y verla en vista previa.",
   },
 ];
-
-/** El mismo pedido, por chat y con catálogo. Texto real, marcado como ejemplo. */
-function BeforeAfter() {
-  const chat: [string, "in" | "out"][] = [
-    ["Hola, ¿qué tienes?", "in"],
-    ["¿Cuánto vale la de chocolate?", "in"],
-    ["$ 48.000, ¿para cuándo?", "out"],
-    ["¿Y tienes cupcakes?", "in"],
-    ["Sí, la caja de 6 a $ 36.000", "out"],
-    ["Listo, 2 tortas… no, espera", "in"],
-  ];
-  return (
-    <div className="grid gap-x-12 gap-y-12 md:grid-cols-2">
-      <figure className="grid grid-rows-[auto_1fr] gap-6">
-        <figcaption className="grid gap-1">
-          <span className="font-display text-2xl font-black">Vender solo por chat</span>
-          <span>Respondes lo mismo muchas veces y armas la cuenta a mano.</span>
-        </figcaption>
-        <div className="mt-celular">
-          <p className="mt-celular__barra">Cliente</p>
-          <ul className="mt-chat">
-            {chat.map(([text, side]) => (
-              <li key={text} className={`mt-bubble mt-bubble--${side}`}>
-                <span className="sr-only">{side === "in" ? "Cliente: " : "Tú: "}</span>
-                {text}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </figure>
-      <figure className="grid grid-rows-[auto_1fr] gap-6">
-        <figcaption className="grid gap-1">
-          <span className="font-display text-2xl font-black">Con tu catálogo</span>
-          <span>Un mensaje completo. Confirmas en tu panel y el stock se descuenta.</span>
-        </figcaption>
-        <div className="mt-celular mt-celular--catalogo">
-          <p className="mt-celular__barra">Cliente</p>
-          <div className="mt-chat">
-            <div className="mt-bubble mt-bubble--in mt-bubble--order p-4 sm:text-lg">
-              <p>
-                Hola, quiero hacer un pedido en <strong>Repostería Demo</strong> 🛍️
-              </p>
-              <p>
-                <strong>Pedido #7K3M9Q:</strong>
-              </p>
-              <ul>
-                <li>• 2 x Torta de chocolate — $&nbsp;96.000</li>
-                <li>• 1 x Cupcakes x 6 — $&nbsp;36.000</li>
-              </ul>
-              <p>
-                <strong>Total: $ 132.000</strong>
-              </p>
-              <p>
-                <strong>Entrega:</strong> Domicilio
-              </p>
-            </div>
-            <p className="mt-bubble mt-bubble--out">
-              <span className="sr-only">Tú: </span>¡Confirmado! 🙌
-            </p>
-          </div>
-        </div>
-      </figure>
-    </div>
-  );
-}
 
 /** Pieza del mosaico: título, una frase y su escena. */
 function Tile({
@@ -245,17 +181,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </ol>
       </section>
 
-      <section aria-labelledby="comparar-titulo" className="bg-[var(--mt-sun-soft)] text-[var(--mt-on-sun-soft)]">
-        <div className="mx-auto grid max-w-6xl gap-10 overflow-hidden px-4 pt-16 sm:pt-24">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="comparar-titulo" className={H2}>
-              De seis mensajes a uno
-            </h2>
-            <span className="text-sm">Conversación de ejemplo</span>
-          </div>
-          <BeforeAfter />
-        </div>
-      </section>
+      <Compare titleClass={H2} />
 
       <section
         id="tiendas"
