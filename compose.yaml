@@ -4,7 +4,6 @@ services:
   app:
     build:
       context: .
-      network: host
       args:
         NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-http://127.0.0.1:54321}
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?Usa npm run demo, o define la clave que muestra npx supabase status}

@@ -58,6 +58,7 @@ for (const vp of VIEWPORTS) {
         "/terminos",
         "/privacidad",
         "/no-existe-esta-tienda",
+        "/api/docs",
       ]) {
         await page.goto(url);
         await audit(page, `${url} ${vp.name} ${scheme}`);
