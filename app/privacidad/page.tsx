@@ -69,6 +69,7 @@ export default function PrivacidadPage() {
         <li>Visitas: 90 días.</li>
         <li>Pedidos entregados o cancelados: 12 meses. Las ventas de la tienda se conservan sin datos del cliente.</li>
         <li>Historial de envíos a otras herramientas y de avisos por correo: 30 días.</li>
+        <li>Reportes de tiendas: 90 días después de recibidos, si ya se revisaron. No guardamos quién los envía.</li>
         <li>
           Sugerencias hechas con la foto: 90 días. Anthropic conserva lo que recibe según su propia política, hasta 30
           días en condiciones normales.
@@ -77,7 +78,8 @@ export default function PrivacidadPage() {
       <h2>Derechos</h2>
       <p>
         Puedes conocer, actualizar, rectificar y pedir la eliminación de tus datos, y revocar la autorización. El
-        vendedor puede editar su tienda desde el panel y pedir la eliminación de su cuenta por el canal de contacto.
+        vendedor puede editar su tienda y eliminar su cuenta desde el panel, en “Cuenta”: se borran la tienda, sus
+        productos, fotos, pedidos, ventas y estadísticas. También puede pedirlo por el canal de contacto.
       </p>
       <h2>Encargados</h2>
       <p>

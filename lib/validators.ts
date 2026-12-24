@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { cleanCode } from "./coupons";
 import { bogotaToday } from "./format";
+import { REPORT_REASONS } from "./reports";
 import { parseSchedule } from "./schedule";
 import { isValidSlug } from "./slug";
 import { STORE_FONT_KEYS } from "./store-font-keys";
@@ -66,6 +67,26 @@ export const changePasswordSchema = z
     path: ["new_password"],
     message: "La nueva contraseña debe ser distinta de la actual",
   });
+
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1, "Escribe tu contraseña"),
+  confirm: z
+    .string()
+    .trim()
+    .refine((v) => v.toUpperCase() === "ELIMINAR", "Escribe la palabra ELIMINAR"),
+});
+
+export const reportSchema = z
+  .object({
+    store_id: z.uuid(),
+    product_id: z
+      .uuid()
+      .optional()
+      .transform((v) => v ?? null),
+    reason: z.enum(REPORT_REASONS, { error: "Elige un motivo" }),
+    details: optionalText(500),
+  })
+  .refine((d) => d.reason !== "Otro motivo" || d.details, { path: ["details"], message: "Cuéntanos qué pasó" });
 
 export type DeliveryZone = { name: string; price: number };
 

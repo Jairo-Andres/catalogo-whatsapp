@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { notFound } from "next/navigation";
-import { BUCKET } from "@/lib/storage";
+import { after } from "next/server";
+import { reportError } from "@/lib/alerts";
+import { deleteStoreFiles } from "@/lib/storage";
 import { createClient, getSession } from "@/lib/supabase/server";
 
 async function assertAdmin() {
@@ -20,14 +22,23 @@ export async function updateStoreStatus(formData: FormData) {
   else if (op === "destacar") await supabase.from("stores").update({ featured: true }).eq("id", id);
   else if (op === "quitar-destacado") await supabase.from("stores").update({ featured: false }).eq("id", id);
   else if (op === "eliminar") {
-    // Borra también sus fotos del bucket (la tienda en cascada borra productos, eventos y ventas).
-    const paths: string[] = [];
-    for (const folder of ["productos", "marca"]) {
-      const { data: files } = await supabase.storage.from(BUCKET).list(`${id}/${folder}`, { limit: 1000 });
-      for (const f of files ?? []) paths.push(`${id}/${folder}/${f.name}`);
-    }
+    // La tienda borra en cascada productos, eventos y ventas; sus fotos se borran aparte.
     const { error } = await supabase.from("stores").delete().eq("id", id);
-    if (!error && paths.length) await supabase.storage.from(BUCKET).remove(paths);
+    if (!error) {
+      const failure = await deleteStoreFiles(supabase, id);
+      if (failure) after(() => reportError("fotos de una tienda eliminada", failure));
+    }
   }
   revalidatePath("/", "layout");
+}
+
+export async function setReportResolved(formData: FormData) {
+  await assertAdmin();
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("reports")
+    .update({ resolved: formData.get("resolved") === "true" })
+    .eq("id", String(formData.get("id") ?? ""));
+  if (error) after(() => reportError("marcar un reporte", error));
+  revalidatePath("/admin", "layout");
 }

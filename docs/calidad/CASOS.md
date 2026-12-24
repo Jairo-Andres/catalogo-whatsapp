@@ -69,6 +69,16 @@ Los casos principales, ligados a lo que el producto promete. La última columna 
 | CP-29 | P1        | El vendedor ya escribió el nombre y pide la sugerencia | Su texto queda igual   | `fotos`: la sugerencia llena solo los campos vacíos y no borra lo escrito                |
 | CP-30 | P2        | Se pide leer una foto de otra tienda o de otro sitio   | No se abre ni se envía | `unit`: no abre fotos de otra tienda ni de otro sitio                                    |
 
+## R8 · Quien usa el sitio puede avisar de un problema e irse con sus datos
+
+| Caso  | Prioridad | Situación y acción                                   | Resultado esperado                                    | Prueba                                                                       |
+| ----- | --------- | ---------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------- |
+| CP-31 | P1        | Un vendedor elimina su cuenta                        | Se borra todo lo suyo y nada de los demás             | `db`: borra la cuenta y todo lo de su tienda, y nada de las demás            |
+| CP-32 | P1        | Alguien usa una sesión abierta para borrar la cuenta | Pide la contraseña otra vez                           | `db`: exige sesión y contraseña escrita hace menos de 10 minutos             |
+| CP-33 | P1        | El vendedor que se fue intenta entrar                | No puede, y sus fotos ya no están                     | `e2e`: el vendedor elimina su cuenta: se van tienda, fotos y acceso          |
+| CP-34 | P2        | Un visitante reporta un producto                     | Le llega al administrador, sin datos de quien reporta | `e2e`: un visitante reporta un producto y el administrador lo marca revisado |
+| CP-35 | P2        | Alguien envía reportes en masa                       | Máximo 10 al día por tienda                           | `db`: máximo 10 al día por tienda, sin afectar a las demás                   |
+
 ## Contrato de la API pública
 
 La [colección de Postman](../api/postman.json) trae 14 casos: 5 correctos y 9 de error. Cada uno revisa el código HTTP y que la respuesta cumpla el [contrato](../api/openapi.json).

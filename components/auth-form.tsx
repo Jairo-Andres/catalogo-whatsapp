@@ -10,10 +10,12 @@ export function AuthForm({
   mode,
   next,
   initialError,
+  notice,
 }: {
   mode: "login" | "registro";
   next?: string;
   initialError?: string;
+  notice?: string;
 }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(
     mode === "login" ? signIn : signUp,
@@ -24,7 +26,7 @@ export function AuthForm({
 
   return (
     <form action={action} className="grid gap-4" noValidate>
-      <FormMessage error={state.error} />
+      <FormMessage error={state.error} success={notice} />
       {next && <input type="hidden" name="next" value={next} />}
       {mode === "registro" && (
         <Field label="Tu nombre" error={f.full_name}>

@@ -15,6 +15,7 @@ const BUNDLES = {
     "20261224000300_payments.sql",
   ],
   "supabase/produccion/20261226_sugerir_con_foto.sql": ["20261224000400_ai_suggestions.sql"],
+  "supabase/produccion/20261227_reportes_y_cuenta.sql": ["20261224000500_reports_and_account.sql"],
 };
 
 export const toProduction = (sql) =>

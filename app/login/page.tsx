@@ -16,6 +16,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <AuthForm
         mode="login"
         next={next}
+        notice={sp.cuenta === "eliminada" ? "Tu cuenta y tu tienda quedaron eliminadas." : undefined}
         initialError={
           sp.error === "enlace" ? "El enlace no es válido o ya se usó. Inicia sesión o regístrate de nuevo." : undefined
         }
