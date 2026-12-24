@@ -11,7 +11,7 @@ WORKDIR /app
 COPY --from=dependencias /app/node_modules ./node_modules
 COPY . .
 # Next incrusta las variables NEXT_PUBLIC_* al compilar: son públicas y van como argumentos.
-# Los secretos (CRON_SECRET, PAYMENTS_KEY, RESEND_API_KEY) se pasan solo al ejecutar.
+# Los secretos (CRON_SECRET, PAYMENTS_KEY, RESEND_API_KEY, ANTHROPIC_API_KEY) se pasan solo al ejecutar.
 ARG NEXT_PUBLIC_SUPABASE_URL
 ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 ARG NEXT_PUBLIC_SUPABASE_SCHEMA

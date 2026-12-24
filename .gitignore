@@ -55,3 +55,6 @@ supabase.env
 # capturas de la revisión visual del diseño
 /capturas-diseno/
 newman.xml
+
+# resultados de scripts/evaluar-ia.mjs
+/evaluacion-ia.json

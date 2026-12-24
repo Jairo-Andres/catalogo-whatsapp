@@ -5,7 +5,7 @@ export function describeError(error: unknown): string {
     typeof error === "string" ? [error] : [e?.code, e?.message, e?.digest].filter((x) => typeof x === "string" && x);
   return (parts.join(" · ") || "Error sin detalle")
     .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, "[correo]")
-    .replace(/\b(?:sb_|whsec_|mtw_|re_|eyJ)[\w.-]+/g, "[clave]")
+    .replace(/\b(?:sk-|sb_|whsec_|mtw_|re_|eyJ)[\w.-]+/g, "[clave]")
     .replace(/\+?\d[\d\s-]{6,}\d/g, "[número]")
     .replace(/\s+/g, " ")
     .trim()

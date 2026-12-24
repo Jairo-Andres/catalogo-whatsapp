@@ -60,6 +60,15 @@ Los casos principales, ligados a lo que el producto promete. La última columna 
 | CP-25 | P2        | Se corta la conexión al subir la foto        | Lo dice y deja intentar de nuevo       | `fotos`: si se corta la conexión al subir, lo dice y deja intentar de nuevo        |
 | CP-26 | P2        | Olvida la contraseña                         | La cambia con el enlace del correo     | `e2e`: recuperar la contraseña con el enlace del correo                            |
 
+## R7 · La IA ayuda sin gastar de más ni pisar lo escrito
+
+| Caso  | Prioridad | Situación y acción                                     | Resultado esperado     | Prueba                                                                                   |
+| ----- | --------- | ------------------------------------------------------ | ---------------------- | ---------------------------------------------------------------------------------------- |
+| CP-27 | P1        | Alguien pide sugerencias sin el secreto del servidor   | Se rechaza y no cuesta | `db`: hace falta la sesión del vendedor y también el secreto del servidor                |
+| CP-28 | P1        | Se llega al tope de dinero del mes                     | No se llama a la IA    | `db`: el tope de dinero del mes cuenta lo apartado y lo gastado, entre todas las tiendas |
+| CP-29 | P1        | El vendedor ya escribió el nombre y pide la sugerencia | Su texto queda igual   | `fotos`: la sugerencia llena solo los campos vacíos y no borra lo escrito                |
+| CP-30 | P2        | Se pide leer una foto de otra tienda o de otro sitio   | No se abre ni se envía | `unit`: no abre fotos de otra tienda ni de otro sitio                                    |
+
 ## Contrato de la API pública
 
 La [colección de Postman](../api/postman.json) trae 14 casos: 5 correctos y 9 de error. Cada uno revisa el código HTTP y que la respuesta cumpla el [contrato](../api/openapi.json).

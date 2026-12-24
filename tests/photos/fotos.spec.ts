@@ -247,6 +247,36 @@ test.describe("formulario de producto", () => {
     await expect(page.getByLabel("Porcentaje")).toHaveValue("20");
   });
 
+  test("la sugerencia llena solo los campos vacíos y no borra lo escrito", async ({ page }) => {
+    const button = page.getByRole("button", { name: "Llenar los datos con la foto" });
+    await expect(button).toBeDisabled(); // sin foto no hay nada que mirar
+    await fotoInput(page, 0).setInputFiles(fixture("captura.png"));
+    await expect(button).toBeEnabled({ timeout: 30_000 });
+    await page.getByLabel("Nombre").fill("Mi nombre");
+    await button.click();
+    await expect(page.getByLabel("Descripción")).toHaveValue("Descripción 1");
+    await expect(page.getByLabel(/^Categoría/)).toHaveValue("Categoría 1");
+    await expect(page.getByLabel("Nombre")).toHaveValue("Mi nombre");
+    await expect(page.getByText(/Dejamos igual lo que ya habías escrito/)).toBeVisible();
+
+    // Otra vez: cambia lo que puso la IA, no lo que tocó el vendedor.
+    await page.getByLabel(/^Categoría/).fill("Mi categoría");
+    await button.click();
+    await expect(page.getByLabel("Descripción")).toHaveValue("Descripción 2");
+    await expect(page.getByLabel(/^Categoría/)).toHaveValue("Mi categoría");
+  });
+
+  test("si la sugerencia falla, lo dice y el formulario sigue igual", async ({ page }) => {
+    await fotoInput(page, 0).setInputFiles(fixture("captura.png"));
+    const button = page.getByRole("button", { name: "Llenar los datos con la foto" });
+    await expect(button).toBeEnabled({ timeout: 30_000 });
+    await page.evaluate(() => (window.__suggestFails = true));
+    await button.click();
+    await expect(page.getByRole("alert")).toContainText("Escribe los datos a mano");
+    await expect(page.getByLabel("Nombre")).toHaveValue("");
+    await expect(button).toBeEnabled();
+  });
+
   test("axe: sin incumplimientos WCAG 2.2 A/AA en el formulario, también con error de foto", async ({ page }) => {
     // Sin la hoja de estilos de la app, contraste y tamaño de los botones no aplican aquí:
     // los revisa 02-accesibilidad sobre la app real.

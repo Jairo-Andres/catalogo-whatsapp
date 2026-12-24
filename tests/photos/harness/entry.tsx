@@ -35,6 +35,6 @@ const product =
 createRoot(document.getElementById("app")!).render(
   <main style={{ maxWidth: 480, margin: "0 auto", padding: 16 }}>
     <h1>Producto</h1>
-    <ProductForm storeId="t1" product={product} categories={[]} />
+    <ProductForm storeId="t1" product={product} categories={[]} canSuggest />
   </main>,
 );

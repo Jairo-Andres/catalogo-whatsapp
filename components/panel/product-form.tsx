@@ -11,6 +11,7 @@ import { readRows, toRows, type Variant } from "@/lib/variants";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/field";
 import { ImageUpload } from "./image-upload";
+import { PhotoSuggest } from "./photo-suggest";
 import { VariantsEditor } from "./variants-editor";
 
 export type ProductInput = {
@@ -34,13 +35,15 @@ type FormProps = {
   product?: ProductInput;
   /** Las que ya usa la tienda, para sugerirlas. */
   categories: string[];
+  /** ¿Este sitio tiene activadas las sugerencias con IA? */
+  canSuggest: boolean;
 };
 
 /**
  * Formulario de producto con borrador: si Chrome recarga la página (en celulares con poca memoria
  * pasa al abrir la cámara o la galería), se recupera lo escrito y las fotos ya subidas.
  */
-export function ProductForm({ storeId, product, categories }: FormProps) {
+export function ProductForm({ storeId, product, categories, canSuggest }: FormProps) {
   const key = draftKey(storeId, product?.id);
   const [draft, setDraft] = useState<ProductDraft | null>(null);
   const [wasDiscarded, setWasDiscarded] = useState(false);
@@ -60,6 +63,7 @@ export function ProductForm({ storeId, product, categories }: FormProps) {
       storeId={storeId}
       product={product}
       categories={categories}
+      canSuggest={canSuggest}
       draft={draft}
       draftStorageKey={key}
       wasDiscarded={wasDiscarded}
@@ -75,6 +79,7 @@ function ProductFormFields({
   storeId,
   product,
   categories,
+  canSuggest,
   draft,
   draftStorageKey,
   wasDiscarded,
@@ -110,6 +115,8 @@ function ProductFormFields({
       initialImages.reduce((last, url, i) => (url ? i + 1 : last), 0),
     ),
   );
+
+  const [mainPhoto, setMainPhoto] = useState(initialImages[0]);
 
   // El bloque de descuento empieza cerrado, salvo que el producto ya tenga uno.
   const [hasDiscountAtStart] = useState(() => salePrice !== "");
@@ -170,7 +177,10 @@ function ProductFormFields({
               name={name}
               label={i === 0 ? "Foto principal" : `Foto ${i + 1}`}
               defaultUrl={initialImages[i] ?? null}
-              onUrlChange={persistDraft}
+              onUrlChange={(url) => {
+                if (i === 0) setMainPhoto(url);
+                persistDraft();
+              }}
             />
           ))}
           {photoSlots < IMAGE_FIELDS.length && (
@@ -184,6 +194,7 @@ function ProductFormFields({
             </Button>
           )}
         </div>
+        {canSuggest && <PhotoSuggest formRef={formRef} photoUrl={mainPhoto} onFilled={persistDraft} />}
       </div>
 
       <Field label="Nombre" error={f.name}>

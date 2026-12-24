@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { login, MAIL_URL, PASSWORD, register, saveState, sql } from "./helpers";
@@ -699,4 +700,41 @@ test("categoría, cupón y horario: el cliente filtra y paga con descuento", asy
     )
     .toEqual([{ coupon_code: "DIEZ10", discount: "2400", total: "21600" }]);
   await ctx.close();
+});
+
+test("la foto llena nombre, descripción y categoría, y queda medido si se publicó igual", async ({ page, browser }) => {
+  const hash = createHash("sha256").update("secreto-solo-para-las-pruebas-de-navegador").digest("hex");
+  await sql(
+    `insert into private.worker_config (secret_hash) values ($1)
+     on conflict (id) do update set secret_hash = excluded.secret_hash`,
+    [hash],
+  );
+  await login(page, seller, "/panel/productos/nuevo");
+  await page
+    .locator('input[type="file"]:not([capture])')
+    .setInputFiles(path.resolve(__dirname, ".fixtures/foto-2.png"));
+  await expect(page.getByText(/Foto lista/)).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Llenar los datos con la foto" }).click();
+  await expect(page.getByLabel("Nombre")).toHaveValue("Torta rosada sugerida", { timeout: 20_000 });
+  await expect(page.getByLabel("Descripción")).toHaveValue("Torta redonda de color rosado.");
+  await expect(page.getByLabel(/^Categoría/)).toHaveValue("Tortas");
+  await page.screenshot({ path: "test-results/capturas/sugerencia-con-foto.png", fullPage: true });
+  await page.getByLabel("Descripción").fill("La cambié antes de publicar.");
+  await page.getByLabel("Precio (COP)").fill("45000");
+  await page.getByRole("button", { name: "Publicar producto" }).click();
+  await expect(page).toHaveURL(/guardado=nuevo/);
+
+  const rows = await sql(
+    `select status, kept_name, kept_description, kept_category from private.ai_suggestions where store_id = $1`,
+    [storeId],
+  );
+  expect(rows).toEqual([{ status: "lista", kept_name: true, kept_description: false, kept_category: true }]);
+
+  const ctx = await browser.newContext();
+  const p = await ctx.newPage();
+  await login(p, admin, "/admin");
+  await expect(p.getByRole("region", { name: "Sugerencias con IA, 30 días" })).toContainText("US$ 0,01");
+  await ctx.close();
+  // Las pruebas de accesibilidad que siguen esperan el catálogo como estaba.
+  await sql("delete from public.products where store_id = $1 and name = 'Torta rosada sugerida'", [storeId]);
 });

@@ -15,6 +15,7 @@ Los riesgos se ordenaron por daño y probabilidad. Cada nivel de prueba existe p
 | Un webhook sirve para entrar a redes internas                                             | Alto  | Unitarias de destinos: solo https, puerto 443 e IP pública          |
 | Una integración ajena se rompe por un cambio en la API                                    | Medio | Contrato: OpenAPI generado del código y colección de Postman        |
 | Alguien no puede comprar por usar teclado, lector o celular                               | Medio | axe WCAG 2.2 A/AA a 390 y 1280 px, en claro y oscuro                |
+| La IA gasta sin control o pisa lo que escribió el vendedor                                | Medio | Base de datos: cupo y tope; navegador: solo campos vacíos           |
 | La foto del celular no sube                                                               | Medio | Navegador real con fotos de 12 y 50 MP, giradas y con cortes de red |
 | Producción difiere del entorno de pruebas ([ERROR-001](ERROR-001-visitas-sin-guardar.md)) | Alto  | Revisión diaria en producción y lista de salida                     |
 
@@ -56,6 +57,7 @@ Los riesgos se ordenaron por daño y probabilidad. Cada nivel de prueba existe p
 ## Qué no está cubierto
 
 - **Un pago real en el ambiente de pruebas de Wompi.** Hoy se simula su servidor.
+- **Aciertos de la IA.** El medidor está listo ([IA.md](../IA.md)), pero falta una clave para correrlo.
 - **Correos con un dominio real.** Se comprueban contra un buzón local.
 - **Archivos reales de Shopify y WooCommerce.** Los ejemplos siguen su documentación.
 - **Meta Commerce Manager y Google Merchant Center** leyendo el catálogo.

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { createClient, getSession } from "@/lib/supabase/server";
 import { moveInOrder, sortOrderChanges } from "@/lib/reorder";
 import { LIMITS } from "@/lib/site";
@@ -91,6 +92,11 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     if (error) {
       return { error: "El producto se guardó, pero no pudimos guardar la categoría.", values: { ...raw, id } };
     }
+  }
+
+  // ¿Publicó lo que propuso la IA tal cual? Es solo una medida: si falla, el producto ya está guardado.
+  if (z.uuid().safeParse(raw.ai_suggestion).success) {
+    await supabase.rpc("rate_ai_suggestion", { p_id: raw.ai_suggestion, p_product_id: id });
   }
 
   // Fotos: se reemplaza la lista solo si cambió (orden incluido); la posición 0 es la principal.

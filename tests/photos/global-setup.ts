@@ -16,6 +16,7 @@ export const PORT = 4319;
 const STUBS: Record<string, string> = {
   "lib/supabase/client": path.join(__dirname, "harness/stubs/supabase-client.ts"),
   "lib/actions/products": path.join(__dirname, "harness/stubs/products-action.ts"),
+  "lib/actions/suggest": path.join(__dirname, "harness/stubs/suggest-action.ts"),
   "next/link": path.join(__dirname, "harness/stubs/next-link.tsx"),
 };
 

@@ -33,6 +33,11 @@ export default function PrivacidadPage() {
           Si conecta Wompi para cobrar: sus llaves, guardadas cifradas, y el valor, la fecha, el estado y el número de
           transacción de cada pago.
         </li>
+        <li>
+          Si usa “Llenar los datos con la foto”: la foto principal del producto y los nombres de sus categorías se
+          envían a Anthropic para proponer los textos. Pasa solo cuando toca ese botón. Guardamos lo que se propuso y si
+          lo dejó igual, para saber qué tan bien funciona.
+        </li>
       </ul>
       <p>
         Finalidad: crear y mostrar la tienda, permitir que los clientes hagan pedidos y mostrar estadísticas al
@@ -64,6 +69,10 @@ export default function PrivacidadPage() {
         <li>Visitas: 90 días.</li>
         <li>Pedidos entregados o cancelados: 12 meses. Las ventas de la tienda se conservan sin datos del cliente.</li>
         <li>Historial de envíos a otras herramientas y de avisos por correo: 30 días.</li>
+        <li>
+          Sugerencias hechas con la foto: 90 días. Anthropic conserva lo que recibe según su propia política, hasta 30
+          días en condiciones normales.
+        </li>
       </ul>
       <h2>Derechos</h2>
       <p>
@@ -73,7 +82,7 @@ export default function PrivacidadPage() {
       <h2>Encargados</h2>
       <p>
         Los datos se alojan en Supabase (base de datos, autenticación y fotos) y el sitio en Vercel. Los correos a los
-        vendedores se envían con Resend.
+        vendedores se envían con Resend. Las sugerencias con la foto las genera Anthropic, fuera de Colombia.
       </p>
     </LegalPage>
   );

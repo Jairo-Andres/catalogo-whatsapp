@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ProductForm } from "@/components/panel/product-form";
 import { DeleteProduct } from "@/components/panel/delete-product";
+import { aiReady } from "@/lib/ai/config";
 import { requireStore } from "@/lib/auth";
 import { categoriesOf, getProduct, getStoreProducts } from "@/lib/queries";
 
@@ -14,7 +15,7 @@ export default async function EditarProductoPage({ params }: PageProps<"/panel/p
   return (
     <div className="grid max-w-2xl gap-6">
       <h1 className="ja-display text-3xl">Editar producto</h1>
-      <ProductForm storeId={store.id} product={product} categories={categoriesOf(all)} />
+      <ProductForm storeId={store.id} product={product} categories={categoriesOf(all)} canSuggest={aiReady()} />
       <DeleteProduct id={product.id} name={product.name} />
     </div>
   );
