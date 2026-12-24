@@ -4,7 +4,8 @@ import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { markSold, setProductStatus, type SoldState } from "@/lib/actions/products";
 import { Check, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/field";
+import { Input, Select } from "@/components/ui/field";
+import { variantLabel, type Variant } from "@/lib/variants";
 
 type Status = "disponible" | "agotado" | "vendido";
 
@@ -46,6 +47,7 @@ export function MarkSold({
   isUnique,
   disabled,
   sold = false,
+  variants = [],
 }: {
   id: string;
   name: string;
@@ -54,6 +56,7 @@ export function MarkSold({
   disabled: boolean;
   /** El producto ya está vendido (estado "vendido"): el botón queda marcado. */
   sold?: boolean;
+  variants?: Variant[];
 }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<SoldState, FormData>(async (prev, fd) => {
@@ -64,6 +67,7 @@ export function MarkSold({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const qtyId = useId();
+  const variantFieldId = useId();
 
   useEffect(() => {
     const d = dialogRef.current;
@@ -118,6 +122,24 @@ export function MarkSold({
           </h2>
           <p className="text-fg-muted">{name}</p>
           <input type="hidden" name="id" value={id} />
+          {variants.length > 0 && (
+            <div className="grid gap-1.5">
+              <label htmlFor={variantFieldId} className="font-bold">
+                ¿Cuál vendiste?
+              </label>
+              <Select id={variantFieldId} name="variant" required defaultValue="">
+                <option value="" disabled>
+                  Elige una opción
+                </option>
+                {variants.map((v) => (
+                  <option key={v.id} value={v.id} disabled={v.stock === 0}>
+                    {variantLabel(v)}
+                    {v.stock !== null && ` (quedan ${v.stock})`}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
           {isUnique ? (
             <input type="hidden" name="quantity" value="1" />
           ) : (

@@ -11,6 +11,8 @@ export function AddToCart({
   productId,
   name,
   unitPrice,
+  variantId,
+  onBeforeAdd,
   size = "sm",
   className,
 }: {
@@ -18,6 +20,9 @@ export function AddToCart({
   productId: string;
   name: string;
   unitPrice: number;
+  variantId?: string;
+  /** Devuelve false para no agregar (falta elegir algo). */
+  onBeforeAdd?: () => boolean;
   size?: "sm" | "lg";
   className?: string;
 }) {
@@ -29,7 +34,8 @@ export function AddToCart({
         size={size}
         className={className}
         onClick={() => {
-          const r = add(storeId, { productId, name, unitPrice });
+          if (onBeforeAdd && !onBeforeAdd()) return setMsg("");
+          const r = add(storeId, { productId, variantId, name, unitPrice });
           setMsg(
             r === "full"
               ? `El carrito admite hasta ${LIMITS.cartDistinctItems} productos distintos.`

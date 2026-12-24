@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Pencil, Plus } from "lucide-react";
+import { FileUp, Pencil, Plus } from "lucide-react";
 import { MoveButtons } from "@/components/panel/move-buttons";
 import { MarkSold, StatusSelect } from "@/components/panel/product-row-actions";
 import { ButtonLink, buttonClass } from "@/components/ui/button";
@@ -32,9 +32,14 @@ export default async function ProductosPage({ searchParams }: PageProps<"/panel/
             {products.length} de {LIMITS.productsPerStore} del plan gratis.
           </p>
         </div>
-        <ButtonLink href="/panel/productos/nuevo">
-          <Plus aria-hidden="true" className="size-5" /> Nuevo producto
-        </ButtonLink>
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink href="/panel/productos/importar" variant="secondary">
+            <FileUp aria-hidden="true" className="size-5" /> Importar
+          </ButtonLink>
+          <ButtonLink href="/panel/productos/nuevo">
+            <Plus aria-hidden="true" className="size-5" /> Nuevo producto
+          </ButtonLink>
+        </div>
       </div>
       {saved && <FormMessage success={saved} />}
 
@@ -44,6 +49,9 @@ export default async function ProductosPage({ searchParams }: PageProps<"/panel/
           <p className="text-fg-muted">Sube el primero: toma menos de un minuto.</p>
           <Link href="/panel/productos/nuevo" className={buttonClass("primary")}>
             Subir mi primer producto
+          </Link>
+          <Link href="/panel/productos/importar" className="min-h-11 content-center font-bold underline">
+            Ya los tengo en Shopify, WooCommerce o Excel
           </Link>
         </div>
       ) : (
@@ -74,6 +82,12 @@ export default async function ProductosPage({ searchParams }: PageProps<"/panel/
                       <strong>{formatCOP(p.price)}</strong>
                     )}
                     {p.stock !== null && <span className="text-fg-muted"> · Stock {p.stock}</span>}
+                    {p.variants.length > 0 && (
+                      <span className="text-fg-muted">
+                        {" "}
+                        · {p.variants.length} {p.variants.length === 1 ? "opción" : "opciones"}
+                      </span>
+                    )}
                     {p.is_unique && <span className="text-fg-muted"> · Único</span>}
                   </p>
                 </div>
@@ -84,6 +98,7 @@ export default async function ProductosPage({ searchParams }: PageProps<"/panel/
                     name={p.name}
                     stock={p.stock}
                     isUnique={p.is_unique}
+                    variants={p.variants}
                     sold={p.status === "vendido"}
                     disabled={p.stock !== null && p.stock === 0}
                   />

@@ -1,18 +1,16 @@
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/page-shell";
 import { CartBar } from "@/components/store/cart-bar";
-import { effectivePrice } from "@/lib/format";
 import { getPublicProducts, getStoreBySlug } from "@/lib/public-store";
 import { siteUrl } from "@/lib/site";
+import { cartCatalog } from "@/lib/variants";
 
 export default async function StoreLayout({ children, params }: LayoutProps<"/[slug]">) {
   const { slug } = await params;
   const store = await getStoreBySlug(slug);
   if (!store) notFound();
   const products = await getPublicProducts(store.id);
-  const catalog = Object.fromEntries(
-    products.map((p) => [p.id, { name: p.name, unitPrice: effectivePrice(p), available: p.status === "disponible" }]),
-  );
+  const catalog = cartCatalog(products);
   return (
     <PageShell>
       {store.status !== "activa" && (

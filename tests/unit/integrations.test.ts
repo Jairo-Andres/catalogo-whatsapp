@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { NEXT_STATUS, ORDER_STATUSES, isOrderStatus, orderReference } from "@/lib/orders";
 import { buildProductFeed } from "@/lib/product-feed";
 import type { ProductRow } from "@/lib/queries";
-import { deliver, isPublicIp, safeLookup, signature, webhookUrlError } from "@/lib/webhooks/deliver";
+import { deliver, isPublicIp, safeLookup, signature, publicUrlError } from "@/lib/webhooks/deliver";
 import { buildOrderMessage } from "@/lib/whatsapp";
 
 describe("código del pedido", () => {
@@ -68,8 +68,8 @@ describe("webhooks: destinos seguros", () => {
     "https://user:pass@ejemplo.com",
     "https://ejemplo.com:8443/x",
     "nada",
-  ])("rechaza %s", (url) => expect(webhookUrlError(url)).not.toBeNull());
-  it("acepta una dirección pública", () => expect(webhookUrlError("https://hooks.ejemplo.com/a?b=c")).toBeNull());
+  ])("rechaza %s", (url) => expect(publicUrlError(url)).not.toBeNull());
+  it("acepta una dirección pública", () => expect(publicUrlError("https://hooks.ejemplo.com/a?b=c")).toBeNull());
 
   it("rechaza al conectar un nombre que resuelve a la red interna", async () => {
     const err = await new Promise<Error | null>((r) => safeLookup("localhost", {}, (e) => r(e)));
@@ -143,6 +143,7 @@ describe("catálogo para Meta y Google", () => {
     status: "disponible",
     image_url: "https://x.test/1.webp",
     images: ["https://x.test/1.webp"],
+    variants: [],
     ...o,
   });
   const store = { name: "Café & Más", slug: "cafe", description: null };

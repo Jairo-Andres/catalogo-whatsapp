@@ -50,6 +50,12 @@ export default function PrivacidadPage() {
         <li>El carrito se guarda en el navegador de cada cliente.</li>
         <li>Los vendedores usan cookies de sesión para mantener la cuenta abierta.</li>
       </ul>
+      <h2>Cuánto tiempo guardamos los datos</h2>
+      <ul>
+        <li>Visitas: 90 días.</li>
+        <li>Pedidos entregados o cancelados: 12 meses. Las ventas de la tienda se conservan sin datos del cliente.</li>
+        <li>Historial de envíos a otras herramientas: 30 días.</li>
+      </ul>
       <h2>Derechos</h2>
       <p>
         Puedes conocer, actualizar, rectificar y pedir la eliminación de tus datos, y revocar la autorización. El

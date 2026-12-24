@@ -16,6 +16,7 @@ export function siteUrl(): string {
 /** Límites del MVP (decisión pendiente 3: valores sugeridos, ajustables). */
 export const LIMITS = {
   productsPerStore: 60,
+  variantsPerProduct: 30,
   cartDistinctItems: 30,
   cartQtyPerItem: 99,
   imagesPerProduct: 3,

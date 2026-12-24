@@ -25,18 +25,25 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
   const { store } = await requireStore("/panel");
   const days = (await searchParams).dias === "7" ? 7 : 30;
   const supabase = await createClient();
-  const [{ data: summary }, { data: byDay }, { data: topRaw }, { data: months }, { count: newOrders }] =
-    await Promise.all([
-      supabase.rpc("store_summary", { p_store_id: store.id }),
-      supabase.rpc("stats_by_day", { p_store_id: store.id, p_days: days }),
-      supabase.rpc("stats_top_products", { p_store_id: store.id, p_days: 30 }),
-      supabase.rpc("stats_sales_by_month", { p_store_id: store.id, p_months: 6 }),
-      supabase
-        .from("orders")
-        .select("id", { count: "exact", head: true })
-        .eq("store_id", store.id)
-        .eq("status", "nuevo"),
-    ]);
+  const [
+    { data: summary },
+    { data: byDay },
+    { data: topRaw },
+    { data: months },
+    { count: newOrders },
+    { count: pausedHooks },
+  ] = await Promise.all([
+    supabase.rpc("store_summary", { p_store_id: store.id }),
+    supabase.rpc("stats_by_day", { p_store_id: store.id, p_days: days }),
+    supabase.rpc("stats_top_products", { p_store_id: store.id, p_days: 30 }),
+    supabase.rpc("stats_sales_by_month", { p_store_id: store.id, p_months: 6 }),
+    supabase.from("orders").select("id", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "nuevo"),
+    supabase
+      .from("webhook_endpoints")
+      .select("id", { count: "exact", head: true })
+      .eq("store_id", store.id)
+      .not("paused_at", "is", null),
+  ]);
   const short = (t: string) => ([...t].length > 16 ? `${[...t].slice(0, 15).join("")}…` : t);
   const topOrders = [...(topRaw ?? [])]
     .filter((t) => Number(t.in_orders) > 0)
@@ -77,6 +84,14 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
             {newOrders === 1 ? "Tienes 1 pedido nuevo" : `Tienes ${newOrders} pedidos nuevos`}
           </Link>{" "}
           <span className="text-fg-muted">por confirmar.</span>
+        </p>
+      )}
+      {!!pausedHooks && (
+        <p role="note" className="rounded-md bg-status-warn-bg p-4 text-status-warn">
+          <Link href="/panel/integraciones" className="font-bold underline underline-offset-4">
+            {pausedHooks === 1 ? "Un webhook está pausado" : `${pausedHooks} webhooks están pausados`}
+          </Link>{" "}
+          porque sus envíos fallaron varias veces seguidas.
         </p>
       )}
       <section aria-label="Cifras principales" className="grid grid-cols-2 gap-3 lg:grid-cols-4">

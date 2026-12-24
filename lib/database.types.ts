@@ -54,9 +54,9 @@ isOneToOne: false
                   Update: { "created_at"?: string,"id"?: string,"key_hash"?: string,"last_used_at"?: string | null,"name"?: string,"prefix"?: string,"scopes"?: (string)[],"store_id"?: string,"window_count"?: number,"window_start"?: string }
                   Relationships: [{ foreignKeyName: "api_keys_store_id_fkey"; columns: ["store_id"]; isOneToOne: false; referencedRelation: "stores"; referencedColumns: ["id"] }]
                 },"order_items": {
-                  Row: { "id": string,"order_id": string,"position": number,"product_id": string | null,"product_name": string,"quantity": number,"stock_taken": boolean,"unit_price": number }
-                  Insert: { "id"?: string,"order_id": string,"position"?: number,"product_id"?: string | null,"product_name": string,"quantity": number,"stock_taken"?: boolean,"unit_price": number }
-                  Update: { "id"?: string,"order_id"?: string,"position"?: number,"product_id"?: string | null,"product_name"?: string,"quantity"?: number,"stock_taken"?: boolean,"unit_price"?: number }
+                  Row: { "id": string,"order_id": string,"position": number,"product_id": string | null,"product_name": string,"quantity": number,"stock_taken": boolean,"unit_price": number,"variant_id": string | null }
+                  Insert: { "id"?: string,"order_id": string,"position"?: number,"product_id"?: string | null,"product_name": string,"quantity": number,"stock_taken"?: boolean,"unit_price": number,"variant_id"?: string | null }
+                  Update: { "id"?: string,"order_id"?: string,"position"?: number,"product_id"?: string | null,"product_name"?: string,"quantity"?: number,"stock_taken"?: boolean,"unit_price"?: number,"variant_id"?: string | null }
                   Relationships: [{ foreignKeyName: "order_items_order_id_fkey"; columns: ["order_id"]; isOneToOne: false; referencedRelation: "orders"; referencedColumns: ["id"] },{ foreignKeyName: "order_items_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] }]
                 },"orders": {
                   Row: { "created_at": string,"delivery": string | null,"id": string,"reference": string,"source": string,"status": Database["public"]['Enums']["order_status"],"store_id": string,"total": number,"updated_at": string,"visitor_id": string }
@@ -69,7 +69,7 @@ isOneToOne: false
                   Update: { "attempts"?: number,"claimed_at"?: string | null,"created_at"?: string,"delivered_at"?: string | null,"endpoint_id"?: string,"event_type"?: string,"id"?: string,"last_error"?: string | null,"next_attempt_at"?: string,"payload"?: Json,"response_status"?: number | null,"status"?: Database["public"]['Enums']["webhook_delivery_status"],"store_id"?: string }
                   Relationships: [{ foreignKeyName: "webhook_deliveries_endpoint_id_fkey"; columns: ["endpoint_id"]; isOneToOne: false; referencedRelation: "webhook_endpoints"; referencedColumns: ["id"] },{ foreignKeyName: "webhook_deliveries_store_id_fkey"; columns: ["store_id"]; isOneToOne: false; referencedRelation: "stores"; referencedColumns: ["id"] }]
                 },"webhook_endpoints": {
-                  Row: { "active": boolean,"created_at": string,"events": (string)[],"id": string,"store_id": string,"url": string }
+                  Row: { "active": boolean,"created_at": string,"events": (string)[],"failures": number,"id": string,"paused_at": string | null,"store_id": string,"url": string }
                   Insert: { "active"?: boolean,"created_at"?: string,"events": (string)[],"id"?: string,"store_id": string,"url": string }
                   Update: { "active"?: boolean,"created_at"?: string,"events"?: (string)[],"id"?: string,"store_id"?: string,"url"?: string }
                   Relationships: [{ foreignKeyName: "webhook_endpoints_store_id_fkey"; columns: ["store_id"]; isOneToOne: false; referencedRelation: "stores"; referencedColumns: ["id"] }]
@@ -111,15 +111,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"product_variants": {
+                  Row: { "color": string,"id": string,"position": number,"price": number | null,"product_id": string,"size": string,"stock": number | null }
+                  Insert: { "color"?: string,"id"?: string,"position"?: number,"price"?: number | null,"product_id": string,"size"?: string,"stock"?: number | null }
+                  Update: { "color"?: string,"id"?: string,"position"?: number,"price"?: number | null,"product_id"?: string,"size"?: string,"stock"?: number | null }
+                  Relationships: [{ foreignKeyName: "product_variants_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] }]
                 },"products": {
                   Row: {
-                    "category_id": string | null,"created_at": string,"description": string | null,"id": string,"is_unique": boolean,"name": string,"price": number,"sale_price": number | null,"sort_order": number,"status": Database["public"]['Enums']["product_status"],"stock": number | null,"store_id": string,"updated_at": string
+                    "category_id": string | null,"created_at": string,"description": string | null,"external_id": string | null,"id": string,"is_unique": boolean,"name": string,"price": number,"sale_price": number | null,"sort_order": number,"status": Database["public"]['Enums']["product_status"],"stock": number | null,"store_id": string,"updated_at": string
                   }
                   Insert: {
-                    "category_id"?: string | null,"created_at"?: string,"description"?: string | null,"id"?: string,"is_unique"?: boolean,"name": string,"price": number,"sale_price"?: number | null,"sort_order"?: number,"status"?: Database["public"]['Enums']["product_status"],"stock"?: number | null,"store_id": string,"updated_at"?: string
+                    "category_id"?: string | null,"created_at"?: string,"description"?: string | null,"external_id"?: string | null,"id"?: string,"is_unique"?: boolean,"name": string,"price": number,"sale_price"?: number | null,"sort_order"?: number,"status"?: Database["public"]['Enums']["product_status"],"stock"?: number | null,"store_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "category_id"?: string | null,"created_at"?: string,"description"?: string | null,"id"?: string,"is_unique"?: boolean,"name"?: string,"price"?: number,"sale_price"?: number | null,"sort_order"?: number,"status"?: Database["public"]['Enums']["product_status"],"stock"?: number | null,"store_id"?: string,"updated_at"?: string
+                    "category_id"?: string | null,"created_at"?: string,"description"?: string | null,"external_id"?: string | null,"id"?: string,"is_unique"?: boolean,"name"?: string,"price"?: number,"sale_price"?: number | null,"sort_order"?: number,"status"?: Database["public"]['Enums']["product_status"],"stock"?: number | null,"store_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -269,8 +274,11 @@ isOneToOne: true
 "set_order_status": { Args: { "p_order_id": string,"p_status": Database["public"]['Enums']["order_status"] }; Returns: undefined },
 "test_webhook": { Args: { "p_endpoint_id": string }; Returns: undefined },
 "mark_product_sold":
-{ Args: { "p_product_id": string,"p_quantity"?: number }; Returns: undefined
+{ Args: { "p_product_id": string,"p_quantity"?: number,"p_variant_id"?: string }; Returns: undefined
                            },
+"save_product_variants": { Args: { "p_product_id": string,"p_variants": Json }; Returns: undefined },
+"import_products": { Args: { "p_items": Json }; Returns: Json },
+"cleanup_old_data": { Args: { "p_secret": string }; Returns: Json },
 "stats_by_day":
 { Args: { "p_days"?: number,"p_store_id": string }; Returns: {
               "day": string,"order_clicks": number,"visitors": number

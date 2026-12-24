@@ -1,0 +1,4 @@
+﻿codigo;nombre;descripcion;precio;precio_oferta;stock;talla;color;fotos
+CAM-01;Camiseta básica;Algodón, corte recto;40000;32000;5;M;Negro;https://ejemplo.com/camiseta.jpg
+CAM-01;;;;;3;L;Negro;
+TOR-01;Torta de chocolate;Para 10 personas;48000;;;;;

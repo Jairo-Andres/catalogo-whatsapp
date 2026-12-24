@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { OrderActions } from "@/components/panel/order-actions";
 import { ORDER_STATUS, StatusBadge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button";
 import { requireStore } from "@/lib/auth";
 import { formatCOP, formatDateTime } from "@/lib/format";
 import { isOrderStatus, ORDER_STATUSES } from "@/lib/orders";
@@ -8,12 +10,20 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Pedidos" };
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 20;
 
 export default async function PedidosPage({ searchParams }: PageProps<"/panel/pedidos">) {
   const { store } = await requireStore("/panel/pedidos");
-  const { estado } = await searchParams;
+  const { estado, pagina } = await searchParams;
   const filter = isOrderStatus(estado) ? estado : null;
+  const page = Math.min(Math.max(1, Math.trunc(Number(pagina)) || 1), 1000);
+  const start = (page - 1) * PAGE_SIZE;
+  const href = (n: number) => {
+    const q = new URLSearchParams();
+    if (filter) q.set("estado", filter);
+    if (n > 1) q.set("pagina", String(n));
+    return `/panel/pedidos${q.size ? `?${q}` : ""}`;
+  };
   const supabase = await createClient();
   let query = supabase
     .from("orders")
@@ -22,10 +32,12 @@ export default async function PedidosPage({ searchParams }: PageProps<"/panel/pe
     )
     .eq("store_id", store.id)
     .order("created_at", { ascending: false })
-    .limit(PAGE_SIZE);
+    .order("id")
+    .range(start, start + PAGE_SIZE); // uno de más: dice si hay otra página
   if (filter) query = query.eq("status", filter);
   const { data, error } = await query;
-  const orders = data ?? [];
+  const orders = (data ?? []).slice(0, PAGE_SIZE);
+  const hasNext = (data ?? []).length > PAGE_SIZE;
 
   return (
     <div className="grid gap-6">
@@ -54,9 +66,11 @@ export default async function PedidosPage({ searchParams }: PageProps<"/panel/pe
         </p>
       ) : orders.length === 0 ? (
         <p className="ja-card text-fg-muted">
-          {filter
-            ? "No hay pedidos en este estado."
-            : "Aún no hay pedidos. Aparecerán aquí cuando un cliente toque “Pedir por WhatsApp”."}
+          {page > 1
+            ? "No hay más pedidos."
+            : filter
+              ? "No hay pedidos en este estado."
+              : "Aún no hay pedidos. Aparecerán aquí cuando un cliente toque “Pedir por WhatsApp”."}
         </p>
       ) : (
         <ul className="grid gap-4">
@@ -91,10 +105,24 @@ export default async function PedidosPage({ searchParams }: PageProps<"/panel/pe
           ))}
         </ul>
       )}
-      {orders.length === PAGE_SIZE && (
-        <p className="text-sm text-fg-muted">
-          Se muestran los {PAGE_SIZE} más recientes. Filtra por estado para ver otros.
-        </p>
+      {!error && (page > 1 || hasNext) && (
+        <nav aria-label="Páginas de pedidos" className="flex items-center justify-between gap-3">
+          {page > 1 ? (
+            <ButtonLink href={href(page - 1)} variant="secondary" size="sm">
+              <ArrowLeft aria-hidden="true" className="size-4" /> Más recientes
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          <span className="font-mono text-sm text-fg-muted">Página {page}</span>
+          {hasNext ? (
+            <ButtonLink href={href(page + 1)} variant="secondary" size="sm">
+              Más antiguos <ArrowRight aria-hidden="true" className="size-4" />
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+        </nav>
       )}
     </div>
   );

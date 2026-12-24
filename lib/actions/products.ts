@@ -7,6 +7,7 @@ import { moveInOrder, sortOrderChanges } from "@/lib/reorder";
 import { LIMITS } from "@/lib/site";
 import { BUCKET, isOwnStorageUrl, storagePath } from "@/lib/storage";
 import { fieldErrors, productSchema } from "@/lib/validators";
+import { parseVariants } from "@/lib/variants";
 import type { FormState } from "./store";
 
 async function myStore() {
@@ -40,12 +41,22 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     return { fields: { stock: "Un producto único tiene stock 1 o vacío" }, values: raw };
   }
 
+  const parsedVariants = parseVariants(raw.variants);
+  if ("error" in parsedVariants) return { fields: { variants: parsedVariants.error }, values: raw };
+  const { variants } = parsedVariants;
+  if (data.is_unique && variants.length) {
+    return { fields: { variants: "Un producto único no lleva tallas ni colores" }, values: raw };
+  }
+  // Con tallas o colores, el stock del producto lo suma la base.
+  const { stock, ...withoutStock } = data;
+  const row = variants.length ? withoutStock : { ...withoutStock, stock };
+
   const supabase = await createClient();
   let id = productId;
   if (id) {
     const { error, count } = await supabase
       .from("products")
-      .update(data, { count: "exact" })
+      .update(row, { count: "exact" })
       .eq("id", id)
       .eq("store_id", store.id);
     if (error || count === 0) return { error: "No pudimos guardar el producto.", values: raw };
@@ -59,11 +70,20 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
     }
     const { data: created, error } = await supabase
       .from("products")
-      .insert({ ...data, store_id: store.id })
+      .insert({ ...row, store_id: store.id })
       .select("id")
       .single();
     if (error || !created) return { error: "No pudimos crear el producto.", values: raw };
     id = created.id;
+  }
+
+  if (productId || variants.length) {
+    const { error } = await supabase.rpc("save_product_variants", { p_product_id: id, p_variants: variants });
+    if (error) {
+      const reason = error.code === "22023" ? `${error.message}.` : "No pudimos guardar las tallas y colores.";
+      // Con el id, volver a enviar el formulario edita este producto en vez de crear otro.
+      return { error: `El producto se guardó, pero faltan sus opciones. ${reason}`, values: { ...raw, id } };
+    }
   }
 
   // Fotos: se reemplaza la lista solo si cambió (orden incluido); la posición 0 es la principal.
@@ -79,7 +99,7 @@ export async function saveProduct(_prev: FormState, formData: FormData): Promise
       const { error } = await supabase
         .from("product_images")
         .insert(images.map((url, position) => ({ product_id: id, url, position })));
-      if (error) return { error: "El producto se guardó, pero no pudimos guardar las fotos.", values: raw };
+      if (error) return { error: "El producto se guardó, pero no pudimos guardar las fotos.", values: { ...raw, id } };
     }
     // Borrar del Storage las fotos que ya no se usan, para no gastar espacio.
     const stale = oldImages.filter((u) => !images.includes(u) && isOwnStorageUrl(u, store.id));
@@ -113,9 +133,13 @@ export async function markSold(_prev: SoldState, formData: FormData): Promise<So
   if (!Number.isInteger(quantity) || quantity < 1)
     return { error: "La cantidad debe ser un número entero mayor que 0." };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("mark_product_sold", { p_product_id: id, p_quantity: quantity });
+  const { error } = await supabase.rpc("mark_product_sold", {
+    p_product_id: id,
+    p_quantity: quantity,
+    p_variant_id: String(formData.get("variant") ?? "") || undefined,
+  });
   if (error) {
-    const known = ["supera el stock", "ya está vendido", "se vende de a 1", "entre 1 y 10000"];
+    const known = ["supera el stock", "ya está vendido", "se vende de a 1", "entre 1 y 10000", "Elige la talla"];
     return { error: known.some((k) => error.message.includes(k)) ? error.message : "No pudimos registrar la venta." };
   }
   revalidateStore(store.slug);

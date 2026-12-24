@@ -7,17 +7,25 @@ export function Price({
   salePrice,
   size = "md",
   muted = false,
+  from = false,
 }: {
   price: number;
   salePrice: number | null;
   size?: "md" | "lg";
   muted?: boolean;
+  /** Hay varios precios según la talla o el color: se muestra "Desde". */
+  from?: boolean;
 }) {
   const pct = discountPercent(price, salePrice);
   const big = size === "lg" ? "text-2xl" : "text-lg";
   const tone = muted ? "text-fg-muted" : undefined;
   if (pct === null || salePrice === null) {
-    return <p className={cn("mt-price", big, tone)}>{formatCOP(price)}</p>;
+    return (
+      <p className={cn("mt-price", big, tone)}>
+        {from && <span className="block font-body text-xs font-normal text-fg-muted">Desde </span>}
+        {formatCOP(price)}
+      </p>
+    );
   }
   return (
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1">

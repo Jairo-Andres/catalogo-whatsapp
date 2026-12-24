@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MapPin, MessageCircle } from "lucide-react";
+import { MapPin, MessageCircle, Search } from "lucide-react";
 import { Shape } from "@/components/decor";
 import { storeFont } from "@/lib/store-fonts";
 import { ProductCard } from "@/components/store/product-card";
 import { TrackView } from "@/components/store/track-view";
 import { getPublicProducts, getStoreBySlug } from "@/lib/public-store";
+import { matchesSearch } from "@/lib/search";
 import { whatsappLink } from "@/lib/whatsapp";
+import { Button } from "@/components/ui/button";
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const store = await getStoreBySlug((await params).slug);
@@ -30,10 +32,13 @@ export async function generateMetadata({ params }: PageProps<"/[slug]">): Promis
   };
 }
 
-export default async function StorePage({ params }: PageProps<"/[slug]">) {
+export default async function StorePage({ params, searchParams }: PageProps<"/[slug]">) {
   const store = await getStoreBySlug((await params).slug);
   if (!store) notFound();
-  const products = await getPublicProducts(store.id);
+  const all = await getPublicProducts(store.id);
+  const { q } = await searchParams;
+  const query = typeof q === "string" ? q.trim().slice(0, 40) : "";
+  const products = all.filter((p) => matchesSearch(`${p.name} ${p.description ?? ""}`, query));
   const look = storeFont(store.font);
   const initials = store.name
     .split(/\s+/)
@@ -58,9 +63,9 @@ export default async function StorePage({ params }: PageProps<"/[slug]">) {
             />
           )}
           <Shape kind="sphere-q" bob="fast" className="right-[22%] top-5 hidden size-16 sm:block" />
-          <Shape kind="cube-d" bob="slow" className="right-6 top-8 size-14 sm:size-20" />
+          <Shape kind="cube-d" bob="slow" className="right-6 top-8 hidden size-20 sm:block" />
           <Shape kind="sphere-b" className="bottom-8 right-[14%] hidden size-12 sm:block" />
-          <div className="mx-auto grid max-w-6xl gap-5 px-5 py-8 sm:px-10 sm:py-12">
+          <div className="mx-auto grid max-w-6xl gap-4 px-5 py-6 sm:gap-5 sm:px-10 sm:py-12">
             <nav aria-label="Migas de pan">
               <ol className="flex flex-wrap gap-2 font-mono text-xs uppercase tracking-[0.12em]">
                 <li>
@@ -76,8 +81,8 @@ export default async function StorePage({ params }: PageProps<"/[slug]">) {
                 </li>
               </ol>
             </nav>
-            <div className="grid gap-5 sm:grid-cols-[auto_1fr] sm:items-center">
-              <div className="size-24 overflow-hidden rounded-3xl shadow-lg sm:size-28">
+            <div className="grid grid-cols-[auto_1fr] items-center gap-4 sm:gap-5">
+              <div className="size-16 overflow-hidden rounded-2xl shadow-lg sm:size-28 sm:rounded-3xl">
                 {store.logo_url ? (
                   <Image
                     src={store.logo_url}
@@ -88,7 +93,7 @@ export default async function StorePage({ params }: PageProps<"/[slug]">) {
                   />
                 ) : (
                   <div
-                    className="mt-icon-tile mt-icon-tile--q size-full rounded-3xl font-display text-3xl font-black"
+                    className="mt-icon-tile mt-icon-tile--q size-full rounded-none font-display text-2xl font-black sm:text-3xl"
                     aria-hidden="true"
                   >
                     {initials}
@@ -96,7 +101,7 @@ export default async function StorePage({ params }: PageProps<"/[slug]">) {
                 )}
               </div>
               <div className="grid min-w-0 gap-3">
-                <h1 id="tienda-titulo" className="ja-display break-words text-4xl sm:text-6xl" style={look.title}>
+                <h1 id="tienda-titulo" className="ja-display break-words text-3xl sm:text-6xl" style={look.title}>
                   {store.name}
                 </h1>
                 {(store.category || store.city) && (
@@ -138,9 +143,36 @@ export default async function StorePage({ params }: PageProps<"/[slug]">) {
           </h2>
           <p className="font-mono text-sm text-fg-muted">
             {products.length} {products.length === 1 ? "producto" : "productos"}
+            {query && ` con “${query}”`}
           </p>
         </div>
-        {products.length === 0 ? (
+        {(all.length > 8 || query) && (
+          <form action={`/${store.slug}`} role="search" className="mb-6 flex max-w-xl gap-2">
+            <label htmlFor="buscar-producto" className="sr-only">
+              Buscar en esta tienda
+            </label>
+            <input
+              id="buscar-producto"
+              name="q"
+              type="search"
+              maxLength={40}
+              defaultValue={query}
+              placeholder="Buscar en esta tienda"
+              className="field-input min-w-0"
+            />
+            <Button type="submit" variant="secondary">
+              <Search aria-hidden="true" className="size-5" /> Buscar
+            </Button>
+          </form>
+        )}
+        {products.length === 0 && query ? (
+          <p className="mt-card text-fg-muted">
+            No encontramos “{query}”.{" "}
+            <Link href={`/${store.slug}`} className="font-bold text-fg underline underline-offset-4">
+              Ver todos los productos
+            </Link>
+          </p>
+        ) : products.length === 0 ? (
           <p className="mt-card text-fg-muted">Esta tienda todavía no ha publicado productos.</p>
         ) : (
           <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">

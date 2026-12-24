@@ -1,17 +1,8 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import {
-  compressToWebp,
-  errorText,
-  imageExtension,
-  isHeic,
-  photoErrorMessage,
-  readIntoMemory,
-  type PhotoStage,
-} from "@/lib/images";
-import { createClient } from "@/lib/supabase/client";
-import { BUCKET } from "@/lib/storage";
+import { compressToWebp, errorText, isHeic, photoErrorMessage, readIntoMemory, type PhotoStage } from "@/lib/images";
+import { uploadPhoto } from "@/lib/upload-photo";
 import { Button } from "@/components/ui/button";
 
 type Props = {
@@ -107,24 +98,7 @@ export function ImageUpload({
       // 3. Subir; si falla la red, se reintenta una vez.
       try {
         setStatus("Subiendo…");
-        // randomUUID solo existe en https/localhost; en otro caso basta un nombre aleatorio.
-        const fileId =
-          typeof crypto.randomUUID === "function"
-            ? crypto.randomUUID()
-            : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-        const path = `${storeId}/${folder}/${fileId}.${imageExtension(image.type)}`;
-        const supabase = createClient();
-        const upload = () =>
-          supabase.storage
-            .from(BUCKET)
-            .upload(path, image, { contentType: image.type, cacheControl: "31536000", upsert: false });
-        let { error: upErr } = await upload();
-        if (upErr && /fetch|network/i.test(upErr.message)) {
-          await new Promise((r) => setTimeout(r, 1000));
-          ({ error: upErr } = await upload());
-        }
-        if (upErr) throw upErr;
-        changeUrl(supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl);
+        changeUrl(await uploadPhoto(storeId, folder, image));
         setStatus(`Foto lista (${Math.round(image.size / 1024)} KB, antes ${Math.round(picked.size / 1024)} KB).`);
       } catch (err) {
         fail("upload", err, info);

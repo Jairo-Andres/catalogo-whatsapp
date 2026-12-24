@@ -6,11 +6,13 @@ import { AddToCart } from "@/components/store/add-to-cart";
 import { Price } from "@/components/store/price";
 import { ProductGallery } from "@/components/store/product-gallery";
 import { TrackView } from "@/components/store/track-view";
+import { VariantPicker } from "@/components/store/variant-picker";
 import { PRODUCT_STATUS } from "@/components/ui/badge";
 import { effectivePrice, formatCOP } from "@/lib/format";
 import { getProduct } from "@/lib/queries";
 import { getStoreBySlug } from "@/lib/public-store";
 import { siteUrl } from "@/lib/site";
+import { displayPrice, priceFrom } from "@/lib/variants";
 import { whatsappLink } from "@/lib/whatsapp";
 
 async function load(params: PageProps<"/[slug]/[productId]">["params"]) {
@@ -26,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/[slug]/[productId
   if (!data) return { title: "Producto no encontrado" };
   const { store, product } = data;
   const description =
-    `${formatCOP(effectivePrice(product))} en ${store.name}. ${product.description ?? "Pide por WhatsApp."}`.slice(
+    `${priceFrom(product).varies ? "Desde " : ""}${formatCOP(priceFrom(product).from)} en ${store.name}. ${product.description ?? "Pide por WhatsApp."}`.slice(
       0,
       200,
     );
@@ -82,10 +84,11 @@ export default async function ProductPage({ params }: PageProps<"/[slug]/[produc
         />
         <div className="mt-card grid content-start gap-4 sm:p-8">
           <h1 className="ja-display text-3xl sm:text-4xl">{product.name}</h1>
-          <Price price={product.price} salePrice={product.sale_price} size="lg" />
+          <Price {...displayPrice(product)} size="lg" />
           {!available && <span className={`mt-badge mt-badge--${status.tone} w-fit`}>{status.label}</span>}
           {product.description && <p className="whitespace-pre-line">{product.description}</p>}
-          {available && (
+          {available && product.variants.length > 0 && <VariantPicker storeId={store.id} product={product} />}
+          {available && product.variants.length === 0 && (
             <AddToCart
               storeId={store.id}
               productId={product.id}

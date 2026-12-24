@@ -12,7 +12,9 @@ const schema = z.object({
   entrega: z.enum(["domicilio", "recoger"]).nullable(),
   origen: z.string().max(20),
   productos: z
-    .array(z.object({ id: z.uuid(), cantidad: z.int().min(1).max(LIMITS.cartQtyPerItem) }))
+    .array(
+      z.object({ id: z.uuid(), variante: z.uuid().optional(), cantidad: z.int().min(1).max(LIMITS.cartQtyPerItem) }),
+    )
     .min(1)
     .max(LIMITS.cartDistinctItems),
 });
@@ -25,7 +27,7 @@ export async function POST(request: Request) {
   const { data, error } = await createAnonClient().rpc("create_order", {
     p_store_id: p.tienda,
     p_reference: p.referencia,
-    p_items: p.productos.map((i) => ({ product_id: i.id, quantity: i.cantidad })),
+    p_items: p.productos.map((i) => ({ product_id: i.id, variant_id: i.variante, quantity: i.cantidad })),
     p_visitor_id: p.visitante,
     p_delivery: p.entrega ?? undefined,
     p_source: p.origen,

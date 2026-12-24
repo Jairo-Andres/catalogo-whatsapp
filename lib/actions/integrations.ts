@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { createClient, getSession } from "@/lib/supabase/server";
-import { webhookUrlError } from "@/lib/webhooks/deliver";
+import { publicUrlError } from "@/lib/webhooks/deliver";
 import { dispatchPending } from "@/lib/webhooks/dispatch";
 
 /** secret: se muestra una sola vez, justo después de crearlo. */
@@ -26,7 +26,7 @@ export async function createWebhook(_prev: IntegrationState, fd: FormData): Prom
   const supabase = await ownerClient();
   const url = String(fd.get("url") ?? "").trim();
   const events = fd.getAll("events").map(String);
-  const invalid = webhookUrlError(url);
+  const invalid = publicUrlError(url);
   if (invalid) return { error: invalid };
   if (!events.length) return { error: "Elige al menos un evento." };
   const { data, error } = await supabase.rpc("create_webhook", { p_url: url, p_events: events });

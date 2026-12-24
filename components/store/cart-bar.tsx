@@ -6,10 +6,11 @@ import { getSource, getVisitorId, track } from "@/lib/analytics";
 import { formatCOP } from "@/lib/format";
 import { orderReference } from "@/lib/orders";
 import { buildOrderMessage, whatsappLink } from "@/lib/whatsapp";
-import { emptyCart, useCart } from "@/stores/cart";
+import { emptyCart, lineKey, useCart } from "@/stores/cart";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/field";
 
+/** Por línea: el id del producto, o "producto:variante" si tiene tallas o colores. */
 type Catalog = Record<string, { name: string; unitPrice: number; available: boolean }>;
 type Props = {
   store: {
@@ -57,8 +58,9 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
   const lines = useMemo(
     () =>
       cart.items
-        .filter((i) => catalog[i.productId]?.available)
-        .map((i) => ({ ...i, name: catalog[i.productId].name, unitPrice: catalog[i.productId].unitPrice })),
+        .map((i) => ({ ...i, key: lineKey(i) }))
+        .filter((i) => catalog[i.key]?.available)
+        .map((i) => ({ ...i, name: catalog[i.key].name, unitPrice: catalog[i.key].unitPrice })),
     [cart.items, catalog],
   );
   const dropped = cart.items.length - lines.length;
@@ -78,7 +80,7 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
           store.id,
           cart.nonce ?? "",
           orderDelivery,
-          lines.map((l) => [l.productId, l.quantity, l.unitPrice]),
+          lines.map((l) => [l.key, l.quantity, l.unitPrice]),
         ]),
       ),
     [seed, store.id, cart.nonce, orderDelivery, lines],
@@ -110,11 +112,11 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
         visitante: getVisitorId(),
         entrega: orderDelivery,
         origen: getSource(),
-        productos: lines.map((l) => ({ id: l.productId, cantidad: l.quantity })),
+        productos: lines.map((l) => ({ id: l.productId, variante: l.variantId, cantidad: l.quantity })),
       }),
     }).catch(() => {});
     void track(store.id, "clic_pedir");
-    for (const l of lines) void track(store.id, "producto_en_pedido", l.productId);
+    for (const id of new Set(lines.map((l) => l.productId))) void track(store.id, "producto_en_pedido", id);
   }
 
   if (!hydrated || (count === 0 && !open)) return null;
@@ -178,10 +180,7 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
 
           <ul className="grid gap-3">
             {lines.map((l) => (
-              <li
-                key={l.productId}
-                className="grid grid-cols-[1fr_auto] items-center gap-2 border-b border-border pb-3"
-              >
+              <li key={l.key} className="grid grid-cols-[1fr_auto] items-center gap-2 border-b border-border pb-3">
                 <div className="min-w-0">
                   <p className="font-bold">{l.name}</p>
                   <p className="ja-num text-sm text-fg-muted">
@@ -193,7 +192,7 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
                     variant="secondary"
                     size="sm"
                     className="px-2"
-                    onClick={() => setQuantity(store.id, l.productId, l.quantity - 1)}
+                    onClick={() => setQuantity(store.id, l.key, l.quantity - 1)}
                   >
                     <Minus aria-hidden="true" className="size-4" />
                     <span className="sr-only">Quitar uno de {l.name}</span>
@@ -205,12 +204,12 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
                     variant="secondary"
                     size="sm"
                     className="px-2"
-                    onClick={() => setQuantity(store.id, l.productId, l.quantity + 1)}
+                    onClick={() => setQuantity(store.id, l.key, l.quantity + 1)}
                   >
                     <Plus aria-hidden="true" className="size-4" />
                     <span className="sr-only">Agregar uno de {l.name}</span>
                   </Button>
-                  <Button variant="ghost" size="sm" className="px-2" onClick={() => remove(store.id, l.productId)}>
+                  <Button variant="ghost" size="sm" className="px-2" onClick={() => remove(store.id, l.key)}>
                     <Trash2 aria-hidden="true" className="size-4" />
                     <span className="sr-only">Eliminar {l.name}</span>
                   </Button>

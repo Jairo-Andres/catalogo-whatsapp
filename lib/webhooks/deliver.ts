@@ -42,7 +42,7 @@ export function isPublicIp(ip: string): boolean {
 }
 
 /** Valida la forma de la URL. La IP se comprueba al conectar (ver safeLookup). */
-export function webhookUrlError(raw: string): string | null {
+export function publicUrlError(raw: string): string | null {
   let url: URL;
   try {
     url = new URL(raw);
@@ -85,7 +85,7 @@ export type Delivery = { id: string; url: string; secret: string; event_type: st
 export type DeliveryResult = { ok: boolean; status: number | null; error: string | null };
 
 export function deliver(d: Delivery, send: typeof request = request): Promise<DeliveryResult> {
-  const invalid = webhookUrlError(d.url);
+  const invalid = publicUrlError(d.url);
   if (invalid) return Promise.resolve({ ok: false, status: null, error: invalid });
   const body = JSON.stringify(d.payload);
   return new Promise((resolve) => {

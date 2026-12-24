@@ -27,6 +27,7 @@ const product =
         is_unique: false,
         status: "disponible" as const,
         images: ["https://abc.supabase.co/storage/v1/object/public/catalogo/t1/productos/a.webp"],
+        variants: [],
       }
     : undefined;
 

@@ -87,6 +87,7 @@ for (const vp of VIEWPORTS) {
         "/panel/productos",
         "/panel/productos/nuevo",
         `/panel/productos/${s.productId}`,
+        "/panel/productos/importar",
         "/panel/tienda",
         "/panel/ventas",
         "/panel/pedidos",

@@ -9,6 +9,28 @@ export function workerSecret(): string | null {
 }
 
 /**
+ * Borra visitas de más de 90 días y pedidos cerrados de más de 12 meses (las ventas se quedan).
+ * La base borra por tandas; aquí se repite un número fijo de veces y mañana sigue si falta.
+ */
+export async function cleanupOldData(maxRounds = 10): Promise<{ visitas: number; pedidos: number } | null> {
+  const secret = workerSecret();
+  if (!secret) return null;
+  const total = { visitas: 0, pedidos: 0 };
+  for (let i = 0; i < maxRounds; i++) {
+    const { data, error } = await createAnonClient().rpc("cleanup_old_data", { p_secret: secret });
+    if (error) {
+      console.error("limpieza: no se pudo completar", error.code);
+      return null;
+    }
+    const r = data as { visitas: number; pedidos: number; pendiente: boolean };
+    total.visitas += r.visitas;
+    total.pedidos += r.pedidos;
+    if (!r.pendiente) break;
+  }
+  return total;
+}
+
+/**
  * Envía lo que esté pendiente. Se llama con after() tras cada cambio (envío casi inmediato)
  * y desde el cron (reintentos). Nunca lanza: un webhook caído no afecta un pedido.
  */

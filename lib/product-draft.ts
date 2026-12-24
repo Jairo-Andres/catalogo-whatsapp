@@ -21,6 +21,7 @@ export const DRAFT_FIELDS = [
   "image_url",
   "image_url_2",
   "image_url_3",
+  "variants",
 ] as const;
 
 export function draftKey(storeId: string, productId?: string | null): string {

@@ -4,7 +4,12 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { LIMITS } from "@/lib/site";
 
-export type CartItem = { productId: string; name: string; unitPrice: number; quantity: number };
+export type CartItem = { productId: string; variantId?: string; name: string; unitPrice: number; quantity: number };
+
+/** Identifica una línea del carrito: el mismo producto en dos tallas son dos líneas. */
+export const lineKey = (i: { productId: string; variantId?: string }) =>
+  i.variantId ? `${i.productId}:${i.variantId}` : i.productId;
+
 type StoreCart = {
   items: CartItem[];
   customerName: string;
@@ -16,8 +21,8 @@ type StoreCart = {
 type CartState = {
   carts: Record<string, StoreCart>;
   add: (storeId: string, item: Omit<CartItem, "quantity">) => "ok" | "full";
-  setQuantity: (storeId: string, productId: string, quantity: number) => void;
-  remove: (storeId: string, productId: string) => void;
+  setQuantity: (storeId: string, key: string, quantity: number) => void;
+  remove: (storeId: string, key: string) => void;
   setInfo: (storeId: string, info: Partial<Omit<StoreCart, "items">>) => void;
   clear: (storeId: string) => void;
 };
@@ -33,26 +38,27 @@ export const useCart = create<CartState>()(
       carts: {},
       add: (storeId, item) => {
         const cart = get().carts[storeId] ?? empty;
-        const existing = cart.items.find((i) => i.productId === item.productId);
+        const key = lineKey(item);
+        const existing = cart.items.find((i) => lineKey(i) === key);
         if (!existing && cart.items.length >= LIMITS.cartDistinctItems) return "full";
         const items = existing
           ? cart.items.map((i) =>
-              i.productId === item.productId ? { ...i, quantity: Math.min(i.quantity + 1, LIMITS.cartQtyPerItem) } : i,
+              lineKey(i) === key ? { ...i, quantity: Math.min(i.quantity + 1, LIMITS.cartQtyPerItem) } : i,
             )
           : [...cart.items, { ...item, quantity: 1 }];
         set({ carts: { ...get().carts, [storeId]: { ...cart, items, nonce: cart.nonce ?? newNonce() } } });
         return "ok";
       },
-      setQuantity: (storeId, productId, quantity) => {
+      setQuantity: (storeId, key, quantity) => {
         const cart = get().carts[storeId] ?? empty;
         const q = Math.max(0, Math.min(Math.floor(quantity), LIMITS.cartQtyPerItem));
         const items =
           q === 0
-            ? cart.items.filter((i) => i.productId !== productId)
-            : cart.items.map((i) => (i.productId === productId ? { ...i, quantity: q } : i));
+            ? cart.items.filter((i) => lineKey(i) !== key)
+            : cart.items.map((i) => (lineKey(i) === key ? { ...i, quantity: q } : i));
         set({ carts: { ...get().carts, [storeId]: { ...cart, items } } });
       },
-      remove: (storeId, productId) => get().setQuantity(storeId, productId, 0),
+      remove: (storeId, key) => get().setQuantity(storeId, key, 0),
       setInfo: (storeId, info) => {
         const cart = get().carts[storeId] ?? empty;
         set({ carts: { ...get().carts, [storeId]: { ...cart, ...info } } });

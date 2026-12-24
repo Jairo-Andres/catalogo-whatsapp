@@ -7,9 +7,11 @@ import type { FormState } from "@/lib/actions/store";
 import { discountPercent, formatCOP, salePriceFromPercent } from "@/lib/format";
 import { clearDraft, draftKey, formToDraft, loadDraft, saveDraft, type ProductDraft } from "@/lib/product-draft";
 import { LIMITS } from "@/lib/site";
+import { readRows, toRows, type Variant } from "@/lib/variants";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/field";
 import { ImageUpload } from "./image-upload";
+import { VariantsEditor } from "./variants-editor";
 
 export type ProductInput = {
   id: string;
@@ -21,6 +23,7 @@ export type ProductInput = {
   is_unique: boolean;
   status: "disponible" | "agotado" | "vendido";
   images: string[];
+  variants: Variant[];
 };
 
 const IMAGE_FIELDS = ["image_url", "image_url_2", "image_url_3"] as const;
@@ -89,6 +92,8 @@ function ProductFormFields({
       : null;
   const [percent, setPercent] = useState(initialPct ? String(initialPct) : "");
   const [isUnique, setIsUnique] = useState(v ? v.is_unique === "on" : Boolean(product?.is_unique));
+  const [variants, setVariants] = useState(() => (v ? readRows(v.variants) : toRows(product?.variants ?? [])));
+  const variantStock = variants.some((r) => r.stock === "") ? null : variants.reduce((n, r) => n + Number(r.stock), 0);
   // Fotos: se muestra la principal y un botón para agregar más; al editar, tantos espacios como fotos haya.
   const initialImages = IMAGE_FIELDS.map((name, i) => (v ? v[name] || null : (product?.images[i] ?? null)));
   const [photoSlots, setPhotoSlots] = useState(() =>
@@ -139,7 +144,7 @@ function ProductFormFields({
           uses y vuelve a intentarlo.
         </p>
       )}
-      {product && <input type="hidden" name="id" value={product.id} />}
+      {(product || state.values?.id) && <input type="hidden" name="id" value={product?.id ?? state.values?.id} />}
 
       <div className="grid gap-2">
         <h2 className="font-bold">
@@ -276,19 +281,39 @@ function ProductFormFields({
         </div>
       </details>
 
+      <VariantsEditor
+        rows={variants}
+        error={f.variants}
+        onChange={(rows) => {
+          setVariants(rows);
+          if (rows.length) setIsUnique(false);
+          persistDraft();
+        }}
+      />
+
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Stock" error={f.stock} optional hint="Déjalo vacío si no llevas control de unidades.">
-          {({ id, describedBy, invalid }) => (
-            <Input
-              id={id}
-              name="stock"
-              inputMode="numeric"
-              defaultValue={v?.stock ?? product?.stock ?? ""}
-              aria-describedby={describedBy}
-              aria-invalid={invalid}
-            />
-          )}
-        </Field>
+        {variants.length > 0 ? (
+          <div className="grid content-start gap-1.5">
+            <p className="font-bold">Stock</p>
+            <p className="text-fg-muted">
+              {variantStock === null ? "Sin control de unidades" : `${variantStock} en total`}: se suma de las tallas y
+              colores.
+            </p>
+          </div>
+        ) : (
+          <Field label="Stock" error={f.stock} optional hint="Déjalo vacío si no llevas control de unidades.">
+            {({ id, describedBy, invalid }) => (
+              <Input
+                id={id}
+                name="stock"
+                inputMode="numeric"
+                defaultValue={v?.stock ?? product?.stock ?? ""}
+                aria-describedby={describedBy}
+                aria-invalid={invalid}
+              />
+            )}
+          </Field>
+        )}
         <Field label="Estado" error={f.status}>
           {({ id, describedBy }) => (
             <Select
@@ -310,13 +335,14 @@ function ProductFormFields({
           type="checkbox"
           name="is_unique"
           checked={isUnique}
+          disabled={variants.length > 0}
           onChange={(e) => setIsUnique(e.target.checked)}
           className="mt-1 size-5 shrink-0 accent-[var(--color-accent)]"
         />
         <span>
           <span className="font-bold">Es un producto único</span>
           <span className="block text-sm text-fg-muted">
-            Por ejemplo una artesanía o ropa de segunda. Al venderlo pasa a “Vendido”.
+            Por ejemplo una artesanía o ropa de segunda. Al venderlo pasa a “Vendido”. No lleva tallas ni colores.
           </span>
         </span>
       </label>

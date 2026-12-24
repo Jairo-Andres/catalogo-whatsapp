@@ -52,7 +52,7 @@ export default async function TiendasPage({ searchParams }: PageProps<"/tiendas"
           {stores.length} {stores.length === 1 ? "tienda" : "tiendas"}
         </p>
         {stores.length > 0 && (
-          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
             {stores.map((s, i) => (
               <StoreCard key={s.slug} store={s} index={i} />
             ))}

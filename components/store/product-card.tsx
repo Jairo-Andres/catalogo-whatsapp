@@ -2,8 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ProductRow } from "@/lib/queries";
 import { effectivePrice } from "@/lib/format";
+import { displayPrice } from "@/lib/variants";
 import { PRODUCT_STATUS } from "@/components/ui/badge";
 import { ShapePair, tileClass } from "@/components/decor";
+import { ButtonLink } from "@/components/ui/button";
 import { AddToCart } from "./add-to-cart";
 import { Price } from "./price";
 
@@ -50,8 +52,12 @@ export function ProductCard({
         </h3>
       </Link>
       <div className="mt-auto grid gap-3 px-4 pb-4 pt-2">
-        <Price price={product.price} salePrice={product.sale_price} muted={!available} />
-        {available ? (
+        <Price {...displayPrice(product)} muted={!available} />
+        {available && product.variants.length > 0 ? (
+          <ButtonLink href={`/${slug}/${product.id}`} variant="secondary" size="sm" className="w-full">
+            Elegir opción<span className="sr-only"> de {product.name}</span>
+          </ButtonLink>
+        ) : available ? (
           <AddToCart
             storeId={storeId}
             productId={product.id}

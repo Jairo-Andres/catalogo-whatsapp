@@ -1,8 +1,9 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import type { Variant } from "@/lib/variants";
 
 export const PRODUCT_FIELDS =
-  "id, name, description, price, sale_price, stock, is_unique, status, sort_order, created_at, product_images(url, position)";
+  "id, name, description, price, sale_price, stock, is_unique, status, sort_order, created_at, product_images(url, position), product_variants(id, size, color, price, stock, position)";
 
 export type ProductRow = {
   id: string;
@@ -17,14 +18,17 @@ export type ProductRow = {
   image_url: string | null;
   /** Hasta 3 fotos, en orden. */
   images: string[];
+  /** Tallas y colores, en orden. Vacío si el producto no tiene. */
+  variants: Variant[];
 };
 
-type RawProduct = Omit<ProductRow, "image_url" | "images"> & {
+type RawProduct = Omit<ProductRow, "image_url" | "images" | "variants"> & {
   product_images: { url: string; position: number }[] | null;
+  product_variants: (Variant & { position: number })[] | null;
 };
 
 export function toProductRow(p: RawProduct): ProductRow {
-  const { product_images, ...rest } = p;
+  const { product_images, product_variants, ...rest } = p;
   const images = [...(product_images ?? [])].sort((a, b) => a.position - b.position).map((i) => i.url);
   return {
     ...rest,
@@ -32,6 +36,15 @@ export function toProductRow(p: RawProduct): ProductRow {
     sale_price: rest.sale_price == null ? null : Number(rest.sale_price),
     image_url: images[0] ?? null,
     images,
+    variants: [...(product_variants ?? [])]
+      .sort((a, b) => a.position - b.position)
+      .map(({ id, size, color, price, stock }) => ({
+        id,
+        size,
+        color,
+        price: price == null ? null : Number(price),
+        stock,
+      })),
   };
 }
 

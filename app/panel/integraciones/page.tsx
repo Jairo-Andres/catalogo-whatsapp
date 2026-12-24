@@ -16,7 +16,11 @@ export default async function IntegracionesPage() {
   const { store } = await requireStore("/panel/integraciones");
   const supabase = await createClient();
   const [webhooks, deliveries, keys] = await Promise.all([
-    supabase.from("webhook_endpoints").select("id, url, events, active").eq("store_id", store.id).order("created_at"),
+    supabase
+      .from("webhook_endpoints")
+      .select("id, url, events, active, paused_at")
+      .eq("store_id", store.id)
+      .order("created_at"),
     supabase
       .from("webhook_deliveries")
       .select("id, event_type, status, attempts, last_error, created_at")
@@ -81,6 +85,12 @@ export default async function IntegracionesPage() {
                 <p className="text-sm text-fg-muted">
                   {w.active ? "Activo" : "Pausado"} · {w.events.map((e) => labelOf(WEBHOOK_EVENTS, e)).join(", ")}
                 </p>
+                {w.paused_at && (
+                  <p role="note" className="rounded-md bg-status-warn-bg p-3 text-status-warn">
+                    Lo pausamos el {formatDateTime(w.paused_at)} porque fallaron 5 envíos seguidos. Revisa la dirección,
+                    envía una prueba y actívalo de nuevo: lo pendiente se enviará.
+                  </p>
+                )}
                 <div className="flex flex-wrap gap-2">
                   <ActionButton id={w.id} op="probar" about={w.url}>
                     Enviar prueba
