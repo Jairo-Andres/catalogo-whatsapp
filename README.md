@@ -6,6 +6,8 @@
 
 [Ver el sitio](https://catalogo-whatsapp-sandy.vercel.app) · [Abrir una tienda](https://catalogo-whatsapp-sandy.vercel.app/urbana-studio) · [API](https://catalogo-whatsapp-sandy.vercel.app/api/docs) · [English](#english)
 
+<img src="docs/capturas/inicio.png" alt="Portada de MiTiendaW: una cuadra de barrio ilustrada y un pedido nuevo que llega a la repostería">
+
 | Tienda en el celular                                                                                                                        | Panel del vendedor                                                                                                         |
 | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | <img src="docs/capturas/tienda-celular.png" width="260" alt="Tienda de ejemplo en un celular, con productos, precios y botón para agregar"> | <img src="docs/capturas/panel.png" width="560" alt="Panel del vendedor con visitas, pedidos y ventas de los últimos días"> |

@@ -26,6 +26,11 @@
   --mt-soft-hover: #d5e2fa;
 
   /* Fondo de fotos y tarjetas sin foto */
+  --mt-chat-bg: #efe9df;
+  --baldosa-0: #fff1d6; /* piso de baldosas */
+  --baldosa-1: #1959d1;
+  --baldosa-2: #f2b705;
+  --baldosa-3: #c2185b;
   --mt-tile-1: #f9d6e2;
   --mt-tile-2: #d6e3fb;
   --mt-tile-3: #fbe9c4;
@@ -55,6 +60,11 @@
     --mt-inset: var(--color-surface-2);
     --mt-soft: #22304d;
     --mt-soft-hover: #2b3d62;
+    --mt-chat-bg: #0b0d10;
+    --baldosa-0: #2b2f3a;
+    --baldosa-1: #17439b;
+    --baldosa-2: #b98a0a;
+    --baldosa-3: #8a1c48;
     --mt-tile-1: #3d2430;
     --mt-tile-2: #1f2a44;
     --mt-tile-3: #3a3020;
@@ -78,6 +88,11 @@
   --mt-inset: var(--color-surface-2);
   --mt-soft: #22304d;
   --mt-soft-hover: #2b3d62;
+  --mt-chat-bg: #0b0d10;
+  --baldosa-0: #2b2f3a;
+  --baldosa-1: #17439b;
+  --baldosa-2: #b98a0a;
+  --baldosa-3: #8a1c48;
   --mt-tile-1: #3d2430;
   --mt-tile-2: #1f2a44;
   --mt-tile-3: #3a3020;
@@ -365,6 +380,219 @@
     white-space: nowrap;
   }
 
+  /* ---- La cuadra ilustrada: de día en la portada, de noche en el cierre ---- */
+  .mt-calle {
+    --cielo: var(--mt-wall);
+    --oscuro: 0%;
+    --luz: 0;
+    --estrellas: 0;
+    --nubes: 0.9;
+    --k-astro: #ffd23f;
+    --k-monte1: #3f7be8;
+    --k-monte2: #2c9a6b;
+    --k-vidrio: #cfe3fb;
+    --k-vidrio2: #a9c8ee;
+    --k-vitrina: #ffe3a0;
+    --k-coral: color-mix(in srgb, #ef7350, #0b1638 var(--oscuro));
+    --k-rosa: color-mix(in srgb, #f59bbd, #0b1638 var(--oscuro));
+    --k-crema: color-mix(in srgb, #fff1d6, #0b1638 var(--oscuro));
+    --k-sol: color-mix(in srgb, #f7c325, #0b1638 var(--oscuro));
+    --k-menta: color-mix(in srgb, #8ed9b8, #0b1638 var(--oscuro));
+    --k-teal: color-mix(in srgb, #1f9f83, #0b1638 var(--oscuro));
+    --k-azul: color-mix(in srgb, #1f57c4, #0b1638 var(--oscuro));
+    --k-blanco: color-mix(in srgb, #ffffff, #0b1638 var(--oscuro));
+    --k-teja: color-mix(in srgb, #c4623a, #0b1638 var(--oscuro));
+    --k-teja2: color-mix(in srgb, #8f3e20, #0b1638 var(--oscuro));
+    --k-madera: color-mix(in srgb, #7a431a, #0b1638 var(--oscuro));
+    --k-magenta: color-mix(in srgb, #c2185b, #0b1638 var(--oscuro));
+    --k-gris: color-mix(in srgb, #dfe3e8, #0b1638 var(--oscuro));
+    --k-anden: color-mix(in srgb, #aab2bd, #0b1638 var(--oscuro));
+    --k-calle: color-mix(in srgb, #434b57, #0b1638 var(--oscuro));
+    --k-verde: color-mix(in srgb, #2f8f4a, #0b1638 var(--oscuro));
+    --k-noche: color-mix(in srgb, #1a2036, #0b1638 var(--oscuro));
+    --k-piel: color-mix(in srgb, #b9774a, #0b1638 var(--oscuro));
+    background: var(--cielo);
+    color: #ffffff;
+  }
+  .mt-calle--noche {
+    --cielo: #0d1c4a;
+    --oscuro: 46%;
+    --luz: 0.28;
+    --estrellas: 0.85;
+    --nubes: 0.07;
+    --k-astro: #fff3cf;
+    --k-monte1: #14275f;
+    --k-monte2: #101f4d;
+    --k-vidrio: #ffd97a;
+    --k-vidrio2: #2a3a66;
+    --k-vitrina: #ffcf66;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .mt-calle {
+      --cielo: #0d1c4a;
+      --oscuro: 46%;
+      --luz: 0.28;
+      --estrellas: 0.85;
+      --nubes: 0.07;
+      --k-astro: #fff3cf;
+      --k-monte1: #14275f;
+      --k-monte2: #101f4d;
+      --k-vidrio: #ffd97a;
+      --k-vidrio2: #2a3a66;
+      --k-vitrina: #ffcf66;
+    }
+  }
+  :root[data-theme="dark"] .mt-calle {
+    --cielo: #0d1c4a;
+    --oscuro: 46%;
+    --luz: 0.28;
+    --estrellas: 0.85;
+    --nubes: 0.07;
+    --k-astro: #fff3cf;
+    --k-monte1: #14275f;
+    --k-monte2: #101f4d;
+    --k-vidrio: #ffd97a;
+    --k-vidrio2: #2a3a66;
+    --k-vitrina: #ffcf66;
+  }
+  .mt-calle :focus-visible {
+    outline-color: #ffffff;
+  }
+  .mt-calle__svg {
+    display: block;
+    width: 100%;
+    height: clamp(21rem, 33vw, 44rem);
+    margin-top: 0.25rem;
+  }
+  @media (min-width: 640px) {
+    .mt-calle__svg {
+      margin-top: -0.5rem;
+    }
+  }
+  /* El domicilio llega una vez y se queda; el aviso aparece después. */
+  @keyframes mt-llega {
+    from {
+      transform: translateX(-1100px);
+    }
+  }
+  @keyframes mt-asoma {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.85);
+    }
+  }
+  .mt-moto {
+    animation: mt-llega 2.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .mt-globo {
+    transform-origin: 716px 160px;
+    animation: mt-asoma 0.45s 2s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mt-moto,
+    .mt-globo {
+      animation: none;
+    }
+  }
+
+  /* ---- Un local por paso ---- */
+  .mt-local {
+    overflow: hidden;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .mt-local .mt-awning {
+    margin-inline: 0;
+  }
+  .mt-local__vidrio {
+    display: grid;
+    justify-items: center;
+    height: 21.5rem;
+    margin-top: -2rem;
+    padding: 3rem 1.25rem 0;
+    overflow: hidden;
+    border: solid var(--color-border);
+    border-width: 0 6px;
+  }
+  .mt-local__piso {
+    height: 14px;
+    background: var(--color-border-strong);
+    border-radius: 0 0 6px 6px;
+  }
+  /* Placa de dirección: el número del paso */
+  .mt-placa {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 10px;
+    background: #1447a8;
+    box-shadow:
+      inset 0 0 0 3px #1447a8,
+      inset 0 0 0 5px #ffffff;
+    color: #ffffff;
+    font: var(--weight-display) 1.5rem / 1 var(--font-display);
+  }
+  .mt-phone {
+    width: min(13rem, 100%);
+    padding: 8px 8px 0;
+    border-radius: 26px 26px 0 0;
+    background: #14171c;
+    box-shadow: 0 18px 30px -14px rgb(20 23 28 / 0.55);
+  }
+  .mt-phone__screen {
+    overflow: hidden;
+    border-radius: 19px 19px 0 0;
+    background: #ffffff;
+    color: #1a1d21;
+  }
+
+  /* ---- Chat dentro de un celular que se corta con la sección ---- */
+  .mt-celular {
+    width: 100%;
+    max-width: 29rem;
+    margin-inline: auto;
+    overflow: hidden;
+    border: 10px solid #14171c;
+    border-bottom: 0;
+    border-radius: 38px 38px 0 0;
+    background: var(--mt-chat-bg);
+  }
+  .mt-celular__barra {
+    padding: 0.9rem 1.25rem;
+    background: #3b424d;
+    color: #ffffff;
+    font-weight: var(--weight-bold);
+  }
+  .mt-celular--catalogo .mt-celular__barra {
+    background: #146c2e;
+  }
+  .mt-celular .mt-chat {
+    align-content: start;
+    min-height: 23rem;
+    padding: 1.1rem;
+  }
+
+  /* ---- Mosaico de funciones ---- */
+  .mt-pieza {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    padding: var(--space-6);
+    border-radius: 26px;
+    overflow: hidden;
+  }
+  .mt-extra {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 2.9rem;
+    padding-inline: 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--mt-card-bg);
+    font-weight: var(--weight-bold);
+  }
+
   /* ---- Portada: los tres pasos unidos por la línea de ruta ---- */
   .mt-route {
     display: grid;
@@ -375,15 +603,6 @@
     display: grid;
     align-content: start;
     gap: var(--space-4);
-  }
-  .mt-route__scene {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    place-items: center;
-    height: 13.5rem;
-    padding: var(--space-5);
-    border-radius: var(--radius-2xl);
-    overflow: hidden;
   }
   @media (min-width: 768px) {
     .mt-route {

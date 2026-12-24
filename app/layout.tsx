@@ -46,7 +46,20 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   manifest: "/site.webmanifest",
-  openGraph: { type: "website", locale: "es_CO", siteName: SITE_NAME },
+  openGraph: {
+    type: "website",
+    locale: "es_CO",
+    siteName: SITE_NAME,
+    // La imagen que muestra WhatsApp al compartir el link. Cada tienda pone la suya.
+    images: [
+      {
+        url: "/compartir.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Una cuadra de barrio ilustrada y el texto: Crea tu catálogo y recibe pedidos por WhatsApp",
+      },
+    ],
+  },
 };
 
 export const viewport: Viewport = {

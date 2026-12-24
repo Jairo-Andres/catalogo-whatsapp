@@ -8,14 +8,15 @@ Al 24 dic 2026 están construidas todas las funciones recomendadas para empezar.
 
 **1. Requiere tus cuentas o decisiones**
 
-| Qué                                                | Para qué                                                          | Guía                                                    |
-| -------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------- |
-| Piloto con 2 o 3 vendedores reales                 | Saber qué usan de verdad; es lo que más valor da al proyecto      | [Evidencia](#evidencia-para-el-portafolio)              |
-| Revisión legal de privacidad y términos            | Hacerla antes de invitar a personas que no conozcas               | [Fases 1 a 3](#puesta-en-producción-de-las-fases-1-a-3) |
-| `PAYMENTS_KEY` y una prueba en el sandbox de Wompi | Encender los links de pago                                        | [PAGOS.md](PAGOS.md)                                    |
-| Dominio, Resend, SMTP y `ALERT_EMAIL`              | Avisos de pedidos, de fallos y de reportes; recuperar contraseñas | [CORREO.md](CORREO.md)                                  |
-| Clave de Anthropic (aplazada)                      | Encender las sugerencias con foto                                 | [IA.md](IA.md)                                          |
-| Vigilante externo                                  | Enterarte si el sitio se cae completo                             | [Antes del piloto](#antes-del-piloto)                   |
+| Qué                                                | Para qué                                                                                                     | Guía                                                    |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| Piloto con 2 o 3 vendedores reales                 | Saber qué usan de verdad; es lo que más valor da al proyecto                                                 | [Evidencia](#evidencia-para-el-portafolio)              |
+| Revisión legal de privacidad y términos            | Hacerla antes de invitar a personas que no conozcas                                                          | [Fases 1 a 3](#puesta-en-producción-de-las-fases-1-a-3) |
+| `PAYMENTS_KEY` y una prueba en el sandbox de Wompi | Encender los links de pago                                                                                   | [PAGOS.md](PAGOS.md)                                    |
+| Dominio, Resend, SMTP y `ALERT_EMAIL`              | Avisos de pedidos, de fallos y de reportes; recuperar contraseñas                                            | [CORREO.md](CORREO.md)                                  |
+| Clave de Anthropic (aplazada)                      | Encender las sugerencias con foto                                                                            | [IA.md](IA.md)                                          |
+| Vigilante externo                                  | Enterarte si el sitio se cae completo                                                                        | [Antes del piloto](#antes-del-piloto)                   |
+| Copia de seguridad de la base de datos             | El plan gratis de Supabase no hace copias automáticas; sin una, un error borra los pedidos de los vendedores | [Antes del piloto](#antes-del-piloto)                   |
 
 **2. Falta comprobar con servicios reales:** confirmar y cancelar los pedidos `#PRUEB2` y `#PRUEB3`, un webhook, el catálogo en Meta y Google, un CSV de Shopify y otro de WooCommerce, y los resultados enriquecidos de Google.
 
@@ -80,6 +81,7 @@ En producción desde el 24 dic 2026. El correo y los pagos esperan sus cuentas y
 - [ ] Prueba real: recuperar una contraseña y recibir el aviso de un pedido
 - [ ] Comprobar una página de producto en la [prueba de resultados enriquecidos](https://search.google.com/test/rich-results) de Google
 - [ ] Vigilante externo para caídas completas
+- [ ] Copia de seguridad semanal de la base de datos y de las fotos, con una restauración de prueba
 
 ## Evidencia para el portafolio
 
@@ -88,6 +90,7 @@ En producción desde el 24 dic 2026. El correo y los pagos esperan sus cuentas y
 - [x] [Plan de pruebas](calidad/PLAN-DE-PRUEBAS.md), casos ligados a pruebas e informe de un error real
 - [x] README corto, capturas y licencia MIT
 - [x] Rediseño de todas las pantallas, en claro y oscuro, revisado a 390 y 1280 px · 24 dic 2026
+- [x] Portada ilustrada: una cuadra de barrio, de día arriba y de noche en el cierre, con escenas propias por sección · 24 dic 2026
 - [ ] Piloto con 2 o 3 vendedores reales: qué usaron, qué pidieron y qué cambió
 - [x] Sugerir nombre, descripción y categoría a partir de la foto, con tope de gasto ([IA.md](IA.md))
 - [x] Pruebas en verde en GitHub, con la IA simulada · 24 dic 2026

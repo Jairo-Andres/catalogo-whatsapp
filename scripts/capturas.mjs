@@ -50,6 +50,7 @@ const visitor = await session(phone);
 await shot(visitor, "/cafe-la-cumbre-demo", "tienda-celular", 'h2:has-text("Productos")');
 const wide = await session(desktop);
 await shot(wide, "/cafe-la-cumbre-demo", "tienda");
+await shot(await session({ width: 1280, height: 980 }), "/", "inicio");
 await shot(wide, "/api/docs", "api");
 const seller = await session(desktop, "vendedor@demo.test");
 await shot(seller, "/panel", "panel");
