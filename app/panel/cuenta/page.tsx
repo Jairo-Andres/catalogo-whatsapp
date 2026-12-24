@@ -14,7 +14,7 @@ export default async function CuentaPage() {
       <div className="grid gap-1">
         <p className="ja-label">Cuenta</p>
         <h1 className="ja-display text-3xl">Mi cuenta</h1>
-        <p className="text-fg-muted">Cierra sesión cambia tu correo o tu contraseña, o elimina tu cuenta.</p>
+        <p className="text-fg-muted">Cierra sesión, cambia tu correo o tu contraseña, o elimina tu cuenta.</p>
       </div>
       <section aria-labelledby="sesion-titulo" className="mt-card flex flex-wrap items-center justify-between gap-4">
         <div className="grid min-w-0 gap-1">
