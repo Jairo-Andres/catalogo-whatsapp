@@ -32,10 +32,10 @@ export function parseSchedule(raw: unknown): Schedule | null | undefined {
 
 const minutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 
-/** "08:00" → "8:00 a. m." */
+/** "08:00" → "8:00 a. m.", con espacio fijo para que "a. m." no se parta entre líneas. */
 export function formatTime(t: string): string {
   const h = Number(t.slice(0, 2));
-  return `${h % 12 || 12}:${t.slice(3)} ${h < 12 ? "a. m." : "p. m."}`;
+  return `${h % 12 || 12}:${t.slice(3)} ${h < 12 ? "a.\u00a0m." : "p.\u00a0m."}`;
 }
 
 /** "a las 8:00 a. m.", "a la 1:00 p. m." */

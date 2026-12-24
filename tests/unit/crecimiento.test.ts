@@ -82,21 +82,23 @@ describe("horario", () => {
   const at = (hour: string, day = 24) => new Date(`2026-12-${day}T${hour}:00-05:00`);
   const s: Schedule = { "4": ["08:00", "18:00"], "5": ["18:00", "02:00"], "1": ["09:30", "12:00"] };
   it.each([
-    ["07:59", 24, false, "Cerrado. Abre hoy a las 8:00 a. m."],
-    ["08:00", 24, true, "Abierto hasta las 6:00 p. m."],
-    ["18:00", 24, false, "Cerrado. Abre mañana a las 6:00 p. m."],
-    ["23:00", 25, true, "Abierto hasta las 2:00 a. m."],
-    ["01:59", 26, true, "Abierto hasta las 2:00 a. m."],
-    ["02:00", 26, false, "Cerrado. Abre el lunes a las 9:30 a. m."],
-    ["13:00", 28, false, "Cerrado. Abre el jueves a las 8:00 a. m."],
+    ["07:59", 24, false, "Cerrado. Abre hoy a las 8:00 a.\u00a0m."],
+    ["08:00", 24, true, "Abierto hasta las 6:00 p.\u00a0m."],
+    ["18:00", 24, false, "Cerrado. Abre mañana a las 6:00 p.\u00a0m."],
+    ["23:00", 25, true, "Abierto hasta las 2:00 a.\u00a0m."],
+    ["01:59", 26, true, "Abierto hasta las 2:00 a.\u00a0m."],
+    ["02:00", 26, false, "Cerrado. Abre el lunes a las 9:30 a.\u00a0m."],
+    ["13:00", 28, false, "Cerrado. Abre el jueves a las 8:00 a.\u00a0m."],
   ])("a las %s del %i", (hour, day, open, text) => {
     expect(storeHours(s, at(hour, day))).toEqual({ open, text });
   });
   it("la una va en singular", () => {
-    expect(storeHours({ "4": ["08:00", "13:00"] }, at("10:00"))?.text).toBe("Abierto hasta la 1:00 p. m.");
+    expect(storeHours({ "4": ["08:00", "13:00"] }, at("10:00"))?.text).toBe("Abierto hasta la 1:00 p.\u00a0m.");
   });
   it("abre un solo día: anuncia la semana siguiente", () => {
-    expect(storeHours({ "4": ["08:00", "09:00"] }, at("10:00"))?.text).toBe("Cerrado. Abre el jueves a las 8:00 a. m.");
+    expect(storeHours({ "4": ["08:00", "09:00"] }, at("10:00"))?.text).toBe(
+      "Cerrado. Abre el jueves a las 8:00 a.\u00a0m.",
+    );
   });
   it("sin horario no dice nada", () => {
     expect(storeHours(null)).toBeNull();

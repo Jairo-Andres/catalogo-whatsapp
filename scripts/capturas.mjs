@@ -28,10 +28,17 @@ async function session(size, email) {
   }
   return page;
 }
-async function shot(page, path, name) {
+async function shot(page, path, name, from) {
   const response = await page.goto(BASE + path, { waitUntil: "networkidle" });
   if (!response?.ok()) throw new Error(`${path} respondió ${response?.status()}`);
   await page.evaluate(() => document.fonts.ready);
+  if (from) {
+    await page
+      .locator(from)
+      .first()
+      .evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - 90));
+    await page.waitForLoadState("networkidle");
+  }
   await page.waitForTimeout(700);
   await page.screenshot({ path: `${OUT}/${name}.png` });
   console.log(name);
@@ -40,7 +47,7 @@ const desktop = { width: 1280, height: 860 };
 const phone = { width: 390, height: 844 };
 
 const visitor = await session(phone);
-await shot(visitor, "/cafe-la-cumbre-demo", "tienda-celular");
+await shot(visitor, "/cafe-la-cumbre-demo", "tienda-celular", 'h2:has-text("Productos")');
 const wide = await session(desktop);
 await shot(wide, "/cafe-la-cumbre-demo", "tienda");
 await shot(wide, "/api/docs", "api");

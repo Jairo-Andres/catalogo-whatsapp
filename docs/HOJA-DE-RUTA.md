@@ -44,12 +44,21 @@ Construido el 24 dic 2026, sin activar. Pasos y detalles en [CORREO.md](CORREO.m
 - [x] Horario de atención, con aviso de “cerrado” sin impedir el pedido
 - [x] Precio y disponibilidad para los resultados de Google (JSON-LD)
 - [x] De dónde llegan las visitas y los pedidos, con el QR aparte
-- [ ] CI en verde con las pruebas nuevas
+- [x] CI en verde con las pruebas nuevas · 24 dic 2026
 - [ ] Aplicar `supabase/produccion/20261225_antes_del_piloto.sql` y **después** desplegar
 - [ ] Dominio, Resend y SMTP de Supabase configurados
 - [ ] Prueba real: recuperar una contraseña y recibir el aviso de un pedido
 - [ ] Comprobar una página de producto en la [prueba de resultados enriquecidos](https://search.google.com/test/rich-results) de Google
 - [ ] Vigilante externo para caídas completas
+
+## Evidencia para el portafolio
+
+- [x] API documentada (`/api/docs`), OpenAPI generado del código y colección de Postman en GitHub
+- [x] Docker y tienda de demostración con `npm run demo`
+- [x] [Plan de pruebas](calidad/PLAN-DE-PRUEBAS.md), casos ligados a pruebas e informe de un error real
+- [x] README corto, capturas y licencia MIT
+- [ ] Piloto con 2 o 3 vendedores reales: qué usaron, qué pidieron y qué cambió
+- [ ] Sugerir nombre, descripción y categoría a partir de la foto, con aciertos y costo medidos
 
 ## Fase 4 · Pagos con Wompi
 

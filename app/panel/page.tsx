@@ -89,7 +89,7 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
         </p>
       </div>
       {!!newOrders && (
-        <p className="ja-card">
+        <p className="ja-card block">
           <Link href="/panel/pedidos?estado=nuevo" className="font-bold underline underline-offset-4">
             {newOrders === 1 ? "Tienes 1 pedido nuevo" : `Tienes ${newOrders} pedidos nuevos`}
           </Link>{" "}

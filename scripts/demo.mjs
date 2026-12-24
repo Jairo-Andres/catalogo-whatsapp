@@ -72,7 +72,7 @@ const shape = {
 const draw = (kind, c1, c2, bg) =>
   sharp(
     Buffer.from(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><rect width="800" height="800" fill="${bg}"/><ellipse cx="400" cy="660" rx="230" ry="26" fill="#000" opacity=".1"/>${shape[kind].replaceAll("C1", c1).replaceAll("C2", c2)}</svg>`,
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800"><rect width="800" height="800" fill="${bg}"/><ellipse cx="400" cy="660" rx="230" ry="26" fill="#000" opacity=".1"/>${shape[kind].replace(/C[12]/g, (c) => (c === "C1" ? c1 : c2))}</svg>`,
     ),
   )
     .webp({ quality: 85 })
@@ -85,8 +85,8 @@ const category = (...slugs) => categories.find((c) => slugs.includes(c.slug))?.i
 await db.query(
   `insert into public.stores (id, owner_id, slug, name, description, category_id, city, whatsapp, status, featured,
      offers_delivery, offers_pickup, delivery_zones, schedule, created_at)
-   values ($1, $2, 'cafe-la-cumbre-demo', 'Café La Cumbre (demo)',
-     'Café de origen, tostado cada semana. Tienda de ejemplo: los datos son inventados.', $3, 'Bogotá',
+   values ($1, $2, 'cafe-la-cumbre-demo', 'Café La Cumbre',
+     'Café de origen, tostado cada semana. Tienda de ejemplo.', $3, 'Bogotá',
      '573000000000', 'activa', true, true, true, $4, $5, now() - interval '60 days')`,
   [
     STORE,
@@ -102,7 +102,7 @@ await db.query(
 );
 await db.query(
   `insert into public.stores (owner_id, slug, name, description, city, whatsapp)
-   values ($1, 'barro-y-fuego-demo', 'Barro y Fuego (demo)', 'Tienda de ejemplo, pendiente de aprobar.', 'Ráquira', '573000000001')`,
+   values ($1, 'barro-y-fuego-demo', 'Barro y Fuego', 'Tienda de ejemplo, pendiente de aprobar.', 'Ráquira', '573000000001')`,
   [pending.id],
 );
 await db.query("update public.profiles set role = 'admin' where id = $1", [admin.id]);
