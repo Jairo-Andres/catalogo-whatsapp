@@ -8,9 +8,9 @@ import type { Database } from "@/lib/database.types";
  * como lo haría alguien desde el navegador con la publishable key.
  * Requiere `npx supabase start` y una base recién reiniciada (`npx supabase db reset`).
  */
-const URL_ = process.env.SUPABASE_TEST_URL ?? "http://127.0.0.1:54321";
+const URL_ = process.env.SUPABASE_TEST_URL ?? "http://127.0.0.1:24321";
 const KEY = process.env.SUPABASE_TEST_KEY ?? "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
-const DB = process.env.SUPABASE_TEST_DB ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+const DB = process.env.SUPABASE_TEST_DB ?? "postgresql://postgres:postgres@127.0.0.1:24322/postgres";
 const run = Date.now().toString(36);
 
 type Sb = SupabaseClient<Database>;

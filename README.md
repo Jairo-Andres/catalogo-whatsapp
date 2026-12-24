@@ -78,7 +78,7 @@ Levanta la base, carga una tienda con 30 días de pedidos inventados y abre la a
 Para programar, usa `npm run demo:datos` y luego `npm run dev`, con este `.env.local`:
 
 ```bash
-NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:24321
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=la-que-muestra-npx-supabase-status
 NEXT_PUBLIC_SUPABASE_SCHEMA=public
 NEXT_PUBLIC_SUPABASE_BUCKET=catalogo
