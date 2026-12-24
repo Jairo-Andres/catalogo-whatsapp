@@ -25,12 +25,18 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
   const { store } = await requireStore("/panel");
   const days = (await searchParams).dias === "7" ? 7 : 30;
   const supabase = await createClient();
-  const [{ data: summary }, { data: byDay }, { data: topRaw }, { data: months }] = await Promise.all([
-    supabase.rpc("store_summary", { p_store_id: store.id }),
-    supabase.rpc("stats_by_day", { p_store_id: store.id, p_days: days }),
-    supabase.rpc("stats_top_products", { p_store_id: store.id, p_days: 30 }),
-    supabase.rpc("stats_sales_by_month", { p_store_id: store.id, p_months: 6 }),
-  ]);
+  const [{ data: summary }, { data: byDay }, { data: topRaw }, { data: months }, { count: newOrders }] =
+    await Promise.all([
+      supabase.rpc("store_summary", { p_store_id: store.id }),
+      supabase.rpc("stats_by_day", { p_store_id: store.id, p_days: days }),
+      supabase.rpc("stats_top_products", { p_store_id: store.id, p_days: 30 }),
+      supabase.rpc("stats_sales_by_month", { p_store_id: store.id, p_months: 6 }),
+      supabase
+        .from("orders")
+        .select("id", { count: "exact", head: true })
+        .eq("store_id", store.id)
+        .eq("status", "nuevo"),
+    ]);
   const short = (t: string) => ([...t].length > 16 ? `${[...t].slice(0, 15).join("")}…` : t);
   const topOrders = [...(topRaw ?? [])]
     .filter((t) => Number(t.in_orders) > 0)
@@ -61,10 +67,18 @@ export default async function PanelPage({ searchParams }: PageProps<"/panel">) {
       <div>
         <h1 className="ja-display text-3xl">Resumen</h1>
         <p className="text-fg-muted">
-          Visitas, ventas y productos de los últimos días. Las ventas cuentan cuando las marcas como vendidas; los clics
-          en Pedir muestran intención de compra.
+          Visitas, ventas y productos de los últimos días. Las ventas cuentan cuando confirmas un pedido o marcas un
+          producto como vendido; los clics en Pedir muestran intención de compra.
         </p>
       </div>
+      {!!newOrders && (
+        <p className="ja-card">
+          <Link href="/panel/pedidos?estado=nuevo" className="font-bold underline underline-offset-4">
+            {newOrders === 1 ? "Tienes 1 pedido nuevo" : `Tienes ${newOrders} pedidos nuevos`}
+          </Link>{" "}
+          <span className="text-fg-muted">por confirmar.</span>
+        </p>
+      )}
       <section aria-label="Cifras principales" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Visitantes hoy" value={String(n("visitas_hoy"))} />
         <StatCard label="Visitas 7 días" value={String(n("visitas_7d"))} hint={`${n("visitas_30d")} en 30 días`} />

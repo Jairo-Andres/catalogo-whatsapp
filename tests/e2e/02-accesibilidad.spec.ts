@@ -89,6 +89,8 @@ for (const vp of VIEWPORTS) {
         `/panel/productos/${s.productId}`,
         "/panel/tienda",
         "/panel/ventas",
+        "/panel/pedidos",
+        "/panel/integraciones",
         "/panel/cuenta",
       ]) {
         await page.goto(url);

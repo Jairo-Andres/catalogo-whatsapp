@@ -2,8 +2,9 @@
 
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
-import { track } from "@/lib/analytics";
+import { getSource, getVisitorId, track } from "@/lib/analytics";
 import { formatCOP } from "@/lib/format";
+import { orderReference } from "@/lib/orders";
 import { buildOrderMessage, whatsappLink } from "@/lib/whatsapp";
 import { emptyCart, useCart } from "@/stores/cart";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,8 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
   );
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
+  // Visitante y día: se leen al abrir el diálogo, no al dibujar.
+  const [seed, setSeed] = useState("");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const nameId = useId();
@@ -66,12 +69,28 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
   )[];
   const delivery = deliveryOptions.length === 1 ? deliveryOptions[0] : cart.delivery;
 
+  const orderDelivery = deliveryOptions.length ? delivery : null;
+  const reference = useMemo(
+    () =>
+      orderReference(
+        JSON.stringify([
+          seed,
+          store.id,
+          cart.nonce ?? "",
+          orderDelivery,
+          lines.map((l) => [l.productId, l.quantity, l.unitPrice]),
+        ]),
+      ),
+    [seed, store.id, cart.nonce, orderDelivery, lines],
+  );
+
   const message = buildOrderMessage({
+    reference,
     storeName: store.name,
     storeUrl,
     lines,
     customerName: cart.customerName,
-    delivery: deliveryOptions.length ? delivery : null,
+    delivery: orderDelivery,
     note: cart.note,
   });
   const href = whatsappLink(store.whatsapp, message);
@@ -79,6 +98,21 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
 
   function onOrder() {
     setSent(true);
+    // Guarda el pedido para el vendedor, sin nombre ni nota. keepalive: llega aunque se abra WhatsApp.
+    // Si falla, el pedido igual va completo en el mensaje.
+    void fetch("/api/pedidos", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tienda: store.id,
+        referencia: reference,
+        visitante: getVisitorId(),
+        entrega: orderDelivery,
+        origen: getSource(),
+        productos: lines.map((l) => ({ id: l.productId, cantidad: l.quantity })),
+      }),
+    }).catch(() => {});
     void track(store.id, "clic_pedir");
     for (const l of lines) void track(store.id, "producto_en_pedido", l.productId);
   }
@@ -105,6 +139,7 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
             className="shrink-0 whitespace-nowrap"
             onClick={() => {
               setSent(false);
+              setSeed(`${getVisitorId()}|${new Date().toDateString()}`);
               setOpen(true);
             }}
             aria-haspopup="dialog"
@@ -233,7 +268,10 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
               <span className="font-bold">Total</span>
               <strong className="mt-price text-xl">{formatCOP(total)}</strong>
             </p>
-            <p className="text-sm text-fg-muted">El vendedor confirmará disponibilidad y precio final por WhatsApp.</p>
+            <p className="text-sm text-fg-muted">
+              El vendedor confirmará disponibilidad y precio final por WhatsApp. La tienda guarda los productos de tu
+              pedido; tu nombre y tu nota solo van en el mensaje.
+            </p>
             {canOrder ? (
               <a
                 href={href}

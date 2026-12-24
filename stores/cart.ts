@@ -10,6 +10,8 @@ type StoreCart = {
   customerName: string;
   delivery: "domicilio" | "recoger" | null;
   note: string;
+  /** Cambia con cada carrito nuevo: repetir un pedido igual genera otro código. */
+  nonce?: string;
 };
 type CartState = {
   carts: Record<string, StoreCart>;
@@ -21,6 +23,8 @@ type CartState = {
 };
 
 const empty: StoreCart = { items: [], customerName: "", delivery: null, note: "" };
+
+const newNonce = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 /** Carrito separado por tienda y guardado en el navegador (localStorage). */
 export const useCart = create<CartState>()(
@@ -36,7 +40,7 @@ export const useCart = create<CartState>()(
               i.productId === item.productId ? { ...i, quantity: Math.min(i.quantity + 1, LIMITS.cartQtyPerItem) } : i,
             )
           : [...cart.items, { ...item, quantity: 1 }];
-        set({ carts: { ...get().carts, [storeId]: { ...cart, items } } });
+        set({ carts: { ...get().carts, [storeId]: { ...cart, items, nonce: cart.nonce ?? newNonce() } } });
         return "ok";
       },
       setQuantity: (storeId, productId, quantity) => {

@@ -39,8 +39,8 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Todo menos archivos estáticos e imágenes.
+  // Todo menos la API (sin sesión), archivos estáticos e imágenes.
   matcher: [
-    "/((?!_next/static|_next/image|favicon|apple-touch-icon|icon-|site.webmanifest|marca/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!api/|_next/static|_next/image|favicon|apple-touch-icon|icon-|site.webmanifest|marca/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

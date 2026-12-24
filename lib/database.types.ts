@@ -48,6 +48,31 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"api_keys": {
+                  Row: { "created_at": string,"id": string,"key_hash": string,"last_used_at": string | null,"name": string,"prefix": string,"scopes": (string)[],"store_id": string,"window_count": number,"window_start": string }
+                  Insert: { "created_at"?: string,"id"?: string,"key_hash": string,"last_used_at"?: string | null,"name": string,"prefix": string,"scopes": (string)[],"store_id": string,"window_count"?: number,"window_start"?: string }
+                  Update: { "created_at"?: string,"id"?: string,"key_hash"?: string,"last_used_at"?: string | null,"name"?: string,"prefix"?: string,"scopes"?: (string)[],"store_id"?: string,"window_count"?: number,"window_start"?: string }
+                  Relationships: [{ foreignKeyName: "api_keys_store_id_fkey"; columns: ["store_id"]; isOneToOne: false; referencedRelation: "stores"; referencedColumns: ["id"] }]
+                },"order_items": {
+                  Row: { "id": string,"order_id": string,"position": number,"product_id": string | null,"product_name": string,"quantity": number,"stock_taken": boolean,"unit_price": number }
+                  Insert: { "id"?: string,"order_id": string,"position"?: number,"product_id"?: string | null,"product_name": string,"quantity": number,"stock_taken"?: boolean,"unit_price": number }
+                  Update: { "id"?: string,"order_id"?: string,"position"?: number,"product_id"?: string | null,"product_name"?: string,"quantity"?: number,"stock_taken"?: boolean,"unit_price"?: number }
+                  Relationships: [{ foreignKeyName: "order_items_order_id_fkey"; columns: ["order_id"]; isOneToOne: false; referencedRelation: "orders"; referencedColumns: ["id"] },{ foreignKeyName: "order_items_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] }]
+                },"orders": {
+                  Row: { "created_at": string,"delivery": string | null,"id": string,"reference": string,"source": string,"status": Database["public"]['Enums']["order_status"],"store_id": string,"total": number,"updated_at": string,"visitor_id": string }
+                  Insert: { "created_at"?: string,"delivery"?: string | null,"id"?: string,"reference": string,"source"?: string,"status"?: Database["public"]['Enums']["order_status"],"store_id": string,"total": number,"updated_at"?: string,"visitor_id": string }
+                  Update: { "created_at"?: string,"delivery"?: string | null,"id"?: string,"reference"?: string,"source"?: string,"status"?: Database["public"]['Enums']["order_status"],"store_id"?: string,"total"?: number,"updated_at"?: string,"visitor_id"?: string }
+                  Relationships: [{ foreignKeyName: "orders_store_id_fkey"; columns: ["store_id"]; isOneToOne: false; referencedRelation: "stores"; referencedColumns: ["id"] }]
+                },"webhook_deliveries": {
+                  Row: { "attempts": number,"claimed_at": string | null,"created_at": string,"delivered_at": string | null,"endpoint_id": string,"event_type": string,"id": string,"last_error": string | null,"next_attempt_at": string,"payload": Json,"response_status": number | null,"status": Database["public"]['Enums']["webhook_delivery_status"],"store_id": string }
+                  Insert: { "attempts"?: number,"claimed_at"?: string | null,"created_at"?: string,"delivered_at"?: string | null,"endpoint_id": string,"event_type": string,"id"?: string,"last_error"?: string | null,"next_attempt_at"?: string,"payload": Json,"response_status"?: number | null,"status"?: Database["public"]['Enums']["webhook_delivery_status"],"store_id": string }
+                  Update: { "attempts"?: number,"claimed_at"?: string | null,"created_at"?: string,"delivered_at"?: string | null,"endpoint_id"?: string,"event_type"?: string,"id"?: string,"last_error"?: string | null,"next_attempt_at"?: string,"payload"?: Json,"response_status"?: number | null,"status"?: Database["public"]['Enums']["webhook_delivery_status"],"store_id"?: string }
+                  Relationships: [{ foreignKeyName: "webhook_deliveries_endpoint_id_fkey"; columns: ["endpoint_id"]; isOneToOne: false; referencedRelation: "webhook_endpoints"; referencedColumns: ["id"] },{ foreignKeyName: "webhook_deliveries_store_id_fkey"; columns: ["store_id"]; isOneToOne: false; referencedRelation: "stores"; referencedColumns: ["id"] }]
+                },"webhook_endpoints": {
+                  Row: { "active": boolean,"created_at": string,"events": (string)[],"id": string,"store_id": string,"url": string }
+                  Insert: { "active"?: boolean,"created_at"?: string,"events": (string)[],"id"?: string,"store_id": string,"url": string }
+                  Update: { "active"?: boolean,"created_at"?: string,"events"?: (string)[],"id"?: string,"store_id"?: string,"url"?: string }
+                  Relationships: [{ foreignKeyName: "webhook_endpoints_store_id_fkey"; columns: ["store_id"]; isOneToOne: false; referencedRelation: "stores"; referencedColumns: ["id"] }]
                 },"product_categories": {
                   Row: {
                     "id": string,"name": string,"sort_order": number,"store_id": string
@@ -151,15 +176,15 @@ isOneToOne: false
                   ]
                 },"sales": {
                   Row: {
-                    "created_at": string,"id": string,"product_id": string | null,"product_name": string,"quantity": number,"store_id": string,"unit_price": number
+                    "created_at": string,"id": string,"order_id": string | null,"product_id": string | null,"product_name": string,"quantity": number,"store_id": string,"unit_price": number
                   }
                   Insert: {
-                    "created_at"?: string,"id"?: string,"product_id"?: string | null,"product_name": string,"quantity": number,"store_id": string,"unit_price": number
+                    "created_at"?: string,"id"?: string,"order_id"?: string | null,"product_id"?: string | null,"product_name": string,"quantity": number,"store_id": string,"unit_price": number
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"product_id"?: string | null,"product_name"?: string,"quantity"?: number,"store_id"?: string,"unit_price"?: number
+                    "created_at"?: string,"id"?: string,"order_id"?: string | null,"product_id"?: string | null,"product_name"?: string,"quantity"?: number,"store_id"?: string,"unit_price"?: number
                   }
-                  Relationships: [
+                  Relationships: [{ foreignKeyName: "sales_order_id_fkey"; columns: ["order_id"]; isOneToOne: false; referencedRelation: "orders"; referencedColumns: ["id"] },
                     {
       foreignKeyName: "sales_product_id_fkey"
       columns: ["product_id"]
@@ -231,6 +256,18 @@ isOneToOne: true
               "name": string,"owner_email": string | null,"product_photos": number,"slug": string,"storage_bytes": number,"storage_files": number,"store_id": string
             }[]
                            },
+"api_list_orders": { Args: { "p_before"?: string,"p_key": string,"p_limit"?: number,"p_status"?: Database["public"]['Enums']["order_status"] }; Returns: Json },
+"api_list_products": { Args: { "p_key": string }; Returns: Json },
+"api_set_order_status": { Args: { "p_key": string,"p_reference": string,"p_status": Database["public"]['Enums']["order_status"] }; Returns: Json },
+"api_update_product": { Args: { "p_key": string,"p_patch": Json,"p_product_id": string }; Returns: Json },
+"claim_webhook_deliveries": { Args: { "p_limit"?: number,"p_secret": string }; Returns: { "event_type": string,"id": string,"payload": Json,"secret": string,"url": string }[] },
+"create_api_key": { Args: { "p_name": string,"p_scopes": (string)[] }; Returns: string },
+"create_order": { Args: { "p_delivery"?: string,"p_items": Json,"p_reference": string,"p_source"?: string,"p_store_id": string,"p_visitor_id": string }; Returns: boolean },
+"create_webhook": { Args: { "p_events": (string)[],"p_url": string }; Returns: Json },
+"finish_webhook_delivery": { Args: { "p_error"?: string,"p_id": string,"p_ok": boolean,"p_response_status"?: number,"p_secret": string }; Returns: undefined },
+"retry_webhook_delivery": { Args: { "p_delivery_id": string }; Returns: undefined },
+"set_order_status": { Args: { "p_order_id": string,"p_status": Database["public"]['Enums']["order_status"] }; Returns: undefined },
+"test_webhook": { Args: { "p_endpoint_id": string }; Returns: undefined },
 "mark_product_sold":
 { Args: { "p_product_id": string,"p_quantity"?: number }; Returns: undefined
                            },
@@ -257,7 +294,7 @@ isOneToOne: true
                            }
           }
           Enums: {
-            "event_type": "visita_tienda"|"visita_producto"|"clic_pedir"|"producto_en_pedido","product_status": "disponible"|"agotado"|"vendido","store_status": "pendiente"|"activa"|"suspendida","user_role": "vendedor"|"admin"
+            "event_type": "visita_tienda"|"visita_producto"|"clic_pedir"|"producto_en_pedido","order_status": "nuevo"|"confirmado"|"pagado"|"enviado"|"entregado"|"cancelado","webhook_delivery_status": "pendiente"|"enviando"|"entregado"|"fallido","product_status": "disponible"|"agotado"|"vendido","store_status": "pendiente"|"activa"|"suspendida","user_role": "vendedor"|"admin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -377,7 +414,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "event_type": ["visita_tienda", "visita_producto", "clic_pedir", "producto_en_pedido"],"product_status": ["disponible", "agotado", "vendido"],"store_status": ["pendiente", "activa", "suspendida"],"user_role": ["vendedor", "admin"]
+            "event_type": ["visita_tienda", "visita_producto", "clic_pedir", "producto_en_pedido"],"order_status": ["nuevo", "confirmado", "pagado", "enviado", "entregado", "cancelado"],"webhook_delivery_status": ["pendiente", "enviando", "entregado", "fallido"],"product_status": ["disponible", "agotado", "vendido"],"store_status": ["pendiente", "activa", "suspendida"],"user_role": ["vendedor", "admin"]
           }
         }
 } as const

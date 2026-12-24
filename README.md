@@ -14,6 +14,7 @@
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Cliente** (sin cuenta) | Ver tiendas y productos, armar un carrito por tienda y enviar el pedido por WhatsApp.                                                                                   |
 | **Vendedor**             | Registrarse, crear su tienda en una pantalla, subir productos con hasta 3 fotos, descuentos, stock y estado, marcar ventas y ver estadísticas. Solo ve y edita lo suyo. |
+| **Integraciones**        | Pedidos con código y estado, webhooks firmados, API por tienda y catálogo XML para Meta y Google. Ver [docs/INTEGRACIONES.md](docs/INTEGRACIONES.md).                   |
 | **Administrador**        | Ver métricas globales y aprobar, suspender, destacar o eliminar tiendas.                                                                                                |
 
 Rutas: `/` home · `/tiendas` · `/{slug}` tienda · `/{slug}/{producto}` · `/login` · `/registro` · `/panel/*` · `/admin/*` · `/terminos` · `/privacidad`.
@@ -34,17 +35,21 @@ La app solo usa la **publishable key** (pública). La seguridad está en la base
 
 Todo corre en local y en GitHub Actions (`.github/workflows/ci.yml`).
 
-| Verificación                                                                                                    | Comando                                                     | Resultado (6 oct 2026)                                          |
-| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
-| Lint, tipos y formato                                                                                           | `npm run lint && npm run typecheck && npm run format:check` | sin errores                                                     |
-| Unitarias (precios, descuentos, slugs, mensaje de WhatsApp, validaciones)                                       | `npm test`                                                  | 17 pasan                                                        |
-| Seguridad de la base (RLS, triggers, funciones, Storage) con 2 vendedores, admin y anónimo                      | `npm run test:db`                                           | 42 pasan en Postgres 16 y en Supabase local (Postgres 17)       |
-| Seguridad por la API HTTP real (Auth + PostgREST + Storage)                                                     | `npm run test:api`                                          | 10 pasan                                                        |
-| Asesor de seguridad y rendimiento de Supabase                                                                   | `npm run db:advisors`                                       | 0 avisos en local; en la nube solo el esperado de `track_event` |
-| Navegador de punta a punta (registro → tienda → producto con 3 fotos → aprobación → carrito → WhatsApp → venta) | `npm run test:e2e`                                          | 9 pasan                                                         |
-| Accesibilidad axe WCAG 2.2 A/AA en todas las páginas, 390 y 1280 px, claro y oscuro                             | `npm run test:e2e`                                          | 12 recorridos, 0 incumplimientos, sin desborde horizontal       |
+| Verificación                                                                                                    | Comando                                                     | Resultado (6 oct 2026)                                                                       |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Lint, tipos y formato                                                                                           | `npm run lint && npm run typecheck && npm run format:check` | sin errores                                                                                  |
+| Unitarias (precios, descuentos, slugs, mensaje de WhatsApp, validaciones)                                       | `npm test`                                                  | 99 pasan (23 dic 2026)                                                                       |
+| Seguridad de la base (RLS, triggers, funciones, Storage) con 2 vendedores, admin y anónimo                      | `npm run test:db`                                           | 67 pasan en Postgres embebido (23 dic 2026); falta repetir en CI con pedidos e integraciones |
+| Seguridad por la API HTTP real (Auth + PostgREST + Storage)                                                     | `npm run test:api`                                          | 10 pasan                                                                                     |
+| Asesor de seguridad y rendimiento de Supabase                                                                   | `npm run db:advisors`                                       | 0 avisos en local; en la nube solo el esperado de `track_event`                              |
+| Navegador de punta a punta (registro → tienda → producto con 3 fotos → aprobación → carrito → WhatsApp → venta) | `npm run test:e2e`                                          | 9 pasan                                                                                      |
+| Accesibilidad axe WCAG 2.2 A/AA en todas las páginas, 390 y 1280 px, claro y oscuro                             | `npm run test:e2e`                                          | 12 recorridos, 0 incumplimientos, sin desborde horizontal                                    |
 
 Detalles que prueban las pruebas: un vendedor no puede leer ni cambiar tienda, productos, ventas, eventos ni fotos de otro; nadie se vuelve admin desde el navegador; el vendedor no puede aprobar su propia tienda; una visita cuenta una vez cada 30 minutos y el dueño no cuenta; vender más que el stock se rechaza; la foto de 3000×3000 px se sube como WebP de menos de 400 KB; un producto acepta 3 fotos y la base rechaza la cuarta; el carrusel se mueve con puntos, teclado y deslizando (sin flechas que tapen la foto); un carrito de 30 productos cabe en el enlace de WhatsApp.
+
+## Hoja de ruta
+
+Qué está hecho, qué sigue y cómo se da por terminado: [docs/HOJA-DE-RUTA.md](docs/HOJA-DE-RUTA.md).
 
 ## Correr en local
 
@@ -63,7 +68,7 @@ En local la confirmación de correo está apagada (`supabase/config.toml`). Para
 update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'TU-CORREO');
 ```
 
-Pruebas completas: `npx supabase db reset && npm run test:db` (modo Postgres simple con `TEST_DATABASE_URL`, o `TEST_DB_MODE=supabase`), `npm run test:api`, y `npx supabase db reset && npm run build && npm run test:e2e`.
+Pruebas de la base sin Docker (Postgres embebido): `npm run test:db:local`. Pruebas completas: `npx supabase db reset && npm run test:db` (modo Postgres simple con `TEST_DATABASE_URL`, o `TEST_DB_MODE=supabase`), `npm run test:api`, y `npx supabase db reset && npm run build && npm run test:e2e`.
 
 ## Despliegue (planes gratis)
 
@@ -113,7 +118,7 @@ Valores sugeridos por el documento, a confirmar:
 
 ## Privacidad
 
-Del cliente no se guardan datos personales: su nombre y la nota solo viajan en el mensaje de WhatsApp. La analítica usa un ID aleatorio del navegador, sin IP. Los textos legales son un borrador que debe revisar alguien con conocimiento legal antes de un piloto con vendedores reales (Ley 1581 de 2012).
+Del cliente no se guardan nombre, teléfono ni nota: solo viajan en el mensaje de WhatsApp. Del pedido se guardan código, productos, total, tipo de entrega y el ID aleatorio del navegador. La analítica usa un ID aleatorio del navegador, sin IP. Los textos legales son un borrador que debe revisar alguien con conocimiento legal antes de un piloto con vendedores reales (Ley 1581 de 2012).
 
 ---
 

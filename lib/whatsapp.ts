@@ -22,6 +22,8 @@ export type OrderInfo = {
   customerName?: string;
   delivery?: "domicilio" | "recoger" | null;
   note?: string;
+  /** Código del pedido en el panel del vendedor. */
+  reference?: string;
 };
 
 /** Quita asteriscos/guiones bajos/virgulillas para que no rompan el formato de WhatsApp. */
@@ -39,7 +41,7 @@ export function buildOrderMessage(order: OrderInfo): string {
   const out = [
     `Hola, quiero hacer un pedido en *${clean(order.storeName)}* 🛍️`,
     "",
-    "*Pedido:*",
+    order.reference ? `*Pedido #${order.reference}:*` : "*Pedido:*",
     ...lines,
     "",
     `*Total: ${formatCOP(total)}*`,

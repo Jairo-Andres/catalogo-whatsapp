@@ -1,9 +1,11 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { Client } from "pg";
+import type { Client } from "pg";
+import pg from "pg";
 
 /**
- * Dos modos:
+ * Tres modos:
+ *  - TEST_DB_MODE=pglite: Postgres embebido (WebAssembly), sin Docker ni servidor. Una sola conexión.
  *  - TEST_DB_MODE=shim (por defecto): Postgres simple (local o CI). Se recrea la base
  *    "catalogo_test" con supabase-shim.sql + migraciones. TEST_DATABASE_URL = servidor.
  *  - TEST_DB_MODE=supabase: Supabase local (`supabase start` + `supabase db reset`).
@@ -18,30 +20,59 @@ function urlFor(db: string) {
   return u.toString();
 }
 
-export async function resetDatabase() {
+/** Borra lo que creó un archivo de pruebas (perfiles, tiendas y lo demás caen en cascada). */
+export async function cleanUp(db: Client | undefined) {
+  if (!db) return;
+  await db.query(`delete from auth.users where email like '%@example.test'`);
+  await db.end();
+}
+
+/** Imitación de Supabase + migraciones, en orden. */
+function schemaFiles(): string[] {
+  const root = path.resolve(__dirname, "../..");
+  const dir = path.join(root, "supabase/migrations");
+  const migrations = readdirSync(dir)
+    .filter((f) => f.endsWith(".sql"))
+    .sort();
+  return [path.join(root, "tests/db/supabase-shim.sql"), ...migrations.map((f) => path.join(dir, f))];
+}
+
+export async function resetDatabase(): Promise<Client> {
+  if (process.env.TEST_DB_MODE === "pglite") {
+    const [{ PGlite }, { pgcrypto }] = await Promise.all([
+      import("@electric-sql/pglite"),
+      import("@electric-sql/pglite/contrib/pgcrypto"),
+    ]);
+    const lite = await PGlite.create({
+      extensions: { pgcrypto },
+      parsers: { 20: (v: string) => v },
+    }); /* bigint como texto, igual que pg */
+    for (const file of schemaFiles()) await lite.exec(readFileSync(file, "utf8"));
+    // Misma forma que usa este archivo de pg.Client: query(sql, params) → { rows, rowCount } y end().
+    return {
+      query: async (text: string, params?: unknown[]) => {
+        const r = await lite.query(text, params as never[]);
+        return { rows: r.rows, rowCount: r.rows.length || (r.affectedRows ?? 0) };
+      },
+      end: () => lite.close(),
+    } as unknown as Client;
+  }
   if (process.env.TEST_DB_MODE === "supabase") {
-    const db = new Client({ connectionString: SERVER_URL });
+    const db = new pg.Client({ connectionString: SERVER_URL });
     await db.connect();
     const { rows } = await db.query("select count(*)::int as n from public.stores");
     if (rows[0].n > 0) throw new Error("La base no está vacía: corre `npx supabase db reset` antes.");
     return db;
   }
-  const admin = new Client({ connectionString: SERVER_URL });
+  const admin = new pg.Client({ connectionString: SERVER_URL });
   await admin.connect();
   await admin.query(`drop database if exists ${DB_NAME} with (force)`);
   await admin.query(`create database ${DB_NAME}`);
   await admin.end();
 
-  const db = new Client({ connectionString: urlFor(DB_NAME) });
+  const db = new pg.Client({ connectionString: urlFor(DB_NAME) });
   await db.connect();
-  const root = path.resolve(__dirname, "../..");
-  await db.query(readFileSync(path.join(root, "tests/db/supabase-shim.sql"), "utf8"));
-  const migrations = readdirSync(path.join(root, "supabase/migrations"))
-    .filter((f) => f.endsWith(".sql"))
-    .sort();
-  for (const f of migrations) {
-    await db.query(readFileSync(path.join(root, "supabase/migrations", f), "utf8"));
-  }
+  for (const file of schemaFiles()) await db.query(readFileSync(file, "utf8"));
   return db;
 }
 

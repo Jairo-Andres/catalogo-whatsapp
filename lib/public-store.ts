@@ -39,17 +39,28 @@ export const getStoreBySlug = cache(async (slug: string): Promise<PublicStore | 
   return { ...rest, category: store_categories?.name ?? null };
 });
 
-export const getPublicProducts = cache(async (storeId: string): Promise<ProductRow[]> => {
+async function fetchPublicProducts(storeId: string) {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("products")
     .select(PRODUCT_FIELDS)
     .eq("store_id", storeId)
     .order("status") // disponible, agotado, vendido (orden del enum)
     .order("sort_order")
     .order("created_at", { ascending: false });
-  return (data as unknown as Parameters<typeof toProductRow>[0][] | null)?.map(toProductRow) ?? [];
-});
+  const rows = (data as unknown as Parameters<typeof toProductRow>[0][] | null)?.map(toProductRow) ?? [];
+  return { rows, failed: Boolean(error) };
+}
+
+export const getPublicProducts = cache(
+  async (storeId: string): Promise<ProductRow[]> => (await fetchPublicProducts(storeId)).rows,
+);
+
+/** Para el catálogo XML: null si la consulta falló, para no publicar un catálogo vacío por error. */
+export async function getFeedProducts(storeId: string): Promise<ProductRow[] | null> {
+  const { rows, failed } = await fetchPublicProducts(storeId);
+  return failed ? null : rows;
+}
 
 export async function getActiveStores(opts: { category?: string; q?: string; limit?: number } = {}) {
   const supabase = await createClient();

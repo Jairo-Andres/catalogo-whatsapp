@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Política de privacidad", alternates
 
 export default function PrivacidadPage() {
   return (
-    <LegalPage title="Política de privacidad" updated="6 de octubre de 2026">
+    <LegalPage title="Política de privacidad" updated="23 de diciembre de 2026">
       <p>
         Esta política explica cómo {SITE_NAME} trata los datos personales, conforme a la Ley 1581 de 2012 (Habeas Data)
         y sus decretos reglamentarios.
@@ -23,7 +23,11 @@ export default function PrivacidadPage() {
       <ul>
         <li>Nombre, correo y contraseña (la contraseña se guarda cifrada por Supabase Auth).</li>
         <li>Datos de la tienda: nombre, descripción, ciudad, número de WhatsApp, logo, banner y productos.</li>
-        <li>Ventas que el vendedor marca como realizadas.</li>
+        <li>Ventas y pedidos de la tienda.</li>
+        <li>
+          Integraciones que el vendedor configure (direcciones de webhooks y claves de API). Por ellas, los datos de sus
+          pedidos y productos salen hacia las herramientas que él elija.
+        </li>
       </ul>
       <p>
         Finalidad: crear y mostrar la tienda, permitir que los clientes hagan pedidos y mostrar estadísticas al
@@ -32,8 +36,10 @@ export default function PrivacidadPage() {
       </p>
       <h2>Datos de los clientes</h2>
       <p>
-        Los clientes no se registran y no guardamos sus datos personales. El nombre y la nota del pedido solo se
-        escriben en el mensaje de WhatsApp que el cliente envía; no llegan a nuestra base de datos.
+        Los clientes no se registran y no guardamos su nombre ni su teléfono. El nombre y la nota del pedido solo se
+        escriben en el mensaje de WhatsApp que el cliente envía; no llegan a nuestra base de datos. Del pedido guardamos
+        un código, los productos, el total, si es a domicilio o para recoger y el identificador aleatorio del navegador,
+        para que la tienda lo gestione y para evitar abusos.
       </p>
       <h2>Analítica y almacenamiento en el navegador</h2>
       <ul>

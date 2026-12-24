@@ -15,6 +15,8 @@
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:advisors": "supabase db advisors --local --type all --level warn --fail-on warn",
+    "test:db:local": "TEST_DB_MODE=pglite vitest run --project db",
+    "sql:produccion": "node scripts/sql-produccion.mjs",
     "test:api": "vitest run --project api",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -41,6 +43,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
+    "@electric-sql/pglite": "^0.6.4",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^22.20.5",

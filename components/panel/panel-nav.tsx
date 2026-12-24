@@ -2,18 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Package, Receipt, Store, UserRound } from "lucide-react";
+import { ClipboardList, Home, Package, Plug, Receipt, Store, UserRound } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const ITEMS = [
   { href: "/panel", label: "Resumen", icon: Home },
   { href: "/panel/productos", label: "Productos", icon: Package },
+  { href: "/panel/pedidos", label: "Pedidos", icon: ClipboardList },
   { href: "/panel/ventas", label: "Ventas", icon: Receipt },
   { href: "/panel/tienda", label: "Tienda", icon: Store },
+  { href: "/panel/integraciones", label: "Integraciones", icon: Plug, desktopOnly: true },
   { href: "/panel/cuenta", label: "Cuenta", icon: UserRound },
-] as const;
+] satisfies { href: string; label: string; icon: typeof Home; desktopOnly?: boolean }[];
 
 /** Barra inferior en celular y lateral en escritorio. La activa lleva una barra, no solo color. */
+/* Integraciones no cabe en celular: allí se entra desde Tienda. */
 export function PanelNav() {
   const path = usePathname();
   const active = (href: string) => (href === "/panel" ? path === "/panel" : path.startsWith(href));
@@ -22,12 +25,12 @@ export function PanelNav() {
       aria-label="Panel"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg md:static md:border-0 md:bg-transparent"
     >
-      <ul className="mx-auto grid max-w-xl grid-cols-5 md:max-w-none md:grid-cols-1 md:gap-1">
+      <ul className="mx-auto grid max-w-xl grid-cols-6 md:max-w-none md:grid-cols-1 md:gap-1">
         {ITEMS.map((item) => {
           const { href, label, icon: Icon } = item;
           const on = active(href);
           return (
-            <li key={href}>
+            <li key={href} className={item.desktopOnly ? "hidden md:block" : undefined}>
               <Link
                 href={href}
                 aria-current={on ? "page" : undefined}

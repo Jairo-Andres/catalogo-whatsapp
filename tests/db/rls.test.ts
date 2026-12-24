@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Client } from "pg";
-import { as, errorAs, resetDatabase } from "./helpers";
+import { as, cleanUp, errorAs, resetDatabase } from "./helpers";
 
 /**
  * Pruebas de seguridad de la base de datos (sección 18 del documento):
@@ -89,7 +89,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await db?.end();
+  await cleanUp(db);
 });
 
 describe("perfiles", () => {

@@ -192,6 +192,17 @@ test("el cliente ve la tienda, arma el carrito y pide por WhatsApp", async ({ br
   await (await popup).close();
   await expect(dialog.getByText("¿Ya enviaste el mensaje en WhatsApp?")).toBeVisible();
 
+  // El pedido queda guardado con el código del mensaje y sin datos personales.
+  const code = /\*Pedido #([2-9A-HJ-NP-Z]{6}):\*/.exec(text)![1];
+  const orders = () =>
+    sql<{ reference: string; status: string; total: string; delivery: string; source: string }>(
+      "select reference, status, total, delivery, source from public.orders where store_id = $1",
+      [storeId],
+    );
+  await expect
+    .poll(orders)
+    .toEqual([{ reference: code, status: "nuevo", total: "48000", delivery: "domicilio", source: "instagram" }]);
+
   // El carrito sobrevive a recargar la página (localStorage, por tienda).
   await page.reload();
   await expect(page.locator(".mt-cartbar")).toContainText("2 productos"); // la cabecera del catálogo también dice "2 productos"
@@ -277,6 +288,44 @@ test("el vendedor marca ventas y el stock se descuenta", async ({ page }) => {
   const card = page.locator(".ja-kpi").filter({ hasText: "Vendido este mes" });
   await expect(card).toContainText("$ 48.000");
   await expect(page.locator(".ja-kpi").filter({ hasText: "Clics en Pedir" })).toContainText("1");
+});
+
+test("pedidos: confirmar descuenta stock y crea la venta; cancelar lo devuelve", async ({ page }) => {
+  await login(page, seller, "/panel/pedidos");
+  const stock = async () =>
+    (await sql<{ stock: number }>("select stock from public.products where id = $1", [productId]))[0].stock;
+  expect(await stock()).toBe(3);
+  await page.getByRole("button", { name: /^Confirmar/ }).click();
+  await expect(page.getByRole("button", { name: /^Marcar pagado/ })).toBeVisible();
+  expect(await stock()).toBe(1);
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: /^Cancelar pedido/ }).click();
+  await expect(page.getByRole("button", { name: /^Cancelar pedido/ })).toHaveCount(0);
+  expect(await stock()).toBe(3);
+});
+
+test("integraciones: webhook, clave de API y catálogo", async ({ page, request }) => {
+  await login(page, seller, "/panel/integraciones");
+  await page.getByLabel("Dirección que recibirá los avisos").fill("https://127.0.0.1/hook");
+  await page.getByRole("button", { name: "Crear webhook" }).click();
+  await expect(page.getByText("La dirección debe ser pública en internet")).toBeVisible();
+  await page.getByLabel("Dirección que recibirá los avisos").fill("https://example.com/hook");
+  await page.getByRole("button", { name: "Crear webhook" }).click();
+  await expect(page.getByLabel(/Secreto de firma/)).toHaveValue(/^whsec_/);
+
+  await page.getByLabel("Nombre de la clave").fill("Prueba");
+  await page.getByRole("button", { name: "Crear clave" }).click();
+  const key = await page.getByLabel(/Clave de API/).inputValue();
+  const ok = await request.get("/api/v1/pedidos", { headers: { Authorization: `Bearer ${key}` } });
+  expect(ok.status()).toBe(200);
+  expect((await ok.json()).datos).toHaveLength(1);
+  const denied = await request.get("/api/v1/productos", { headers: { Authorization: `Bearer ${key}` } });
+  expect(denied.status()).toBe(403);
+  expect((await request.get("/api/v1/pedidos")).status()).toBe(401);
+
+  const feed = await request.get(`/${slug}/catalogo.xml`);
+  expect(feed.headers()["content-type"]).toContain("application/xml");
+  expect(await feed.text()).toContain("<g:title>Torta de chocolate</g:title>");
 });
 
 test("cambio rápido de estado desde la lista", async ({ page }) => {
