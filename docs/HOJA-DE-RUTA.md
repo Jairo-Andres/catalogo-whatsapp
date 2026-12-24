@@ -7,9 +7,9 @@ Control de avance. Marca `[x]` al terminar y anota la fecha. Una fase se cierra 
 | 1    | Pedidos con estado                   | En producción                           |
 | 2    | Webhooks y API                       | En producción · falta probar uno real   |
 | 3    | Catálogo para Meta y Google          | En producción · falta probarlo en ambos |
-| 3b   | Variantes, limpieza y portada nueva  | Construida · falta CI y activar         |
+| 3b   | Variantes, limpieza y portada nueva  | En producción                           |
 | 4    | Pagos con Wompi                      | Pendiente                               |
-| 5a   | Importar CSV                         | Construida · falta CI y activar         |
+| 5a   | Importar CSV                         | En producción · falta un archivo real   |
 | 5b   | Conexión directa Shopify/WooCommerce | Pendiente                               |
 | 6    | Avisos por WhatsApp oficial          | Pendiente                               |
 
@@ -24,8 +24,8 @@ Control de avance. Marca `[x]` al terminar y anota la fecha. Una fase se cierra 
 
 ## Puesta en producción de variantes, importador y portada
 
-- [ ] CI en verde, con las pruebas nuevas de base de datos y de navegador
-- [ ] Aplicar `supabase/produccion/20261224_variantes_importar_y_limpieza.sql` y **después** desplegar ([pasos](INTEGRACIONES.md#actualización-del-24-dic-2026-variantes-importador-y-limpieza)). Al revés, las tiendas se verían sin productos
+- [x] CI en verde, con las pruebas nuevas de base de datos y de navegador
+- [x] Aplicar `supabase/produccion/20261224_variantes_importar_y_limpieza.sql` y **después** desplegar ([pasos](INTEGRACIONES.md#actualización-del-24-dic-2026-variantes-importador-y-limpieza)). Al revés, las tiendas se verían sin productos
 - [ ] Importar un archivo real exportado de Shopify y otro de WooCommerce (hasta ahora, solo ejemplos escritos según su documentación)
 - [ ] Revisar al día siguiente que la limpieza diaria corrió (registro de Vercel de `/api/webhooks/dispatch`)
 
@@ -87,7 +87,7 @@ Las fotos solo se traen a productos que aún no tienen, para no borrar las que e
 
 ## Mejoras pequeñas
 
-Construidas el 23 dic 2026 (falta activarlas):
+En producción desde el 23 dic 2026:
 
 - [x] Paginación en Pedidos: 20 por página
 - [x] Limpieza automática: visitas a los 90 días y pedidos cerrados a los 12 meses; las ventas se conservan

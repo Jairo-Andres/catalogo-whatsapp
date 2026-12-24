@@ -1,6 +1,6 @@
 import type { Database } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/client";
-import { supabaseEnv } from "@/lib/supabase/env";
+import { DB_SCHEMA, supabaseEnv } from "@/lib/supabase/env";
 
 type EventType = Database["public"]["Enums"]["event_type"];
 const SOURCES = ["whatsapp", "instagram", "facebook", "qr", "directo"] as const;
@@ -48,6 +48,8 @@ export async function track(storeId: string, type: EventType, productId?: string
       keepalive: true,
       headers: {
         "Content-Type": "application/json",
+        // Sin esto la Data API busca en su esquema por defecto y responde 404 en producción.
+        "Content-Profile": DB_SCHEMA,
         apikey: key,
         ...(token
           ? { Authorization: `Bearer ${token}` }
