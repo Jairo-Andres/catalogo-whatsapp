@@ -344,48 +344,6 @@ test("cambio rápido de estado desde la lista", async ({ page }) => {
     .toBe("disponible");
 });
 
-test("importar dos veces el mismo CSV no duplica y el cliente elige talla", async ({ page, browser }) => {
-  await login(page, seller, "/panel/productos/importar");
-  const csv =
-    "codigo;nombre;precio;stock;talla;color\nV1;Vestido;80.000;2;S;Azul\nV1;;95.000;1;M;Azul\nV2;Malo;abc;;;\n";
-  const upload = async () => {
-    await page.goto("/panel/productos/importar");
-    await page
-      .getByLabel("Archivo CSV")
-      .setInputFiles({ name: "productos.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
-    await expect(page.getByText("Precio no válido: “abc”")).toBeVisible();
-    await page.getByRole("button", { name: "Importar 1 producto" }).click();
-  };
-  await upload();
-  await expect(page.getByText("Creados: 1. Actualizados: 0.")).toBeVisible();
-  await upload();
-  await expect(page.getByText("Creados: 0. Actualizados: 1.")).toBeVisible();
-  const variants = () =>
-    sql<{ id: string; size: string; stock: number }>(
-      `select p.id, v.size, v.stock from public.products p join public.product_variants v on v.product_id = p.id
-       where p.store_id = $1 and p.name = 'Vestido' order by v.position`,
-      [storeId],
-    );
-  const rows = await variants();
-  expect(rows.map((r) => [r.size, r.stock])).toEqual([
-    ["S", 2],
-    ["M", 1],
-  ]);
-
-  const ctx = await browser.newContext();
-  const p = await ctx.newPage();
-  await p.goto(`/${slug}/${rows[0].id}`);
-  await p.getByRole("button", { name: /^Agregar/ }).click();
-  await expect(p.getByText(/^Elige/)).toBeVisible(); // sin elegir no se agrega
-  await p.locator(".mt-option", { hasText: /^M$/ }).click();
-  await p.locator(".mt-option", { hasText: "Azul" }).click();
-  await p.getByRole("button", { name: /^Agregar/ }).click();
-  await p.getByRole("button", { name: "Pedir por WhatsApp" }).click();
-  await expect(p.getByRole("dialog", { name: "Tu pedido" })).toContainText("Vestido (M / Azul)");
-  await expect(p.getByRole("dialog", { name: "Tu pedido" })).toContainText("$ 95.000");
-  await ctx.close();
-});
-
 test("otro vendedor no puede abrir ni editar productos ajenos", async ({ page }) => {
   await register(page, "Otro vendedor", other);
   await page.getByLabel("Nombre de la tienda").fill(`Otra tienda ${run}`);
@@ -535,4 +493,47 @@ test("tienda: elegir tipo de letra y usar emojis; la tienda pública los muestra
   const title = page.getByRole("heading", { level: 1, name: storeName });
   expect(await title.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/pacifico/i);
   await expect(page.getByText("Postres hechos en casa 🍰✨")).toBeVisible();
+});
+
+// Va al final: agrega un producto y las pruebas de arriba cuentan los que hay.
+test("importar dos veces el mismo CSV no duplica y el cliente elige talla", async ({ page, browser }) => {
+  await login(page, seller, "/panel/productos/importar");
+  const csv =
+    "codigo;nombre;precio;stock;talla;color\nV1;Vestido;80.000;2;S;Azul\nV1;;95.000;1;M;Azul\nV2;Malo;abc;;;\n";
+  const upload = async () => {
+    await page.goto("/panel/productos/importar");
+    await page
+      .getByLabel("Archivo CSV")
+      .setInputFiles({ name: "productos.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+    await expect(page.getByText("Precio no válido: “abc”")).toBeVisible();
+    await page.getByRole("button", { name: "Importar 1 producto" }).click();
+  };
+  await upload();
+  await expect(page.getByText("Creados: 1. Actualizados: 0.")).toBeVisible();
+  await upload();
+  await expect(page.getByText("Creados: 0. Actualizados: 1.")).toBeVisible();
+  const variants = () =>
+    sql<{ id: string; size: string; stock: number }>(
+      `select p.id, v.size, v.stock from public.products p join public.product_variants v on v.product_id = p.id
+       where p.store_id = $1 and p.name = 'Vestido' order by v.position`,
+      [storeId],
+    );
+  const rows = await variants();
+  expect(rows.map((r) => [r.size, r.stock])).toEqual([
+    ["S", 2],
+    ["M", 1],
+  ]);
+
+  const ctx = await browser.newContext();
+  const p = await ctx.newPage();
+  await p.goto(`/${slug}/${rows[0].id}`);
+  await p.getByRole("button", { name: /^Agregar/ }).click();
+  await expect(p.getByText(/^Elige/)).toBeVisible(); // sin elegir no se agrega
+  await p.locator(".mt-option", { hasText: /^M$/ }).click();
+  await p.locator(".mt-option", { hasText: "Azul" }).click();
+  await p.getByRole("button", { name: /^Agregar/ }).click();
+  await p.getByRole("button", { name: "Pedir por WhatsApp" }).click();
+  await expect(p.getByRole("dialog", { name: "Tu pedido" })).toContainText("Vestido (M / Azul)");
+  await expect(p.getByRole("dialog", { name: "Tu pedido" })).toContainText("$ 95.000");
+  await ctx.close();
 });
