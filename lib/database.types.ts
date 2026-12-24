@@ -289,6 +289,8 @@ isOneToOne: true
 "confirm_payment": { Args: { "p_amount_cents": number,"p_currency": string,"p_link_id": string,"p_live": boolean,"p_secret": string,"p_status": string,"p_store_id": string,"p_transaction_id": string }; Returns: string },
 "start_ai_suggestion": { Args: { "p_budget": number,"p_model": string,"p_reserve": number,"p_secret": string }; Returns: string },
 "finish_ai_suggestion": { Args: { "p_cost": number,"p_id": string,"p_input": number,"p_output": number,"p_secret": string,"p_status": string,"p_suggestion": Json }; Returns: undefined },
+"report_store": { Args: { "p_store_id": string,"p_product_id": string | null,"p_reason": string,"p_details": string | null }; Returns: undefined },
+"delete_my_account": { Args: Record<PropertyKey, never>; Returns: undefined },
 "rate_ai_suggestion": { Args: { "p_id": string,"p_product_id": string }; Returns: undefined },
 "admin_ai_usage": { Args: never; Returns: Json },
 "claim_order_emails": { Args: { "p_limit"?: number,"p_secret": string }; Returns: { "email": string,"id": string,"order_data": Json,"store_name": string }[] },

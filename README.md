@@ -53,12 +53,12 @@ Todo corre en GitHub Actions en cada cambio. Cifras del 24 dic 2026:
 
 | Nivel                                        | Pruebas                          |
 | -------------------------------------------- | -------------------------------- |
-| Unitarias y contrato de la API               | 202                              |
-| Base de datos: permisos, pedidos, pagos      | 144, en PostgreSQL y en Supabase |
+| Unitarias y contrato de la API               | 210                              |
+| Base de datos: permisos, pedidos, pagos      | 154, en PostgreSQL y en Supabase |
 | API de datos por HTTP                        | 10                               |
 | API pública con Postman, contra Docker       | 14                               |
 | Fotos en un navegador real                   | 18                               |
-| De punta a punta y accesibilidad WCAG 2.2 AA | 35                               |
+| De punta a punta y accesibilidad WCAG 2.2 AA | 37                               |
 
 - [Plan de pruebas](docs/calidad/PLAN-DE-PRUEBAS.md): riesgos, criterios de salida y **qué no está cubierto**.
 - [Casos de prueba](docs/calidad/CASOS.md) ligados a lo que promete el producto.
@@ -104,7 +104,7 @@ NEXT_PUBLIC_SUPABASE_BUCKET=catalogo
 - **Stack:** Next.js 16, React 19, TypeScript, PostgreSQL 17 on Supabase, Tailwind CSS 4, Docker, GitHub Actions.
 - **Security in the database:** row-level security on every table; the app only holds the public key. Prices, coupons and delivery fees are always read from the database, never from the browser.
 - **Integrations:** REST API with scoped keys ([OpenAPI](docs/api/openapi.json)), signed webhooks with retries, product feed for Meta and Google, Wompi payment links.
-- **Quality:** 202 unit, 144 database, 24 API, 18 photo and 35 browser tests, including WCAG 2.2 AA checks. See the [test plan](docs/calidad/PLAN-DE-PRUEBAS.md) and a [real production bug report](docs/calidad/ERROR-001-visitas-sin-guardar.md) (in Spanish).
+- **Quality:** 210 unit, 154 database, 24 API, 18 photo and 37 browser tests, including WCAG 2.2 AA checks. See the [test plan](docs/calidad/PLAN-DE-PRUEBAS.md) and a [real production bug report](docs/calidad/ERROR-001-visitas-sin-guardar.md) (in Spanish).
 - **Run it:** `npm install && npm run demo` (Node 22 and Docker), then open http://localhost:3000.
 
 Hecho por / Built by [Jairo Sierra](https://www.linkedin.com/in/jairo-andres31-analyst) · [MIT](LICENSE)

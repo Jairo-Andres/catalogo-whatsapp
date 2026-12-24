@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Términos y condiciones", alternates
 
 export default function TerminosPage() {
   return (
-    <LegalPage title="Términos y condiciones" updated="6 de octubre de 2026">
+    <LegalPage title="Términos y condiciones" updated="24 de diciembre de 2026">
       <h2>1. Qué es {SITE_NAME}</h2>
       <p>
         Es una plataforma gratuita que permite a vendedores publicar un catálogo y recibir pedidos por WhatsApp. La
@@ -26,7 +26,10 @@ export default function TerminosPage() {
         <li>Productos o servicios ilegales en Colombia, armas, drogas, medicamentos sin registro o falsificaciones.</li>
         <li>Contenido engañoso, ofensivo, sexual o que vulnere derechos de terceros.</li>
       </ul>
-      <p>El administrador puede aprobar, suspender o eliminar tiendas que incumplan estas reglas.</p>
+      <p>
+        Cualquier persona puede avisar con “Reportar esta tienda”, al final de cada catálogo. El administrador puede
+        aprobar, suspender o eliminar tiendas que incumplan estas reglas.
+      </p>
       <h2>4. Pedidos</h2>
       <p>
         El botón “Pedir por WhatsApp” abre un mensaje con el pedido armado. El vendedor confirma disponibilidad y precio

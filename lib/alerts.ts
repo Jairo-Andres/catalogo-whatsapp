@@ -22,6 +22,19 @@ async function shouldSend(key: string): Promise<boolean> {
   }
 }
 
+/** Correo a ALERT_EMAIL, una vez cada 6 horas por `key`. Sin correo configurado no hace nada. Nunca lanza. */
+export async function notifyAdmin(key: string, subject: string, lines: string[]): Promise<void> {
+  const to = process.env.ALERT_EMAIL?.trim();
+  if (!to || !emailConfig()) return;
+  try {
+    if (!(await shouldSend(key))) return;
+    const failure = await sendEmail({ to, subject: subject.slice(0, 150), text: lines.join("\n") });
+    if (failure) console.error("alerta: no se pudo enviar", failure);
+  } catch (e) {
+    console.error("alerta: no se pudo enviar", describeError(e));
+  }
+}
+
 /**
  * Deja el fallo en el registro y avisa por correo a ALERT_EMAIL (una vez cada 6 horas por tipo).
  * `where` identifica el lugar del fallo; no pongas datos de personas. Nunca lanza.
@@ -29,25 +42,13 @@ async function shouldSend(key: string): Promise<boolean> {
 export async function reportError(where: string, error: unknown): Promise<void> {
   const detail = describeError(error);
   console.error(where, detail);
-  const to = process.env.ALERT_EMAIL?.trim();
-  if (!to || !emailConfig()) return;
-  try {
-    if (!(await shouldSend(where))) return;
-    const failure = await sendEmail({
-      to,
-      subject: `MiTiendaW: fallo en ${where}`.slice(0, 150),
-      text: [
-        `Algo falló en ${siteUrl()}`,
-        "",
-        `Lugar: ${where}`,
-        `Detalle: ${detail}`,
-        `Hora: ${new Date().toISOString()}`,
-        "",
-        "Si se repite, no recibirás otra alerta igual durante 6 horas. El detalle completo está en los registros de Vercel.",
-      ].join("\n"),
-    });
-    if (failure) console.error("alerta: no se pudo enviar", failure);
-  } catch (e) {
-    console.error("alerta: no se pudo enviar", describeError(e));
-  }
+  await notifyAdmin(where, `MiTiendaW: fallo en ${where}`, [
+    `Algo falló en ${siteUrl()}`,
+    "",
+    `Lugar: ${where}`,
+    `Detalle: ${detail}`,
+    `Hora: ${new Date().toISOString()}`,
+    "",
+    "Si se repite, no recibirás otra alerta igual durante 6 horas. El detalle completo está en los registros de Vercel.",
+  ]);
 }

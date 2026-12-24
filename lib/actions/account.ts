@@ -1,8 +1,13 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { reportError } from "@/lib/alerts";
+import { deleteStoreFiles } from "@/lib/storage";
 import { createClient, getSession } from "@/lib/supabase/server";
 import { siteUrl } from "@/lib/site";
-import { changeEmailSchema, changePasswordSchema, fieldErrors } from "@/lib/validators";
+import { changeEmailSchema, changePasswordSchema, deleteAccountSchema, fieldErrors } from "@/lib/validators";
 import type { AuthState } from "./auth";
 
 /**
@@ -63,4 +68,29 @@ export async function changePassword(_prev: AuthState, formData: FormData): Prom
     return { error: msg };
   }
   return { success: "Listo: tu contraseña quedó cambiada. La próxima vez entra con la nueva." };
+}
+
+/** Borra la cuenta y todo lo de su tienda. La base vuelve a exigir la contraseña recién escrita. */
+export async function deleteAccount(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const session = await getSession();
+  if (!session?.email) return { error: "Tu sesión terminó. Vuelve a entrar." };
+  if (session.role === "admin") return { error: "Una cuenta de administración no se elimina desde aquí." };
+  const parsed = deleteAccountSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { fields: fieldErrors(parsed.error) };
+
+  const supabase = await createClient();
+  const check = await supabase.auth.signInWithPassword({ email: session.email, password: parsed.data.password });
+  if (check.error) return { fields: { password: "La contraseña no es correcta" } };
+
+  // Primero las fotos: sin tienda ya no habría permiso para borrarlas.
+  const failure =
+    (session.store && (await deleteStoreFiles(supabase, session.store.id))) ||
+    (await supabase.rpc("delete_my_account")).error;
+  if (failure) {
+    after(() => reportError("eliminar cuenta", failure));
+    return { error: "No pudimos terminar de eliminar tu cuenta. Intenta de nuevo en unos minutos." };
+  }
+  await supabase.auth.signOut({ scope: "local" });
+  revalidatePath("/", "layout");
+  redirect("/login?cuenta=eliminada");
 }

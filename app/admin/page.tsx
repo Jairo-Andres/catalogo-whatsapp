@@ -53,7 +53,7 @@ export default async function AdminPage() {
         <StatCard
           label="Reportes pendientes"
           value={String(n("reportes_pendientes"))}
-          hint="Todavía no hay un formulario público para reportar."
+          hint={n("reportes_pendientes") ? "Revísalos en Reportes" : undefined}
         />
       </section>
       {Number(ai.pedidas) > 0 && (

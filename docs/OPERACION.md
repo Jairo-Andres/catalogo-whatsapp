@@ -50,7 +50,7 @@ Valores sugeridos por el documento, a confirmar:
 
 - **Seguridad más estricta**: privilegios por rol además de RLS; una política por acción; slugs reservados validados en la base; el vendedor tampoco puede cambiar el dueño de la tienda; `track_event` exige que el producto sea de la misma tienda y limita a 120 eventos por visitante cada 10 minutos; `mark_product_sold` no vende dos veces un producto único; el bucket no permite listar archivos ajenos y solo acepta imágenes de hasta 2 MB; el formulario público de reportes queda para la fase 2 (sin él, nadie puede insertar reportes).
 - **Componentes**: en vez de instalar shadcn/ui se usan componentes propios pequeños con las clases `ja-*` de la marca (mismo enfoque de copiar el código al proyecto, sin otra capa de estilos). **Animaciones** con CSS y los tokens de duración (que bajan a 0 con `prefers-reduced-motion`) en vez de Framer Motion.
-- **Fase 1 sin**: QR, reportes de clientes (fase 2). Render no se usa.
+- **Fase 1 sin**: QR, reportes de clientes (llegaron el 24 dic 2026, en `/admin/reportes`). Render no se usa.
 
 ## Privacidad
 

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/page-shell";
 import { CartBar } from "@/components/store/cart-bar";
+import { ReportStore } from "@/components/store/report-store";
 import { getPublicProducts, getStoreBySlug } from "@/lib/public-store";
 import { siteUrl } from "@/lib/site";
 import { cartCatalog } from "@/lib/variants";
@@ -20,6 +21,7 @@ export default async function StoreLayout({ children, params }: LayoutProps<"/[s
         </p>
       )}
       {children}
+      {store.status === "activa" && <ReportStore storeId={store.id} />}
       <div className="h-28" aria-hidden="true" />
       <CartBar
         store={{

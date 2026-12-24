@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { changeEmail, changePassword } from "@/lib/actions/account";
+import { changeEmail, changePassword, deleteAccount } from "@/lib/actions/account";
 import type { AuthState } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage, Input } from "@/components/ui/field";
@@ -102,6 +103,57 @@ export function ChangePasswordForm() {
       </Button>
       <Button type="submit" disabled={pending} className="justify-self-start">
         {pending ? "Guardando…" : "Cambiar contraseña"}
+      </Button>
+    </form>
+  );
+}
+
+export function DeleteAccountForm({ storeName }: { storeName: string | null }) {
+  const [state, action, pending] = useActionState<AuthState, FormData>(deleteAccount, {});
+  const f = state.fields ?? {};
+  return (
+    <form action={action} className="grid gap-4" noValidate>
+      {storeName ? (
+        <p>
+          Se borran tu cuenta y <strong>{storeName}</strong>: productos, fotos, pedidos, ventas y estadísticas. No se
+          puede deshacer. Si quieres guardar tus ventas, descárgalas antes en{" "}
+          <Link href="/panel/ventas" className="font-bold underline underline-offset-4">
+            Ventas
+          </Link>
+          .
+        </p>
+      ) : (
+        <p>Se borra tu cuenta. No se puede deshacer.</p>
+      )}
+      <FormMessage error={state.error} />
+      <Field label="Tu contraseña" error={f.password}>
+        {({ id, describedBy, invalid }) => (
+          <Input
+            id={id}
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            aria-describedby={describedBy}
+            aria-invalid={invalid}
+          />
+        )}
+      </Field>
+      <Field label="Escribe ELIMINAR para confirmar" error={f.confirm}>
+        {({ id, describedBy, invalid }) => (
+          <Input
+            id={id}
+            name="confirm"
+            autoComplete="off"
+            autoCapitalize="characters"
+            required
+            aria-describedby={describedBy}
+            aria-invalid={invalid}
+          />
+        )}
+      </Field>
+      <Button type="submit" variant="danger" disabled={pending} className="justify-self-start">
+        {pending ? "Eliminando…" : "Eliminar mi cuenta"}
       </Button>
     </form>
   );

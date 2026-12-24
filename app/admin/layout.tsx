@@ -19,6 +19,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
             <Link href="/admin/tiendas" className="mt-nav__link">
               Tiendas
             </Link>
+            <Link href="/admin/reportes" className="mt-nav__link">
+              Reportes
+            </Link>
             <Link href="/panel/cuenta" className="mt-nav__link">
               Cuenta
             </Link>

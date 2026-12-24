@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { KeyRound, Mail } from "lucide-react";
-import { ChangeEmailForm, ChangePasswordForm } from "@/components/panel/account-forms";
+import { KeyRound, Mail, Trash2 } from "lucide-react";
+import { ChangeEmailForm, ChangePasswordForm, DeleteAccountForm } from "@/components/panel/account-forms";
 import { SignOutButton } from "@/components/panel/sign-out-button";
 import { requireUser } from "@/lib/auth";
 
@@ -14,7 +14,7 @@ export default async function CuentaPage() {
       <div className="grid gap-1">
         <p className="ja-label">Cuenta</p>
         <h1 className="ja-display text-3xl">Mi cuenta</h1>
-        <p className="text-fg-muted">Cierra sesión o cambia el correo con el que entras y tu contraseña.</p>
+        <p className="text-fg-muted">Cierra sesión, cambia tu correo o tu contraseña, o elimina tu cuenta.</p>
       </div>
       <section aria-labelledby="sesion-titulo" className="mt-card flex flex-wrap items-center justify-between gap-4">
         <div className="grid min-w-0 gap-1">
@@ -45,6 +45,17 @@ export default async function CuentaPage() {
         </h2>
         <ChangePasswordForm />
       </section>
+      {session.role !== "admin" && (
+        <section aria-labelledby="eliminar-titulo" className="mt-card grid gap-4">
+          <h2 id="eliminar-titulo" className="flex items-center gap-3 font-display text-xl font-black">
+            <span className="mt-icon-tile mt-icon-tile--d" aria-hidden="true">
+              <Trash2 className="size-5" />
+            </span>
+            Eliminar mi cuenta
+          </h2>
+          <DeleteAccountForm storeName={session.store?.name ?? null} />
+        </section>
+      )}
     </div>
   );
 }

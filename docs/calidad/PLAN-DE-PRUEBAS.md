@@ -16,6 +16,7 @@ Los riesgos se ordenaron por daño y probabilidad. Cada nivel de prueba existe p
 | Una integración ajena se rompe por un cambio en la API                                    | Medio | Contrato: OpenAPI generado del código y colección de Postman        |
 | Alguien no puede comprar por usar teclado, lector o celular                               | Medio | axe WCAG 2.2 A/AA a 390 y 1280 px, en claro y oscuro                |
 | La IA gasta sin control o pisa lo que escribió el vendedor                                | Medio | Base de datos: cupo y tope; navegador: solo campos vacíos           |
+| Borrar una cuenta toca datos ajenos o deja restos                                         | Alto  | Base de datos con dos vendedores; navegador: fotos y acceso         |
 | La foto del celular no sube                                                               | Medio | Navegador real con fotos de 12 y 50 MP, giradas y con cortes de red |
 | Producción difiere del entorno de pruebas ([ERROR-001](ERROR-001-visitas-sin-guardar.md)) | Alto  | Revisión diaria en producción y lista de salida                     |
 

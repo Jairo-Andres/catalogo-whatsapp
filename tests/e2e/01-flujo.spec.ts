@@ -529,7 +529,7 @@ test("importar dos veces el mismo CSV no duplica y el cliente elige talla", asyn
   const p = await ctx.newPage();
   await p.goto(`/${slug}/${rows[0].id}`);
   await p.getByRole("button", { name: /^Agregar/ }).click();
-  await expect(p.getByText(/^Elige/)).toBeVisible(); // sin elegir no se agrega
+  await expect(p.getByText("Elige talla y color para agregarlo.")).toBeVisible(); // sin elegir no se agrega
   await p.locator(".mt-option", { hasText: /^M$/ }).click();
   await p.locator(".mt-option", { hasText: "Azul" }).click();
   await p.getByRole("button", { name: /^Agregar/ }).click();
@@ -737,4 +737,73 @@ test("la foto llena nombre, descripción y categoría, y queda medido si se publ
   await ctx.close();
   // Las pruebas de accesibilidad que siguen esperan el catálogo como estaba.
   await sql("delete from public.products where store_id = $1 and name = 'Torta rosada sugerida'", [storeId]);
+});
+
+test("un visitante reporta un producto y el administrador lo marca revisado", async ({ page, browser }) => {
+  await page.goto(`/${slug}/${productId}`);
+  await page.getByText("Reportar esta tienda").click();
+  await page.getByLabel("Motivo").selectOption("Otro motivo");
+  await page.getByRole("button", { name: "Enviar reporte" }).click();
+  await expect(page.getByText("Cuéntanos qué pasó")).toBeVisible();
+  await expect(page.getByLabel("Motivo")).toHaveValue("Otro motivo");
+  await page.screenshot({ path: "test-results/capturas/reportar-tienda.png", fullPage: true });
+  await page.getByLabel(/^Qué pasó/).fill("Reporte de prueba");
+  await page.getByRole("button", { name: "Enviar reporte" }).click();
+  await expect(page.getByText(/Recibimos tu reporte/)).toBeVisible();
+
+  const ctx = await browser.newContext();
+  const p = await ctx.newPage();
+  await login(p, admin, "/admin/reportes");
+  const item = p.getByRole("main").getByRole("listitem").filter({ hasText: "Reporte de prueba" });
+  await expect(item.getByRole("link", { name: storeName })).toBeVisible();
+  await expect(item.getByText("Pendiente", { exact: true })).toBeVisible();
+  await p.screenshot({ path: "test-results/capturas/admin-reportes.png", fullPage: true });
+  await item.getByRole("button", { name: /Marcar revisado/ }).click();
+  await expect(item.getByText("Revisado", { exact: true })).toBeVisible();
+  await ctx.close();
+});
+
+test("el vendedor elimina su cuenta: se van tienda, fotos y acceso", async ({ page }) => {
+  const leaving = `se-va-${run}@example.test`;
+  const leavingSlug = `se-va-${run}`;
+  await register(page, "Se va", leaving);
+  await page.getByLabel("Nombre de la tienda").fill(`Se va ${run}`);
+  await expect(page.getByLabel("Dirección de tu tienda")).toHaveValue(leavingSlug);
+  await page.getByRole("textbox", { name: "Número de WhatsApp" }).fill("300 123 4567");
+  await page.getByRole("checkbox", { name: /número de WhatsApp se mostrará/ }).check();
+  await page.getByRole("button", { name: "Crear mi tienda" }).click();
+  await expect(page).toHaveURL(/\/panel\/productos\/nuevo/);
+  await page
+    .locator('input[type="file"]:not([capture])')
+    .setInputFiles(path.resolve(__dirname, ".fixtures/foto-2.png"));
+  await expect(page.getByText(/Foto lista/)).toBeVisible({ timeout: 30_000 });
+  await page.getByLabel("Nombre").fill("Producto que se va");
+  await page.getByLabel("Precio (COP)").fill("1000");
+  await page.getByRole("button", { name: "Publicar producto" }).click();
+  await expect(page).toHaveURL(/guardado=nuevo/);
+  const [store] = await sql<{ id: string }>("select id from public.stores where slug = $1", [leavingSlug]);
+  const files = () => sql("select name from storage.objects where name like $1", [`${store.id}/%`]);
+  expect(await files()).toHaveLength(1);
+
+  await page.goto("/panel/cuenta");
+  const section = page.getByRole("region", { name: "Eliminar mi cuenta" });
+  const submit = async (password: string) => {
+    await section.getByLabel("Tu contraseña").fill(password);
+    await section.getByLabel(/Escribe ELIMINAR/).fill("ELIMINAR");
+    await section.getByRole("button", { name: "Eliminar mi cuenta" }).click();
+  };
+  await submit("no-es-esta-123");
+  await expect(section.getByText("La contraseña no es correcta")).toBeVisible();
+  await page.screenshot({ path: "test-results/capturas/eliminar-cuenta.png", fullPage: true });
+  await submit(PASSWORD);
+  await expect(page).toHaveURL(/\/login\?cuenta=eliminada/);
+  await expect(page.getByText("Tu cuenta y tu tienda quedaron eliminadas.")).toBeVisible();
+
+  expect(await files()).toEqual([]);
+  expect(await sql("select id from auth.users where email = $1", [leaving])).toEqual([]);
+  expect(await sql("select id from public.stores where id = $1", [store.id])).toEqual([]);
+  await page.getByLabel("Correo").fill(leaving);
+  await page.getByLabel("Contraseña").fill(PASSWORD);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByText("Correo o contraseña incorrectos.")).toBeVisible();
 });

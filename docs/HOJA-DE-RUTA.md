@@ -2,6 +2,36 @@
 
 Control de avance. Marca `[x]` al terminar y anota la fecha. Una fase se cierra solo cuando cumple su **“Listo cuando”**.
 
+## Lo que falta, en orden
+
+Al 24 dic 2026 están construidas todas las funciones recomendadas para empezar. Lo pendiente es activar, probar con personas o esperar una necesidad real.
+
+**1. Requiere tus cuentas o decisiones**
+
+| Qué                                                | Para qué                                                          | Guía                                                    |
+| -------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------- |
+| Piloto con 2 o 3 vendedores reales                 | Saber qué usan de verdad; es lo que más valor da al proyecto      | [Evidencia](#evidencia-para-el-portafolio)              |
+| Revisión legal de privacidad y términos            | Hacerla antes de invitar a personas que no conozcas               | [Fases 1 a 3](#puesta-en-producción-de-las-fases-1-a-3) |
+| `PAYMENTS_KEY` y una prueba en el sandbox de Wompi | Encender los links de pago                                        | [PAGOS.md](PAGOS.md)                                    |
+| Dominio, Resend, SMTP y `ALERT_EMAIL`              | Avisos de pedidos, de fallos y de reportes; recuperar contraseñas | [CORREO.md](CORREO.md)                                  |
+| Clave de Anthropic (aplazada)                      | Encender las sugerencias con foto                                 | [IA.md](IA.md)                                          |
+| Vigilante externo                                  | Enterarte si el sitio se cae completo                             | [Antes del piloto](#antes-del-piloto)                   |
+
+**2. Falta comprobar con servicios reales:** confirmar y cancelar los pedidos `#PRUEB2` y `#PRUEB3`, un webhook, el catálogo en Meta y Google, un CSV de Shopify y otro de WooCommerce, y los resultados enriquecidos de Google.
+
+**3. Sin medir:** carga, Safari e iPhone, y lector de pantalla con una persona ([plan de pruebas](calidad/PLAN-DE-PRUEBAS.md#qué-no-está-cubierto)).
+
+**4. No construir todavía**
+
+| Qué                                        | Cuándo sí                                                  |
+| ------------------------------------------ | ---------------------------------------------------------- |
+| Conexión directa con Shopify o WooCommerce | Si al menos 3 vendedores ya las usan                       |
+| Avisos por WhatsApp oficial                | Cuando el piloto los pida; cuestan y Meta debe aprobarlos  |
+| Planes de pago                             | Después del piloto                                         |
+| Servicio en .NET que reciba los webhooks   | Solo para aplicar a vacantes de .NET, como proyecto aparte |
+
+## Fases
+
 | Fase | Qué                                  | Estado                                      |
 | ---- | ------------------------------------ | ------------------------------------------- |
 | 1    | Pedidos con estado                   | En producción                               |
@@ -60,8 +90,8 @@ En producción desde el 24 dic 2026. El correo y los pagos esperan sus cuentas y
 - [ ] Piloto con 2 o 3 vendedores reales: qué usaron, qué pidieron y qué cambió
 - [x] Sugerir nombre, descripción y categoría a partir de la foto, con tope de gasto ([IA.md](IA.md))
 - [x] Pruebas en verde en GitHub, con la IA simulada · 24 dic 2026
-- [ ] Aplicar `supabase/produccion/20261226_sugerir_con_foto.sql` y **después** desplegar
-- [ ] Clave de Anthropic, medir aciertos y costo con `scripts/evaluar-ia.mjs` y elegir modelo
+- [x] Aplicar `supabase/produccion/20261226_sugerir_con_foto.sql` y **después** desplegar · 24 dic 2026
+- [ ] **Aplazado el 24 dic 2026:** clave de Anthropic, medir aciertos y costo con `scripts/evaluar-ia.mjs`, elegir modelo y poner la clave en Vercel ([pasos](IA.md#activar-en-este-orden)). Mientras tanto el botón no aparece
 
 ## Fase 4 · Pagos con Wompi
 
@@ -132,6 +162,12 @@ En producción desde el 23 dic 2026:
 
 Las que seguían (categorías, cupones y horario) están construidas: ver [Antes del piloto](#antes-del-piloto).
 
+Encontradas al revisar el proyecto completo el 24 dic 2026:
+
+- [x] “Reportar esta tienda” en cada catálogo, sin cuenta y sin guardar quién reporta. Se revisan en `/admin/reportes`
+- [x] Eliminar la cuenta y la tienda desde “Cuenta”, con la contraseña y sin dejar fotos
+- [x] Aplicar `supabase/produccion/20261227_reportes_y_cuenta.sql` y **después** desplegar · 24 dic 2026
+
 ## Decisiones tomadas
 
 | Fecha       | Decisión                                                | Por qué                                                                            |
@@ -144,4 +180,6 @@ Las que seguían (categorías, cupones y horario) están construidas: ver [Antes
 | 24 dic 2026 | Cupones solo de porcentaje, restados en cada precio     | Las ventas, el Excel y la API cuadran sin tratar el descuento aparte               |
 | 24 dic 2026 | Las categorías se crean al escribirlas en el producto   | El vendedor no administra otra lista; las vacías se borran solas                   |
 | 24 dic 2026 | Links de pago de 24 horas y un solo uso                 | No encontramos cómo desactivar un link de Wompi; uno viejo no debe quedar vivo     |
+| 24 dic 2026 | Los reportes no piden correo ni nombre                  | Quien avisa no debe temer represalias; menos datos que cuidar                      |
+| 24 dic 2026 | Borrar la cuenta exige escribir la contraseña           | Una sesión abierta en un celular prestado no debe bastar                           |
 | 23 dic 2026 | Sin `service_role`                                      | Se mantiene la regla del proyecto: privilegios mínimos                             |

@@ -69,6 +69,9 @@ for (const vp of VIEWPORTS) {
           });
         }
       }
+      await page.goto(`/${s.slug}`);
+      await page.getByText("Reportar esta tienda").click();
+      await audit(page, `reportar ${vp.name} ${scheme}`);
       // Carrito abierto (diálogo)
       await page.goto(`/${s.slug}`);
       await page.getByRole("button", { name: /Agregar Torta/ }).click();
@@ -121,7 +124,7 @@ for (const vp of VIEWPORTS) {
       const ctx = await ctxFor(browser, vp, scheme);
       const page = await ctx.newPage();
       await login(page, s.admin, "/admin");
-      for (const url of ["/admin", "/admin/tiendas"]) {
+      for (const url of ["/admin", "/admin/tiendas", "/admin/reportes"]) {
         await page.goto(url);
         await audit(page, `${url} ${vp.name} ${scheme}`);
       }
