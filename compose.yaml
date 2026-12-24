@@ -16,3 +16,6 @@ services:
     environment:
       CRON_SECRET: ${CRON_SECRET:-}
       PAYMENTS_KEY: ${PAYMENTS_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_MONTHLY_BUDGET_USD: ${AI_MONTHLY_BUDGET_USD:-}

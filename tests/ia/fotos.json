@@ -1,0 +1,301 @@
+{
+  "base": "https://nkmzjsdbjyeqllakfdnx.supabase.co/storage/v1/object/public/mitiendaw/",
+  "categorias": {
+    "casa": ["Cojines y mantas", "Iluminación", "Plantas", "Velas", "Organización"],
+    "tech": ["Audio", "Cargadores y baterías", "Computador", "Accesorios para celular"],
+    "fogon": ["Comidas", "Bebidas", "Café", "Empanadas y arepas"],
+    "manos": ["Bolsos", "Cocina y mesa", "Decoración", "Velas"],
+    "patitas": ["Camas", "Collares y correas", "Juguetes", "Alimento y premios", "Rascadores"],
+    "raiz": ["Jabones", "Cremas y aceites", "Maquillaje", "Labios"],
+    "urbana": []
+  },
+  "fotos": [
+    {
+      "id": "casa-1",
+      "foto": "eb436331-6954-48e8-a4b5-b4c696a31555/productos/p1.webp",
+      "tienda": "casa",
+      "nombre": "cojin|almohad",
+      "categoria": "Cojines y mantas"
+    },
+    {
+      "id": "casa-2",
+      "foto": "eb436331-6954-48e8-a4b5-b4c696a31555/productos/p2.webp",
+      "tienda": "casa",
+      "nombre": "lampara",
+      "categoria": "Iluminación"
+    },
+    {
+      "id": "casa-3",
+      "foto": "eb436331-6954-48e8-a4b5-b4c696a31555/productos/p3.webp",
+      "tienda": "casa",
+      "nombre": "suculenta|planta|aloe|agave|matera|maceta",
+      "categoria": "Plantas"
+    },
+    {
+      "id": "casa-4",
+      "foto": "eb436331-6954-48e8-a4b5-b4c696a31555/productos/p4.webp",
+      "tienda": "casa",
+      "nombre": "manta|cobija|frazada|tejid",
+      "categoria": "Cojines y mantas"
+    },
+    {
+      "id": "casa-5",
+      "foto": "eb436331-6954-48e8-a4b5-b4c696a31555/productos/p5.webp",
+      "tienda": "casa",
+      "nombre": "vela",
+      "categoria": "Velas"
+    },
+    {
+      "id": "casa-6",
+      "foto": "eb436331-6954-48e8-a4b5-b4c696a31555/productos/p6.webp",
+      "tienda": "casa",
+      "nombre": "bandeja|taza|pocillo|mug",
+      "categoria": null
+    },
+    {
+      "id": "tech-1",
+      "foto": "ab2e9b09-fb24-4f1f-8bc5-3f46f2c9c4a3/productos/p1.webp",
+      "tienda": "tech",
+      "nombre": "audifono|auricular",
+      "categoria": "Audio"
+    },
+    {
+      "id": "tech-2",
+      "foto": "ab2e9b09-fb24-4f1f-8bc5-3f46f2c9c4a3/productos/p2.webp",
+      "tienda": "tech",
+      "nombre": "cable|cargador|celular",
+      "categoria": "Cargadores y baterías|Accesorios para celular"
+    },
+    {
+      "id": "tech-3",
+      "foto": "ab2e9b09-fb24-4f1f-8bc5-3f46f2c9c4a3/productos/p3.webp",
+      "tienda": "tech",
+      "nombre": "bateria|power ?bank|cargador",
+      "categoria": "Cargadores y baterías"
+    },
+    {
+      "id": "tech-4",
+      "foto": "ab2e9b09-fb24-4f1f-8bc5-3f46f2c9c4a3/productos/p4.webp",
+      "tienda": "tech",
+      "nombre": "teclado",
+      "categoria": "Computador"
+    },
+    {
+      "id": "tech-5",
+      "foto": "ab2e9b09-fb24-4f1f-8bc5-3f46f2c9c4a3/productos/p5.webp",
+      "tienda": "tech",
+      "nombre": "mouse|raton",
+      "categoria": "Computador"
+    },
+    {
+      "id": "tech-6",
+      "foto": "ab2e9b09-fb24-4f1f-8bc5-3f46f2c9c4a3/productos/p6.webp",
+      "tienda": "tech",
+      "nombre": "soporte|base",
+      "categoria": "Accesorios para celular"
+    },
+    {
+      "id": "fogon-1",
+      "foto": "f0eca0cd-d8bb-4c9b-a1aa-c877fa061612/productos/p1.webp",
+      "tienda": "fogon",
+      "nombre": "empanada|pastel|pan|hojaldre",
+      "categoria": null
+    },
+    {
+      "id": "fogon-2",
+      "foto": "f0eca0cd-d8bb-4c9b-a1aa-c877fa061612/productos/p2.webp",
+      "tienda": "fogon",
+      "nombre": "arepa|sandwich|sanduche|pan",
+      "categoria": "Empanadas y arepas|Comidas"
+    },
+    {
+      "id": "fogon-3",
+      "foto": "f0eca0cd-d8bb-4c9b-a1aa-c877fa061612/productos/p3.webp",
+      "tienda": "fogon",
+      "nombre": "hamburguesa",
+      "categoria": "Comidas"
+    },
+    {
+      "id": "fogon-4",
+      "foto": "f0eca0cd-d8bb-4c9b-a1aa-c877fa061612/productos/p4.webp",
+      "tienda": "fogon",
+      "nombre": "cafe",
+      "categoria": "Café"
+    },
+    {
+      "id": "fogon-5",
+      "foto": "f0eca0cd-d8bb-4c9b-a1aa-c877fa061612/productos/p5.webp",
+      "tienda": "fogon",
+      "nombre": "jugo|zumo",
+      "categoria": "Bebidas"
+    },
+    {
+      "id": "fogon-6",
+      "foto": "f0eca0cd-d8bb-4c9b-a1aa-c877fa061612/productos/p6.webp",
+      "tienda": "fogon",
+      "nombre": "crema|sopa",
+      "categoria": "Comidas"
+    },
+    {
+      "id": "manos-1",
+      "foto": "b50ea2eb-05f4-4ac0-9a56-8d21baf0d569/productos/p1.webp",
+      "tienda": "manos",
+      "nombre": "bolso|bolsa|tote",
+      "categoria": "Bolsos"
+    },
+    {
+      "id": "manos-2",
+      "foto": "b50ea2eb-05f4-4ac0-9a56-8d21baf0d569/productos/p2.webp",
+      "tienda": "manos",
+      "nombre": "taza|mug|pocillo",
+      "categoria": "Cocina y mesa"
+    },
+    {
+      "id": "manos-3",
+      "foto": "b50ea2eb-05f4-4ac0-9a56-8d21baf0d569/productos/p3.webp",
+      "tienda": "manos",
+      "nombre": "jarron|florero|vasija",
+      "categoria": "Decoración"
+    },
+    {
+      "id": "manos-4",
+      "foto": "b50ea2eb-05f4-4ac0-9a56-8d21baf0d569/productos/p4.webp",
+      "tienda": "manos",
+      "nombre": "canast|cest",
+      "categoria": "Decoración|Cocina y mesa"
+    },
+    {
+      "id": "manos-5",
+      "foto": "b50ea2eb-05f4-4ac0-9a56-8d21baf0d569/productos/p5.webp",
+      "tienda": "manos",
+      "nombre": "plato",
+      "categoria": "Cocina y mesa"
+    },
+    {
+      "id": "manos-6",
+      "foto": "b50ea2eb-05f4-4ac0-9a56-8d21baf0d569/productos/p6.webp",
+      "tienda": "manos",
+      "nombre": "vela",
+      "categoria": "Velas"
+    },
+    {
+      "id": "patitas-1",
+      "foto": "7bb987af-ac7f-485d-b030-a9a85d17479c/productos/p1.webp",
+      "tienda": "patitas",
+      "nombre": "cama",
+      "categoria": "Camas"
+    },
+    {
+      "id": "patitas-2",
+      "foto": "7bb987af-ac7f-485d-b030-a9a85d17479c/productos/p2.webp",
+      "tienda": "patitas",
+      "nombre": "collar",
+      "categoria": "Collares y correas"
+    },
+    {
+      "id": "patitas-3",
+      "foto": "7bb987af-ac7f-485d-b030-a9a85d17479c/productos/p3.webp",
+      "tienda": "patitas",
+      "nombre": "juguete|peluche",
+      "categoria": "Juguetes"
+    },
+    {
+      "id": "patitas-4",
+      "foto": "7bb987af-ac7f-485d-b030-a9a85d17479c/productos/p4.webp",
+      "tienda": "patitas",
+      "nombre": "rascador",
+      "categoria": "Rascadores"
+    },
+    {
+      "id": "patitas-6",
+      "foto": "7bb987af-ac7f-485d-b030-a9a85d17479c/productos/p6.webp",
+      "tienda": "patitas",
+      "nombre": "galleta|snack|premio",
+      "categoria": "Alimento y premios"
+    },
+    {
+      "id": "raiz-1",
+      "foto": "36df2300-ca44-44d7-81f3-8913800b113e/productos/p1.webp",
+      "tienda": "raiz",
+      "nombre": "jabon",
+      "categoria": "Jabones"
+    },
+    {
+      "id": "raiz-2",
+      "foto": "36df2300-ca44-44d7-81f3-8913800b113e/productos/p2.webp",
+      "tienda": "raiz",
+      "nombre": "aceite|serum|suero",
+      "categoria": "Cremas y aceites"
+    },
+    {
+      "id": "raiz-3",
+      "foto": "36df2300-ca44-44d7-81f3-8913800b113e/productos/p3.webp",
+      "tienda": "raiz",
+      "nombre": "balsamo|labial",
+      "categoria": "Labios"
+    },
+    {
+      "id": "raiz-4",
+      "foto": "36df2300-ca44-44d7-81f3-8913800b113e/productos/p4.webp",
+      "tienda": "raiz",
+      "nombre": "jabon|barra|shampoo",
+      "categoria": "Jabones"
+    },
+    {
+      "id": "raiz-5",
+      "foto": "36df2300-ca44-44d7-81f3-8913800b113e/productos/p5.webp",
+      "tienda": "raiz",
+      "nombre": "crema|mantequilla|exfoliante",
+      "categoria": "Cremas y aceites"
+    },
+    {
+      "id": "raiz-6",
+      "foto": "36df2300-ca44-44d7-81f3-8913800b113e/productos/p6.webp",
+      "tienda": "raiz",
+      "nombre": "maquillaje|brocha|cosmetic",
+      "categoria": "Maquillaje"
+    },
+    {
+      "id": "urbana-1",
+      "foto": "d649c8cc-d91b-4690-93ff-66db8001ccf0/productos/p1.webp",
+      "tienda": "urbana",
+      "nombre": "camiseta|camisa",
+      "categoria": "camiset|ropa"
+    },
+    {
+      "id": "urbana-2",
+      "foto": "d649c8cc-d91b-4690-93ff-66db8001ccf0/productos/p2.webp",
+      "tienda": "urbana",
+      "nombre": "jean|pantalon",
+      "categoria": "jean|pantal|ropa"
+    },
+    {
+      "id": "urbana-3",
+      "foto": "d649c8cc-d91b-4690-93ff-66db8001ccf0/productos/p3.webp",
+      "tienda": "urbana",
+      "nombre": "tenis|zapat",
+      "categoria": "tenis|calzado|zapat"
+    },
+    {
+      "id": "urbana-4",
+      "foto": "d649c8cc-d91b-4690-93ff-66db8001ccf0/productos/p4.webp",
+      "tienda": "urbana",
+      "nombre": "gorra|cachucha",
+      "categoria": "gorra|accesorio"
+    },
+    {
+      "id": "urbana-5",
+      "foto": "d649c8cc-d91b-4690-93ff-66db8001ccf0/productos/p5.webp",
+      "tienda": "urbana",
+      "nombre": "chaqueta",
+      "categoria": "chaqueta|ropa|abrigo"
+    },
+    {
+      "id": "urbana-6",
+      "foto": "d649c8cc-d91b-4690-93ff-66db8001ccf0/productos/p6.webp",
+      "tienda": "urbana",
+      "nombre": "bolso|bolsa|tote",
+      "categoria": "bolso|bolsa|accesorio"
+    }
+  ]
+}

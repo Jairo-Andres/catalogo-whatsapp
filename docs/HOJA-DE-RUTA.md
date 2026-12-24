@@ -58,7 +58,9 @@ En producción desde el 24 dic 2026. El correo y los pagos esperan sus cuentas y
 - [x] [Plan de pruebas](calidad/PLAN-DE-PRUEBAS.md), casos ligados a pruebas e informe de un error real
 - [x] README corto, capturas y licencia MIT
 - [ ] Piloto con 2 o 3 vendedores reales: qué usaron, qué pidieron y qué cambió
-- [ ] Sugerir nombre, descripción y categoría a partir de la foto, con aciertos y costo medidos
+- [x] Sugerir nombre, descripción y categoría a partir de la foto, con tope de gasto ([IA.md](IA.md))
+- [ ] Aplicar `supabase/produccion/20261226_sugerir_con_foto.sql` y **después** desplegar
+- [ ] Clave de Anthropic, medir aciertos y costo con `scripts/evaluar-ia.mjs` y elegir modelo
 
 ## Fase 4 · Pagos con Wompi
 

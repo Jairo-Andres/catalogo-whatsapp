@@ -93,7 +93,7 @@ NEXT_PUBLIC_SUPABASE_BUCKET=catalogo
 
 ## Documentación
 
-[API](docs/api/openapi.json) y [colección de Postman](docs/api/postman.json) · [Integraciones](docs/INTEGRACIONES.md) · [Pagos](docs/PAGOS.md) · [Correo](docs/CORREO.md) · [Operación](docs/OPERACION.md) · [Hoja de ruta](docs/HOJA-DE-RUTA.md)
+[API](docs/api/openapi.json) y [colección de Postman](docs/api/postman.json) · [Integraciones](docs/INTEGRACIONES.md) · [Pagos](docs/PAGOS.md) · [Correo](docs/CORREO.md) · [Sugerencias con foto](docs/IA.md) · [Operación](docs/OPERACION.md) · [Hoja de ruta](docs/HOJA-DE-RUTA.md)
 
 ---
 
