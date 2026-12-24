@@ -1,0 +1,594 @@
+{
+  "info": {
+    "name": "MiTiendaW · API v1",
+    "description": "Se ejecuta en orden contra la tienda de demostración local (npm run demo). Para tu tienda, cambia baseUrl y clave; las peticiones PATCH modifican datos reales.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{clave}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "clave",
+      "value": "mtw_dededededededededededededededededededededededededededededededede"
+    },
+    {
+      "key": "claveSoloLectura",
+      "value": "mtw_adadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadad"
+    },
+    {
+      "key": "pedidoNuevo",
+      "value": "DEM222"
+    },
+    {
+      "key": "productoId",
+      "value": ""
+    },
+    {
+      "key": "conTallasId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "200 · Listar pedidos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pedidos?limite=5",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pedidos"
+          ],
+          "query": [
+            {
+              "key": "limite",
+              "value": "5"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Cumple el contrato\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"datos\"],\"properties\":{\"datos\":{\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"properties\":{\"referencia\":{\"type\":\"string\",\"pattern\":\"^[2-9A-HJ-NP-Z]{6}$\",\"description\":\"El código que el cliente ve en WhatsApp\"},\"estado\":{\"type\":\"string\",\"enum\":[\"nuevo\",\"confirmado\",\"pagado\",\"enviado\",\"entregado\",\"cancelado\"]},\"entrega\":{\"anyOf\":[{\"type\":\"string\",\"enum\":[\"domicilio\",\"recoger\"]},{\"type\":\"null\"}]},\"zona_entrega\":{\"type\":[\"string\",\"null\"]},\"valor_domicilio\":{\"type\":\"number\"},\"cupon\":{\"type\":[\"string\",\"null\"]},\"descuento\":{\"type\":\"number\"},\"total\":{\"type\":\"number\",\"description\":\"Productos más `valor_domicilio`, con el cupón ya restado\"},\"moneda\":{\"type\":\"string\",\"const\":\"COP\"},\"origen\":{\"type\":\"string\",\"description\":\"De dónde llegó: whatsapp, instagram, facebook, qr o directo\"},\"creado_en\":{\"type\":\"string\",\"format\":\"date-time\"},\"actualizado_en\":{\"type\":\"string\",\"format\":\"date-time\"},\"productos\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"producto_id\":{\"anyOf\":[{\"type\":\"string\",\"format\":\"uuid\"},{\"type\":\"null\"}],\"description\":\"`null` si el producto se borró\"},\"variante_id\":{\"anyOf\":[{\"type\":\"string\",\"format\":\"uuid\"},{\"type\":\"null\"}]},\"nombre\":{\"type\":\"string\"},\"cantidad\":{\"type\":\"integer\"},\"precio_unitario\":{\"type\":\"number\"}},\"required\":[\"producto_id\",\"variante_id\",\"nombre\",\"cantidad\",\"precio_unitario\"],\"additionalProperties\":false}}},\"required\":[\"referencia\",\"estado\",\"entrega\",\"zona_entrega\",\"valor_domicilio\",\"cupon\",\"descuento\",\"total\",\"moneda\",\"origen\",\"creado_en\",\"actualizado_en\",\"productos\"],\"additionalProperties\":false}}}}));",
+              "pm.test(\"Respeta el límite\", () => pm.expect(pm.response.json().datos.length).to.be.at.most(5));",
+              "pm.test(\"Van del más nuevo al más viejo\", () => { const f = pm.response.json().datos.map((p) => Date.parse(p.creado_en)); pm.expect(f).to.eql([...f].sort((a, b) => b - a)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "200 · Filtrar por estado",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pedidos?estado=nuevo",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pedidos"
+          ],
+          "query": [
+            {
+              "key": "estado",
+              "value": "nuevo"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Cumple el contrato\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"datos\"],\"properties\":{\"datos\":{\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"properties\":{\"referencia\":{\"type\":\"string\",\"pattern\":\"^[2-9A-HJ-NP-Z]{6}$\",\"description\":\"El código que el cliente ve en WhatsApp\"},\"estado\":{\"type\":\"string\",\"enum\":[\"nuevo\",\"confirmado\",\"pagado\",\"enviado\",\"entregado\",\"cancelado\"]},\"entrega\":{\"anyOf\":[{\"type\":\"string\",\"enum\":[\"domicilio\",\"recoger\"]},{\"type\":\"null\"}]},\"zona_entrega\":{\"type\":[\"string\",\"null\"]},\"valor_domicilio\":{\"type\":\"number\"},\"cupon\":{\"type\":[\"string\",\"null\"]},\"descuento\":{\"type\":\"number\"},\"total\":{\"type\":\"number\",\"description\":\"Productos más `valor_domicilio`, con el cupón ya restado\"},\"moneda\":{\"type\":\"string\",\"const\":\"COP\"},\"origen\":{\"type\":\"string\",\"description\":\"De dónde llegó: whatsapp, instagram, facebook, qr o directo\"},\"creado_en\":{\"type\":\"string\",\"format\":\"date-time\"},\"actualizado_en\":{\"type\":\"string\",\"format\":\"date-time\"},\"productos\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"producto_id\":{\"anyOf\":[{\"type\":\"string\",\"format\":\"uuid\"},{\"type\":\"null\"}],\"description\":\"`null` si el producto se borró\"},\"variante_id\":{\"anyOf\":[{\"type\":\"string\",\"format\":\"uuid\"},{\"type\":\"null\"}]},\"nombre\":{\"type\":\"string\"},\"cantidad\":{\"type\":\"integer\"},\"precio_unitario\":{\"type\":\"number\"}},\"required\":[\"producto_id\",\"variante_id\",\"nombre\",\"cantidad\",\"precio_unitario\"],\"additionalProperties\":false}}},\"required\":[\"referencia\",\"estado\",\"entrega\",\"zona_entrega\",\"valor_domicilio\",\"cupon\",\"descuento\",\"total\",\"moneda\",\"origen\",\"creado_en\",\"actualizado_en\",\"productos\"],\"additionalProperties\":false}}}}));",
+              "pm.test(\"Todos son nuevos\", () => pm.response.json().datos.forEach((p) => pm.expect(p.estado).to.eql(\"nuevo\")));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 · Límite fuera de rango",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pedidos?limite=101",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pedidos"
+          ],
+          "query": [
+            {
+              "key": "limite",
+              "value": "101"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Cumple el contrato\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"string\"}},\"required\":[\"error\"],\"additionalProperties\":false}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "401 · Sin clave",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pedidos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pedidos"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Cumple el contrato\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"string\"}},\"required\":[\"error\"],\"additionalProperties\":false}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "401 · Clave inventada",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "mtw_0000000000000000000000000000000000000000000000000000000000000000",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pedidos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pedidos"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Cumple el contrato\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"string\"}},\"required\":[\"error\"],\"additionalProperties\":false}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "403 · Clave sin permiso de escribir",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{claveSoloLectura}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"confirmado\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pedidos/{{pedidoNuevo}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pedidos",
+            "{{pedidoNuevo}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Cumple el contrato\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"string\"}},\"required\":[\"error\"],\"additionalProperties\":false}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "409 · Saltar de nuevo a entregado",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"entregado\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pedidos/{{pedidoNuevo}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pedidos",
+            "{{pedidoNuevo}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Cumple el contrato\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"string\"}},\"required\":[\"error\"],\"additionalProperties\":false}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "200 · Confirmar un pedido",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"confirmado\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pedidos/{{pedidoNuevo}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pedidos",
+            "{{pedidoNuevo}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Cumple el contrato\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"datos\"],\"properties\":{\"datos\":{\"type\":\"object\",\"properties\":{\"referencia\":{\"type\":\"string\",\"pattern\":\"^[2-9A-HJ-NP-Z]{6}$\",\"description\":\"El código que el cliente ve en WhatsApp\"},\"estado\":{\"type\":\"string\",\"enum\":[\"nuevo\",\"confirmado\",\"pagado\",\"enviado\",\"entregado\",\"cancelado\"]},\"entrega\":{\"anyOf\":[{\"type\":\"string\",\"enum\":[\"domicilio\",\"recoger\"]},{\"type\":\"null\"}]},\"zona_entrega\":{\"type\":[\"string\",\"null\"]},\"valor_domicilio\":{\"type\":\"number\"},\"cupon\":{\"type\":[\"string\",\"null\"]},\"descuento\":{\"type\":\"number\"},\"total\":{\"type\":\"number\",\"description\":\"Productos más `valor_domicilio`, con el cupón ya restado\"},\"moneda\":{\"type\":\"string\",\"const\":\"COP\"},\"origen\":{\"type\":\"string\",\"description\":\"De dónde llegó: whatsapp, instagram, facebook, qr o directo\"},\"creado_en\":{\"type\":\"string\",\"format\":\"date-time\"},\"actualizado_en\":{\"type\":\"string\",\"format\":\"date-time\"},\"productos\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"producto_id\":{\"anyOf\":[{\"type\":\"string\",\"format\":\"uuid\"},{\"type\":\"null\"}],\"description\":\"`null` si el producto se borró\"},\"variante_id\":{\"anyOf\":[{\"type\":\"string\",\"format\":\"uuid\"},{\"type\":\"null\"}]},\"nombre\":{\"type\":\"string\"},\"cantidad\":{\"type\":\"integer\"},\"precio_unitario\":{\"type\":\"number\"}},\"required\":[\"producto_id\",\"variante_id\",\"nombre\",\"cantidad\",\"precio_unitario\"],\"additionalProperties\":false}}},\"required\":[\"referencia\",\"estado\",\"entrega\",\"zona_entrega\",\"valor_domicilio\",\"cupon\",\"descuento\",\"total\",\"moneda\",\"origen\",\"creado_en\",\"actualizado_en\",\"productos\"],\"additionalProperties\":false}}}));",
+              "pm.test(\"Quedó confirmado\", () => pm.expect(pm.response.json().datos.estado).to.eql(\"confirmado\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "404 · Pedido que no existe",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"confirmado\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/pedidos/ZZZZZZ",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "pedidos",
+            "ZZZZZZ"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Cumple el contrato\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"string\"}},\"required\":[\"error\"],\"additionalProperties\":false}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "200 · Listar productos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/productos",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "productos"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Cumple el contrato\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"datos\"],\"properties\":{\"datos\":{\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"format\":\"uuid\"},\"codigo_externo\":{\"description\":\"Código en Shopify, WooCommerce o la plantilla\",\"type\":[\"string\",\"null\"]},\"nombre\":{\"type\":\"string\"},\"descripcion\":{\"type\":[\"string\",\"null\"]},\"precio\":{\"type\":\"number\"},\"precio_oferta\":{\"type\":[\"number\",\"null\"]},\"stock\":{\"type\":[\"integer\",\"null\"]},\"unico\":{\"type\":\"boolean\"},\"estado\":{\"type\":\"string\",\"enum\":[\"disponible\",\"agotado\",\"vendido\"]},\"actualizado_en\":{\"type\":\"string\",\"format\":\"date-time\"},\"variantes\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"format\":\"uuid\"},\"talla\":{\"type\":[\"string\",\"null\"]},\"color\":{\"type\":[\"string\",\"null\"]},\"precio\":{\"type\":\"number\"},\"stock\":{\"type\":[\"integer\",\"null\"]}},\"required\":[\"id\",\"talla\",\"color\",\"precio\",\"stock\"],\"additionalProperties\":false}}},\"required\":[\"id\",\"codigo_externo\",\"nombre\",\"descripcion\",\"precio\",\"precio_oferta\",\"stock\",\"unico\",\"estado\",\"actualizado_en\",\"variantes\"],\"additionalProperties\":false}}}}));",
+              "const productos = pm.response.json().datos;",
+              "pm.collectionVariables.set(\"productoId\", productos.find((p) => !p.variantes.length && p.stock !== null).id);",
+              "pm.collectionVariables.set(\"conTallasId\", productos.find((p) => p.variantes.length).id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "200 · Cambiar el stock",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stock\": 12\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/productos/{{productoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "productos",
+            "{{productoId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Cumple el contrato\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"required\":[\"datos\"],\"properties\":{\"datos\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"format\":\"uuid\"},\"codigo_externo\":{\"description\":\"Código en Shopify, WooCommerce o la plantilla\",\"type\":[\"string\",\"null\"]},\"nombre\":{\"type\":\"string\"},\"descripcion\":{\"type\":[\"string\",\"null\"]},\"precio\":{\"type\":\"number\"},\"precio_oferta\":{\"type\":[\"number\",\"null\"]},\"stock\":{\"type\":[\"integer\",\"null\"]},\"unico\":{\"type\":\"boolean\"},\"estado\":{\"type\":\"string\",\"enum\":[\"disponible\",\"agotado\",\"vendido\"]},\"actualizado_en\":{\"type\":\"string\",\"format\":\"date-time\"},\"variantes\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"format\":\"uuid\"},\"talla\":{\"type\":[\"string\",\"null\"]},\"color\":{\"type\":[\"string\",\"null\"]},\"precio\":{\"type\":\"number\"},\"stock\":{\"type\":[\"integer\",\"null\"]}},\"required\":[\"id\",\"talla\",\"color\",\"precio\",\"stock\"],\"additionalProperties\":false}}},\"required\":[\"id\",\"codigo_externo\",\"nombre\",\"descripcion\",\"precio\",\"precio_oferta\",\"stock\",\"unico\",\"estado\",\"actualizado_en\",\"variantes\"],\"additionalProperties\":false}}}));",
+              "pm.test(\"Quedó en 12\", () => pm.expect(pm.response.json().datos.stock).to.eql(12));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "409 · Stock general en un producto con tallas",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stock\": 12\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/productos/{{conTallasId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "productos",
+            "{{conTallasId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+              "pm.test(\"Cumple el contrato\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"string\"}},\"required\":[\"error\"],\"additionalProperties\":false}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "422 · Oferta mayor que el precio",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"precio\": 1000,\n  \"precio_oferta\": 2000\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/productos/{{productoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "productos",
+            "{{productoId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"Cumple el contrato\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"string\"}},\"required\":[\"error\"],\"additionalProperties\":false}));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "400 · Campo que no existe",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Otro\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/productos/{{productoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "productos",
+            "{{productoId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Cumple el contrato\", () => pm.response.to.have.jsonSchema({\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"string\"}},\"required\":[\"error\"],\"additionalProperties\":false}));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+.git
+.github
+.next
+.vercel
+node_modules
+.env*
+docs
+tests
+supabase
+playwright-report
+test-results
+*.log

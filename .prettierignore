@@ -6,3 +6,4 @@ app/tokens.css
 app/components.css
 public/
 tests/photos/.out/
+docs/api/

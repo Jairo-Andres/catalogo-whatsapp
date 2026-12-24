@@ -1,0 +1,19 @@
+# La app en un contenedor, contra el Supabase local (npx supabase start).
+# npm run demo levanta los dos y carga una tienda de ejemplo.
+services:
+  app:
+    build:
+      context: .
+      network: host
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:-http://127.0.0.1:54321}
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?Usa npm run demo, o define la clave que muestra npx supabase status}
+        NEXT_PUBLIC_SUPABASE_SCHEMA: public
+        NEXT_PUBLIC_SUPABASE_BUCKET: catalogo
+        NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    # El navegador y el servidor usan la misma dirección de Supabase (127.0.0.1:54321).
+    # En Docker Desktop: Settings > Resources > Network > Enable host networking.
+    network_mode: host
+    environment:
+      CRON_SECRET: ${CRON_SECRET:-}
+      PAYMENTS_KEY: ${PAYMENTS_KEY:-}
