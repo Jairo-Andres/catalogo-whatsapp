@@ -529,7 +529,7 @@ test("importar dos veces el mismo CSV no duplica y el cliente elige talla", asyn
   const p = await ctx.newPage();
   await p.goto(`/${slug}/${rows[0].id}`);
   await p.getByRole("button", { name: /^Agregar/ }).click();
-  await expect(p.getByText(/^Elige/)).toBeVisible(); // sin elegir no se agrega
+  await expect(p.getByText("Elige talla y color para agregarlo.")).toBeVisible(); // sin elegir no se agrega
   await p.locator(".mt-option", { hasText: /^M$/ }).click();
   await p.locator(".mt-option", { hasText: "Azul" }).click();
   await p.getByRole("button", { name: /^Agregar/ }).click();
