@@ -3,9 +3,9 @@ import path from "node:path";
 import { expect, type Page } from "@playwright/test";
 import { Client } from "pg";
 
-export const DB_URL = process.env.SUPABASE_TEST_DB ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres";
+export const DB_URL = process.env.SUPABASE_TEST_DB ?? "postgresql://postgres:postgres@127.0.0.1:24322/postgres";
 /** Buzón de prueba (Mailpit) del Supabase local. */
-export const MAIL_URL = process.env.SUPABASE_TEST_MAIL ?? "http://127.0.0.1:54324";
+export const MAIL_URL = process.env.SUPABASE_TEST_MAIL ?? "http://127.0.0.1:24324";
 export const PASSWORD = "Clave-segura-123";
 const STATE = path.resolve(__dirname, ".fixtures/estado.json");
 

@@ -9,7 +9,7 @@ import pg from "pg";
  *  - TEST_DB_MODE=shim (por defecto): Postgres simple (local o CI). Se recrea la base
  *    "catalogo_test" con supabase-shim.sql + migraciones. TEST_DATABASE_URL = servidor.
  *  - TEST_DB_MODE=supabase: Supabase local (`supabase start` + `supabase db reset`).
- *    TEST_DATABASE_URL = postgresql://postgres:postgres@127.0.0.1:54322/postgres
+ *    TEST_DATABASE_URL = postgresql://postgres:postgres@127.0.0.1:24322/postgres
  */
 const SERVER_URL = process.env.TEST_DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/postgres";
 const DB_NAME = "catalogo_test";

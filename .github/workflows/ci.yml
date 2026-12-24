@@ -61,7 +61,7 @@ jobs:
         run: npm run test:db
         env:
           TEST_DB_MODE: supabase
-          TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:24322/postgres
       - run: npx supabase db reset
       - name: Variables del Supabase local
         run: |
