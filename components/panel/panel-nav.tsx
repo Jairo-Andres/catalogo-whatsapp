@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardList, Home, Package, Plug, Receipt, Store, UserRound } from "lucide-react";
+import { ClipboardList, Home, Package, Plug, Receipt, Store, TicketPercent, UserRound } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const ITEMS = [
@@ -11,12 +11,13 @@ const ITEMS = [
   { href: "/panel/pedidos", label: "Pedidos", icon: ClipboardList },
   { href: "/panel/ventas", label: "Ventas", icon: Receipt },
   { href: "/panel/tienda", label: "Tienda", icon: Store },
+  { href: "/panel/cupones", label: "Cupones", icon: TicketPercent, desktopOnly: true },
   { href: "/panel/integraciones", label: "Integraciones", icon: Plug, desktopOnly: true },
   { href: "/panel/cuenta", label: "Cuenta", icon: UserRound },
 ] satisfies { href: string; label: string; icon: typeof Home; desktopOnly?: boolean }[];
 
 /** Barra inferior en celular y lateral en escritorio. La activa lleva una barra, no solo color. */
-/* Integraciones no cabe en celular: allí se entra desde Tienda. */
+/* Cupones e Integraciones no caben en celular: allí se entra desde Tienda. */
 export function PanelNav() {
   const path = usePathname();
   const active = (href: string) => (href === "/panel" ? path === "/panel" : path.startsWith(href));

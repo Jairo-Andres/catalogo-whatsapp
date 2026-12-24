@@ -1,5 +1,6 @@
 import "server-only";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { reportError } from "@/lib/alerts";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -35,7 +36,7 @@ export function dbError(e: { code?: string; message: string }) {
     case "23514":
       return apiError(422, "Los valores no cumplen las reglas del producto (por ejemplo, oferta menor que el precio)");
     default:
-      console.error("api v1", e.code);
+      after(() => reportError("api v1", e));
       return apiError(500, "Error interno");
   }
 }

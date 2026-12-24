@@ -1,12 +1,8 @@
 import "server-only";
+import { reportError } from "@/lib/alerts";
 import { createAnonClient } from "@/lib/supabase/anon";
 import { deliver } from "./deliver";
-
-/** Secreto que identifica al proceso de envío (la base guarda solo su SHA-256). */
-export function workerSecret(): string | null {
-  const s = process.env.CRON_SECRET?.trim();
-  return s && s.length >= 32 ? s : null;
-}
+import { workerSecret } from "./secret";
 
 /**
  * Borra visitas de más de 90 días y pedidos cerrados de más de 12 meses (las ventas se quedan).
@@ -19,7 +15,7 @@ export async function cleanupOldData(maxRounds = 10): Promise<{ visitas: number;
   for (let i = 0; i < maxRounds; i++) {
     const { data, error } = await createAnonClient().rpc("cleanup_old_data", { p_secret: secret });
     if (error) {
-      console.error("limpieza: no se pudo completar", error.code);
+      await reportError("limpieza diaria", error);
       return null;
     }
     const r = data as { visitas: number; pedidos: number; pendiente: boolean };
@@ -53,11 +49,11 @@ export async function dispatchPending(limit = 20): Promise<{ sent: number; faile
           p_response_status: r.status ?? undefined,
           p_error: r.error ?? undefined,
         });
-        if (e) console.error("webhooks: no se pudo cerrar el envío", e.code);
+        if (e) await reportError("webhooks: cerrar envío", e);
       }),
     );
   } catch (e) {
-    console.error("webhooks: fallo al enviar", (e as { code?: string }).code ?? (e as Error).message);
+    await reportError("webhooks: enviar", e);
   }
   return result;
 }

@@ -13,6 +13,7 @@ const PREFIX = "catalogo:borrador-producto:";
 export const DRAFT_FIELDS = [
   "name",
   "description",
+  "category",
   "price",
   "sale_price",
   "stock",

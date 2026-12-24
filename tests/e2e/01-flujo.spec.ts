@@ -1,6 +1,6 @@
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { login, PASSWORD, register, saveState, sql } from "./helpers";
+import { login, MAIL_URL, PASSWORD, register, saveState, sql } from "./helpers";
 
 /**
  * Recorrido completo del MVP (criterios de la sección 18 del documento):
@@ -535,5 +535,168 @@ test("importar dos veces el mismo CSV no duplica y el cliente elige talla", asyn
   await p.getByRole("button", { name: "Pedir por WhatsApp" }).click();
   await expect(p.getByRole("dialog", { name: "Tu pedido" })).toContainText("Vestido (M / Azul)");
   await expect(p.getByRole("dialog", { name: "Tu pedido" })).toContainText("$ 95.000");
+  await ctx.close();
+});
+
+test("domicilio por zona: el vendedor la crea y el cliente la ve sumada", async ({ page, browser }) => {
+  await login(page, seller, "/panel/tienda");
+  await expect(page.getByRole("img", { name: /Código QR/ })).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Descargar imagen" }).click();
+  expect((await download).suggestedFilename()).toBe(`qr-${slug}.png`);
+
+  await page.getByRole("button", { name: "Agregar zona" }).click();
+  await page.getByLabel("Zona 1", { exact: true }).fill("Chapinero");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText(/Escribe el valor de cada zona/)).toBeVisible(); // vacío no es gratis
+  await page.getByLabel("Valor de la zona 1").fill("5000");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("Cambios guardados.")).toBeVisible();
+
+  const ctx = await browser.newContext();
+  await ctx.route(/wa\.me/, (r) => r.fulfill({ status: 200, body: "whatsapp" }));
+  const p = await ctx.newPage();
+  await p.goto(`/${slug}`);
+  await p.getByRole("button", { name: /Agregar Torta/ }).click();
+  await p.getByRole("button", { name: "Pedir por WhatsApp" }).click();
+  const dialog = p.getByRole("dialog", { name: "Tu pedido" });
+  await dialog.getByRole("radio", { name: "Domicilio" }).check();
+  await expect(dialog.getByText("Por acordar", { exact: true })).toBeVisible();
+  await dialog.getByLabel("Zona del domicilio").selectOption("Chapinero");
+  await expect(dialog.getByText("$ 29.000")).toBeVisible();
+  const link = dialog.getByRole("link", { name: /Pedir por WhatsApp/ });
+  const text = decodeURIComponent((await link.getAttribute("href"))!.split("?text=")[1]);
+  expect(text).toContain("• Domicilio a Chapinero: $ 5.000");
+  expect(text).toContain("*Total: $ 29.000*");
+  const code = /\*Pedido #([2-9A-HJ-NP-Z]{6}):\*/.exec(text)![1];
+  const popup = ctx.waitForEvent("page");
+  await link.click();
+  await (await popup).close();
+  await expect
+    .poll(() =>
+      sql("select delivery_zone, delivery_fee, total from public.orders where store_id = $1 and reference = $2", [
+        storeId,
+        code,
+      ]),
+    )
+    .toEqual([{ delivery_zone: "Chapinero", delivery_fee: "5000", total: "29000" }]);
+  await ctx.close();
+
+  // El vendedor lo encuentra por el código, aunque lo pegue con # y en minúsculas.
+  await page.goto("/panel/pedidos");
+  await page.getByLabel("Buscar por código").fill(`#${code.toLowerCase()}`);
+  await page.getByRole("button", { name: "Buscar" }).click();
+  await expect(page.getByRole("heading", { name: `#${code}` })).toBeVisible();
+  await expect(page.getByText("Domicilio a Chapinero")).toBeVisible();
+});
+
+test("recuperar la contraseña con el enlace del correo", async ({ page, browser }) => {
+  const email = `olvido-${run}@example.test`;
+  const nueva = "Otra-clave-456";
+  await register(page, "Vendedor olvidadizo", email);
+
+  // Con la sesión abierta no se puede saltar la contraseña actual.
+  await page.goto("/login/nueva-clave");
+  await expect(page).toHaveURL(/\/login\/recuperar\?error=enlace/);
+
+  const ctx = await browser.newContext();
+  const p = await ctx.newPage();
+  await p.goto("/login");
+  await p.getByRole("link", { name: "¿Olvidaste tu contraseña?" }).click();
+  await expect(p.getByRole("heading", { name: "Recupera tu contraseña" })).toBeVisible();
+  // Misma respuesta para un correo sin cuenta.
+  await p.getByLabel("Correo").fill(`nadie-${run}@example.test`);
+  await p.getByRole("button", { name: "Enviar enlace" }).click();
+  await expect(p.getByText(/tiene una cuenta, en unos minutos/)).toBeVisible();
+  await p.goto("/login/recuperar");
+  await p.getByLabel("Correo").fill(email);
+  await p.getByRole("button", { name: "Enviar enlace" }).click();
+  await expect(p.getByText(/tiene una cuenta, en unos minutos/)).toBeVisible();
+
+  const link = async () => {
+    const list = await p.request.get(`${MAIL_URL}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`);
+    const id = (await list.json()).messages?.[0]?.ID;
+    if (!id) return null;
+    const mail = await (await p.request.get(`${MAIL_URL}/api/v1/message/${id}`)).json();
+    return /href="([^"]+verify[^"]+)"/.exec(mail.HTML)?.[1].replaceAll("&amp;", "&") ?? null;
+  };
+  await expect.poll(link).not.toBeNull();
+  const href = (await link())!;
+  await p.goto(href);
+  await expect(p).toHaveURL(/\/login\/nueva-clave$/);
+  await p.getByLabel("Contraseña nueva", { exact: true }).fill(nueva);
+  await p.getByLabel("Repite la contraseña nueva").fill("otra-cosa-1");
+  await p.getByRole("button", { name: "Guardar y entrar" }).click();
+  await expect(p.getByText("Las contraseñas no coinciden")).toBeVisible();
+  await p.getByLabel("Contraseña nueva", { exact: true }).fill(nueva);
+  await p.getByLabel("Repite la contraseña nueva").fill(nueva);
+  await p.getByRole("button", { name: "Guardar y entrar" }).click();
+  await expect(p).toHaveURL(/\/panel/);
+  // El enlace y el permiso ya se gastaron.
+  await p.goto("/login/nueva-clave");
+  await expect(p).toHaveURL(/\/login\/recuperar\?error=enlace/);
+  await ctx.close();
+
+  const again = await browser.newContext();
+  const q = await again.newPage();
+  await q.goto("/login");
+  await q.getByLabel("Correo").fill(email);
+  await q.getByLabel("Contraseña").fill(PASSWORD);
+  await q.getByRole("button", { name: "Entrar" }).click();
+  await expect(q.getByText("Correo o contraseña incorrectos.")).toBeVisible();
+  await q.getByLabel("Contraseña").fill(nueva);
+  await q.getByRole("button", { name: "Entrar" }).click();
+  await expect(q).toHaveURL(/\/panel/);
+  await again.close();
+});
+
+test("categoría, cupón y horario: el cliente filtra y paga con descuento", async ({ page, browser }) => {
+  await login(page, seller, `/panel/productos/${productId}`);
+  await page.getByLabel(/^Categoría/).fill("Postres");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page).toHaveURL(/guardado=editado/);
+
+  await page.goto("/panel/cupones");
+  await page.getByLabel("Código").fill("diez 10");
+  await page.getByLabel("Descuento (%)").fill("10");
+  await page.getByRole("button", { name: "Crear cupón" }).click();
+  await expect(page.getByText("Cupón DIEZ10 creado.")).toBeVisible();
+
+  await page.goto("/panel/tienda");
+  await page.getByRole("checkbox", { name: /Mostrar mi horario/ }).check();
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("Cambios guardados.")).toBeVisible();
+
+  const ctx = await browser.newContext();
+  await ctx.route(/wa\.me/, (r) => r.fulfill({ status: 200, body: "whatsapp" }));
+  const p = await ctx.newPage();
+  await p.goto(`/${slug}`);
+  await expect(p.getByText(/^(Abierto hasta|Cerrado\. Abre)/)).toBeVisible();
+  await p.getByRole("navigation", { name: "Categorías" }).getByRole("link", { name: "Postres" }).click();
+  await expect(p.getByText("1 producto en Postres")).toBeVisible();
+  await p.getByRole("button", { name: /Agregar Torta/ }).click();
+  await p.getByRole("button", { name: "Pedir por WhatsApp" }).click();
+  const dialog = p.getByRole("dialog", { name: "Tu pedido" });
+  await dialog.getByLabel("Cupón").fill("NOEXISTE");
+  await dialog.getByRole("button", { name: "Aplicar" }).click();
+  await expect(dialog.getByText(/no existe o ya venció/)).toBeVisible();
+  await dialog.getByLabel("Cupón").fill("diez10");
+  await dialog.getByRole("button", { name: "Aplicar" }).click();
+  await expect(dialog.getByText("$ 21.600")).toBeVisible();
+  const link = dialog.getByRole("link", { name: /Pedir por WhatsApp/ });
+  const text = decodeURIComponent((await link.getAttribute("href"))!.split("?text=")[1]);
+  expect(text).toContain("• Cupón DIEZ10 (10 %): -$ 2.400");
+  const code = /\*Pedido #([2-9A-HJ-NP-Z]{6}):\*/.exec(text)![1];
+  const popup = ctx.waitForEvent("page");
+  await link.click();
+  await (await popup).close();
+  await expect
+    .poll(() =>
+      sql("select coupon_code, discount, total from public.orders where store_id = $1 and reference = $2", [
+        storeId,
+        code,
+      ]),
+    )
+    .toEqual([{ coupon_code: "DIEZ10", discount: "2400", total: "21600" }]);
   await ctx.close();
 });

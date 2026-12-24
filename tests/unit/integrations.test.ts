@@ -136,6 +136,7 @@ describe("catálogo para Meta y Google", () => {
     id: "p1",
     name: "Torta",
     description: null,
+    category: null,
     price: 10000,
     sale_price: null,
     stock: null,

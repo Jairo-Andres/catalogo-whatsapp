@@ -33,6 +33,11 @@ export function formatDay(isoDate: string): string {
   return dayFmt.format(new Date(`${isoDate}T00:00:00Z`));
 }
 
+/** Fecha de hoy en Colombia, YYYY-MM-DD. */
+export function bogotaToday(now = new Date()): string {
+  return new Date(now.getTime() - 5 * 3_600_000).toISOString().slice(0, 10);
+}
+
 const dateTimeFmt = new Intl.DateTimeFormat("es-CO", {
   dateStyle: "medium",
   timeStyle: "short",

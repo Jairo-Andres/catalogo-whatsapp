@@ -8,7 +8,7 @@ Control de avance. Marca `[x]` al terminar y anota la fecha. Una fase se cierra 
 | 2    | Webhooks y API                       | En producción · falta probar uno real   |
 | 3    | Catálogo para Meta y Google          | En producción · falta probarlo en ambos |
 | 3b   | Variantes, limpieza y portada nueva  | En producción                           |
-| 4    | Pagos con Wompi                      | Pendiente                               |
+| 4    | Pagos con Wompi                      | Construido · falta activar y probar     |
 | 5a   | Importar CSV                         | En producción · falta un archivo real   |
 | 5b   | Conexión directa Shopify/WooCommerce | Pendiente                               |
 | 6    | Avisos por WhatsApp oficial          | Pendiente                               |
@@ -29,18 +29,41 @@ Control de avance. Marca `[x]` al terminar y anota la fecha. Una fase se cierra 
 - [ ] Importar un archivo real exportado de Shopify y otro de WooCommerce (hasta ahora, solo ejemplos escritos según su documentación)
 - [ ] Revisar al día siguiente que la limpieza diaria corrió (registro de Vercel de `/api/webhooks/dispatch`)
 
+## Antes del piloto
+
+Construido el 24 dic 2026, sin activar. Pasos y detalles en [CORREO.md](CORREO.md) y [PAGOS.md](PAGOS.md).
+
+- [x] Recuperar la contraseña desde “Entrar”
+- [x] Aviso de pedido nuevo por correo, con opción de apagarlo
+- [x] Alertas de fallos y revisión diaria del registro de visitas
+- [x] Domicilio con valor por zona, sumado al total
+- [x] Código QR para descargar e imprimir
+- [x] Buscar un pedido por su código
+- [x] Categorías dentro de la tienda, también al importar y en el catálogo de Google
+- [x] Cupones de porcentaje, con compra mínima y vencimiento
+- [x] Horario de atención, con aviso de “cerrado” sin impedir el pedido
+- [x] Precio y disponibilidad para los resultados de Google (JSON-LD)
+- [x] De dónde llegan las visitas y los pedidos, con el QR aparte
+- [ ] CI en verde con las pruebas nuevas
+- [ ] Aplicar `supabase/produccion/20261225_antes_del_piloto.sql` y **después** desplegar
+- [ ] Dominio, Resend y SMTP de Supabase configurados
+- [ ] Prueba real: recuperar una contraseña y recibir el aviso de un pedido
+- [ ] Comprobar una página de producto en la [prueba de resultados enriquecidos](https://search.google.com/test/rich-results) de Google
+- [ ] Vigilante externo para caídas completas
+
 ## Fase 4 · Pagos con Wompi
 
 **Necesidad:** dejar de verificar pantallazos de transferencias. **Depende de:** fase 1 en producción.
 
 **Decisión:** cada vendedor conecta su propia cuenta; MiTiendaW nunca recibe ni reparte dinero.
 
-- [ ] Guardar las llaves del vendedor cifradas (AES-256-GCM con una llave del servidor); nunca se devuelven al navegador
-- [ ] Botón “Crear link de pago” en un pedido confirmado (`POST /v1/payment_links`), con vencimiento y uso único
-- [ ] Ruta que recibe los eventos de Wompi: validar el checksum SHA-256 leyendo `signature.properties` de cada evento
-- [ ] Comprobar monto, moneda y pedido antes de pasar a `pagado`; ignorar eventos repetidos
-- [ ] Ampliar `apply_order_status` con el origen del pago y su id de transacción
-- [ ] Botón “Copiar mensaje con el link” para enviarlo por WhatsApp
+- [x] Guardar las llaves del vendedor cifradas (AES-256-GCM con una llave del servidor); nunca se devuelven al navegador
+- [x] Botón “Crear link de pago” en un pedido confirmado (`POST /v1/payment_links`), con vencimiento y uso único
+- [x] Ruta que recibe los eventos de Wompi: validar el checksum SHA-256 leyendo `signature.properties` de cada evento
+- [x] Comprobar monto, moneda y pedido antes de pasar a `pagado`; ignorar eventos repetidos
+- [x] Guardar el id de transacción (en la tabla `payments`, sin tocar `apply_order_status`)
+- [x] Botón “Copiar mensaje con el link” para enviarlo por WhatsApp
+- [ ] `PAYMENTS_KEY` en Vercel y una tienda conectada con llaves de prueba
 - [ ] Pruebas en sandbox: aprobado, rechazado, vencido, monto alterado, evento repetido y firma falsa
 
 **Listo cuando:** un pago aprobado en sandbox marca el pedido solo, y ninguno de los casos alterados lo hace.
@@ -95,15 +118,7 @@ En producción desde el 23 dic 2026:
 - [x] Un webhook se pausa solo tras 5 envíos fallidos seguidos, con aviso en el panel
 - [x] Portada nueva y buscador dentro de la tienda (desde 9 productos)
 
-Siguientes, de mayor a menor valor:
-
-- [ ] Buscar un pedido por su código en el panel
-- [ ] Domicilio con valor por zona, sumado al total
-- [ ] Categorías dentro de la tienda, para catálogos grandes
-- [ ] Código QR de la tienda para imprimir
-- [ ] Cupones de descuento
-- [ ] Horario de atención y mensaje de “cerrado”
-- [ ] Correo propio (SMTP) antes de un piloto: el de Supabase tiene un límite bajo
+Las que seguían (categorías, cupones y horario) están construidas: ver [Antes del piloto](#antes-del-piloto).
 
 ## Decisiones tomadas
 
@@ -114,4 +129,7 @@ Siguientes, de mayor a menor valor:
 | 23 dic 2026 | El stock se descuenta al confirmar, no al pedir         | Un pedido anónimo no debe poder bloquear el inventario                             |
 | 23 dic 2026 | El stock del producto es la suma de sus variantes       | Panel, catálogo y avisos siguen usando un solo número                              |
 | 23 dic 2026 | Importar no borra lo que el archivo no trae             | Un archivo parcial no debe vaciar descripciones, stock ni fotos                    |
+| 24 dic 2026 | Cupones solo de porcentaje, restados en cada precio     | Las ventas, el Excel y la API cuadran sin tratar el descuento aparte               |
+| 24 dic 2026 | Las categorías se crean al escribirlas en el producto   | El vendedor no administra otra lista; las vacías se borran solas                   |
+| 24 dic 2026 | Links de pago de 24 horas y un solo uso                 | No encontramos cómo desactivar un link de Wompi; uno viejo no debe quedar vivo     |
 | 23 dic 2026 | Sin `service_role`                                      | Se mantiene la regla del proyecto: privilegios mínimos                             |

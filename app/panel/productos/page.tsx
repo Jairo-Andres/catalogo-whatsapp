@@ -88,6 +88,7 @@ export default async function ProductosPage({ searchParams }: PageProps<"/panel/
                         · {p.variants.length} {p.variants.length === 1 ? "opción" : "opciones"}
                       </span>
                     )}
+                    {p.category && <span className="text-fg-muted"> · {p.category}</span>}
                     {p.is_unique && <span className="text-fg-muted"> · Único</span>}
                   </p>
                 </div>

@@ -17,6 +17,7 @@ export type ProductInput = {
   id: string;
   name: string;
   description: string | null;
+  category: string | null;
   price: number;
   sale_price: number | null;
   stock: number | null;
@@ -28,13 +29,18 @@ export type ProductInput = {
 
 const IMAGE_FIELDS = ["image_url", "image_url_2", "image_url_3"] as const;
 
-type FormProps = { storeId: string; product?: ProductInput };
+type FormProps = {
+  storeId: string;
+  product?: ProductInput;
+  /** Las que ya usa la tienda, para sugerirlas. */
+  categories: string[];
+};
 
 /**
  * Formulario de producto con borrador: si Chrome recarga la página (en celulares con poca memoria
  * pasa al abrir la cámara o la galería), se recupera lo escrito y las fotos ya subidas.
  */
-export function ProductForm({ storeId, product }: FormProps) {
+export function ProductForm({ storeId, product, categories }: FormProps) {
   const key = draftKey(storeId, product?.id);
   const [draft, setDraft] = useState<ProductDraft | null>(null);
   const [wasDiscarded, setWasDiscarded] = useState(false);
@@ -53,6 +59,7 @@ export function ProductForm({ storeId, product }: FormProps) {
       key={draft ? "borrador" : "limpio"}
       storeId={storeId}
       product={product}
+      categories={categories}
       draft={draft}
       draftStorageKey={key}
       wasDiscarded={wasDiscarded}
@@ -67,6 +74,7 @@ export function ProductForm({ storeId, product }: FormProps) {
 function ProductFormFields({
   storeId,
   product,
+  categories,
   draft,
   draftStorageKey,
   wasDiscarded,
@@ -201,6 +209,34 @@ function ProductFormFields({
             aria-describedby={describedBy}
             aria-invalid={invalid}
           />
+        )}
+      </Field>
+
+      <Field
+        label="Categoría"
+        error={f.category}
+        optional
+        hint="Escribe una nueva o elige una que ya uses. Tus clientes podrán filtrar por ella."
+      >
+        {({ id, describedBy, invalid }) => (
+          <>
+            <Input
+              id={id}
+              name="category"
+              list={`${id}-lista`}
+              maxLength={40}
+              autoComplete="off"
+              placeholder="Bebidas"
+              defaultValue={v?.category ?? product?.category ?? ""}
+              aria-describedby={describedBy}
+              aria-invalid={invalid}
+            />
+            <datalist id={`${id}-lista`}>
+              {categories.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
+          </>
         )}
       </Field>
 

@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import type { Coupon } from "@/lib/coupons";
 import { LIMITS } from "@/lib/site";
 
 export type CartItem = { productId: string; variantId?: string; name: string; unitPrice: number; quantity: number };
@@ -14,7 +15,10 @@ type StoreCart = {
   items: CartItem[];
   customerName: string;
   delivery: "domicilio" | "recoger" | null;
+  /** Zona de domicilio elegida, o undefined si aún no elige u "otra". */
+  zone?: string;
   note: string;
+  coupon?: Coupon;
   /** Cambia con cada carrito nuevo: repetir un pedido igual genera otro código. */
   nonce?: string;
 };

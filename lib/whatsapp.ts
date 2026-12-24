@@ -21,7 +21,11 @@ export type OrderInfo = {
   lines: OrderLine[];
   customerName?: string;
   delivery?: "domicilio" | "recoger" | null;
+  /** Zona de domicilio con su valor. null = la tienda cobra por zona, pero falta acordarlo. */
+  zone?: { name: string; price: number } | null;
   note?: string;
+  /** Cupón aplicado y cuánto baja el pedido. */
+  coupon?: { code: string; percent: number; discount: number };
   /** Código del pedido en el panel del vendedor. */
   reference?: string;
 };
@@ -36,15 +40,22 @@ function clean(text: string): string {
 
 /** Mensaje del pedido según la plantilla de la sección 7 del documento. */
 export function buildOrderMessage(order: OrderInfo): string {
-  const total = order.lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0);
+  const total = order.lines.reduce(
+    (sum, l) => sum + l.quantity * l.unitPrice,
+    (order.zone?.price ?? 0) - (order.coupon?.discount ?? 0),
+  );
   const lines = order.lines.map((l) => `• ${l.quantity} x ${clean(l.name)} — ${formatCOP(l.quantity * l.unitPrice)}`);
   const out = [
     `Hola, quiero hacer un pedido en *${clean(order.storeName)}* 🛍️`,
     "",
     order.reference ? `*Pedido #${order.reference}:*` : "*Pedido:*",
     ...lines,
+    ...(order.coupon
+      ? [`• Cupón ${order.coupon.code} (${order.coupon.percent} %): -${formatCOP(order.coupon.discount)}`]
+      : []),
+    ...(order.zone ? [`• Domicilio a ${clean(order.zone.name)}: ${formatCOP(order.zone.price)}`] : []),
     "",
-    `*Total: ${formatCOP(total)}*`,
+    `*Total: ${formatCOP(total)}*${order.zone === null ? " + domicilio por acordar" : ""}`,
   ];
   const extra: string[] = [];
   if (order.customerName?.trim()) extra.push(`*Nombre:* ${clean(order.customerName).slice(0, 60)}`);

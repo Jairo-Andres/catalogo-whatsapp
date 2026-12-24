@@ -10,6 +10,10 @@ import { STORE_FONTS, storeFont } from "@/lib/store-fonts";
 import { normalizeWhatsapp, whatsappLink } from "@/lib/whatsapp";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/field";
+import type { DeliveryZone } from "@/lib/validators";
+import type { Schedule } from "@/lib/schedule";
+import { DeliveryZones } from "./delivery-zones";
+import { HoursEditor } from "./hours-editor";
 import { ImageUpload } from "./image-upload";
 
 type Store = Database["public"]["Tables"]["stores"]["Row"];
@@ -19,10 +23,13 @@ export function StoreForm({
   store,
   categories,
   siteUrl,
+  emailReady,
 }: {
   store: Store | null;
   categories: Category[];
   siteUrl: string;
+  /** ¿El sitio ya puede enviar correos? */
+  emailReady: boolean;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveStore, {});
   const v = state.values;
@@ -40,6 +47,7 @@ export function StoreForm({
       : "atkinson",
   );
   const look = storeFont(font);
+  const [delivers, setDelivers] = useState(store?.offers_delivery ?? false);
 
   return (
     <form action={action} className="grid gap-5" noValidate>
@@ -235,10 +243,37 @@ export function StoreForm({
           <input
             type="checkbox"
             name="offers_delivery"
-            defaultChecked={v ? v.offers_delivery === "on" : (store?.offers_delivery ?? false)}
+            checked={delivers}
+            onChange={(e) => setDelivers(e.target.checked)}
             className="size-5 accent-[var(--color-accent)]"
           />
           Hago domicilios
+        </label>
+        {/* Oculto, no desmontado: apagar los domicilios un rato no borra las zonas. */}
+        <div hidden={!delivers && !f.delivery_zones}>
+          <DeliveryZones zones={(store?.delivery_zones ?? []) as DeliveryZone[]} error={f.delivery_zones} />
+        </div>
+      </fieldset>
+
+      <HoursEditor schedule={(store?.schedule ?? null) as Schedule | null} error={f.schedule} />
+
+      <fieldset className="grid gap-2">
+        <legend className="mb-1.5 font-bold">Avisos</legend>
+        <label className="flex items-start gap-3">
+          <input
+            type="checkbox"
+            name="notify_orders"
+            defaultChecked={v ? v.notify_orders === "on" : (store?.notify_orders ?? true)}
+            className="mt-1 size-5 shrink-0 accent-[var(--color-accent)]"
+          />
+          <span>
+            Avisarme por correo cuando llegue un pedido
+            <span className="block text-sm text-fg-muted">
+              {emailReady
+                ? "Llega al correo con el que entras. Máximo 30 avisos al día."
+                : "El envío de correos aún no está activado en este sitio."}
+            </span>
+          </span>
         </label>
       </fieldset>
 

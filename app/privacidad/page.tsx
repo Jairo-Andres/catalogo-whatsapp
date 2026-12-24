@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Política de privacidad", alternates
 
 export default function PrivacidadPage() {
   return (
-    <LegalPage title="Política de privacidad" updated="23 de diciembre de 2026">
+    <LegalPage title="Política de privacidad" updated="24 de diciembre de 2026">
       <p>
         Esta política explica cómo {SITE_NAME} trata los datos personales, conforme a la Ley 1581 de 2012 (Habeas Data)
         y sus decretos reglamentarios.
@@ -24,9 +24,14 @@ export default function PrivacidadPage() {
         <li>Nombre, correo y contraseña (la contraseña se guarda cifrada por Supabase Auth).</li>
         <li>Datos de la tienda: nombre, descripción, ciudad, número de WhatsApp, logo, banner y productos.</li>
         <li>Ventas y pedidos de la tienda.</li>
+        <li>El correo del vendedor también se usa para avisarle de pedidos nuevos; puede apagarlo en “Mi tienda”.</li>
         <li>
           Integraciones que el vendedor configure (direcciones de webhooks y claves de API). Por ellas, los datos de sus
           pedidos y productos salen hacia las herramientas que él elija.
+        </li>
+        <li>
+          Si conecta Wompi para cobrar: sus llaves, guardadas cifradas, y el valor, la fecha, el estado y el número de
+          transacción de cada pago.
         </li>
       </ul>
       <p>
@@ -38,8 +43,12 @@ export default function PrivacidadPage() {
       <p>
         Los clientes no se registran y no guardamos su nombre ni su teléfono. El nombre y la nota del pedido solo se
         escriben en el mensaje de WhatsApp que el cliente envía; no llegan a nuestra base de datos. Del pedido guardamos
-        un código, los productos, el total, si es a domicilio o para recoger y el identificador aleatorio del navegador,
-        para que la tienda lo gestione y para evitar abusos.
+        un código, los productos, el total, el cupón, si es a domicilio o para recoger, la zona del domicilio y el
+        identificador aleatorio del navegador, para que la tienda lo gestione y para evitar abusos.
+      </p>
+      <p>
+        Si la tienda envía un link de pago, el cliente paga en la página de Wompi, con la política de datos de Wompi.{" "}
+        {SITE_NAME} no recibe los datos de su tarjeta ni de su cuenta.
       </p>
       <h2>Analítica y almacenamiento en el navegador</h2>
       <ul>
@@ -54,7 +63,7 @@ export default function PrivacidadPage() {
       <ul>
         <li>Visitas: 90 días.</li>
         <li>Pedidos entregados o cancelados: 12 meses. Las ventas de la tienda se conservan sin datos del cliente.</li>
-        <li>Historial de envíos a otras herramientas: 30 días.</li>
+        <li>Historial de envíos a otras herramientas y de avisos por correo: 30 días.</li>
       </ul>
       <h2>Derechos</h2>
       <p>
@@ -62,7 +71,10 @@ export default function PrivacidadPage() {
         vendedor puede editar su tienda desde el panel y pedir la eliminación de su cuenta por el canal de contacto.
       </p>
       <h2>Encargados</h2>
-      <p>Los datos se alojan en Supabase (base de datos, autenticación y fotos) y el sitio en Vercel.</p>
+      <p>
+        Los datos se alojan en Supabase (base de datos, autenticación y fotos) y el sitio en Vercel. Los correos a los
+        vendedores se envían con Resend.
+      </p>
     </LegalPage>
   );
 }

@@ -15,6 +15,7 @@ const product = (variants: Variant[]): ProductRow => ({
   id: "p1",
   name: "Camiseta",
   description: null,
+  category: null,
   price: 40000,
   sale_price: 30000,
   stock: null,

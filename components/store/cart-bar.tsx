@@ -3,12 +3,15 @@
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { getSource, getVisitorId, track } from "@/lib/analytics";
+import { cleanCode, couponDiscount, type Coupon } from "@/lib/coupons";
 import { formatCOP } from "@/lib/format";
 import { orderReference } from "@/lib/orders";
+import { storeHours, type Schedule } from "@/lib/schedule";
+import type { DeliveryZone } from "@/lib/validators";
 import { buildOrderMessage, whatsappLink } from "@/lib/whatsapp";
 import { emptyCart, lineKey, useCart } from "@/stores/cart";
 import { Button } from "@/components/ui/button";
-import { Input, Textarea } from "@/components/ui/field";
+import { Input, Select, Textarea } from "@/components/ui/field";
 
 /** Por línea: el id del producto, o "producto:variante" si tiene tallas o colores. */
 type Catalog = Record<string, { name: string; unitPrice: number; available: boolean }>;
@@ -19,6 +22,9 @@ type Props = {
     whatsapp: string;
     offers_delivery: boolean;
     offers_pickup: boolean;
+    delivery_zones: DeliveryZone[];
+    schedule: Schedule | null;
+    has_coupons: boolean;
     status: string;
   };
   storeUrl: string;
@@ -36,10 +42,15 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
   const [sent, setSent] = useState(false);
   // Visitante y día: se leen al abrir el diálogo, no al dibujar.
   const [seed, setSeed] = useState("");
+  const [closed, setClosed] = useState("");
+  const [couponError, setCouponError] = useState("");
+  const [checking, setChecking] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const nameId = useId();
   const noteId = useId();
+  const zoneId = useId();
+  const couponId = useId();
   const cart = useCart((s) => s.carts[store.id]) ?? emptyCart();
   const { setQuantity, remove, setInfo, clear } = useCart.getState();
 
@@ -65,13 +76,21 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
   );
   const dropped = cart.items.length - lines.length;
   const count = lines.reduce((n, l) => n + l.quantity, 0);
-  const total = lines.reduce((n, l) => n + l.quantity * l.unitPrice, 0);
+  const subtotal = lines.reduce((n, l) => n + l.quantity * l.unitPrice, 0);
   const deliveryOptions = [store.offers_delivery && "domicilio", store.offers_pickup && "recoger"].filter(Boolean) as (
     "domicilio" | "recoger"
   )[];
   const delivery = deliveryOptions.length === 1 ? deliveryOptions[0] : cart.delivery;
 
   const orderDelivery = deliveryOptions.length ? delivery : null;
+  // undefined: no aplica; null: la tienda cobra por zona y el cliente no eligió una de la lista.
+  const zone =
+    orderDelivery === "domicilio" && store.delivery_zones.length
+      ? (store.delivery_zones.find((z) => z.name === cart.zone) ?? null)
+      : undefined;
+  const coupon = cart.coupon;
+  const discount = couponDiscount(lines, coupon);
+  const total = subtotal - discount + (zone?.price ?? 0);
   const reference = useMemo(
     () =>
       orderReference(
@@ -80,10 +99,12 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
           store.id,
           cart.nonce ?? "",
           orderDelivery,
+          ...(zone ? [zone.name, zone.price] : []),
+          ...(discount ? [coupon?.code, discount] : []),
           lines.map((l) => [l.key, l.quantity, l.unitPrice]),
         ]),
       ),
-    [seed, store.id, cart.nonce, orderDelivery, lines],
+    [seed, store.id, cart.nonce, orderDelivery, zone, coupon, discount, lines],
   );
 
   const message = buildOrderMessage({
@@ -93,10 +114,40 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
     lines,
     customerName: cart.customerName,
     delivery: orderDelivery,
+    zone,
     note: cart.note,
+    coupon: coupon && discount ? { ...coupon, discount } : undefined,
   });
   const href = whatsappLink(store.whatsapp, message);
   const canOrder = lines.length > 0 && store.status === "activa";
+
+  async function checkCoupon(code: string) {
+    if (code.length < 3) return setCouponError("Escribe el código completo.");
+    setChecking(true);
+    setCouponError("");
+    try {
+      const r = await fetch(`/api/cupones?${new URLSearchParams({ tienda: store.id, codigo: code })}`);
+      const body = (await r.json()) as {
+        datos?: { codigo: string; porcentaje: number; minimo: number };
+        error?: string;
+      };
+      if (body.datos) {
+        const next: Coupon = {
+          code: body.datos.codigo,
+          percent: body.datos.porcentaje,
+          min: Number(body.datos.minimo),
+        };
+        setInfo(store.id, { coupon: next });
+      } else {
+        // Solo se quita si ya no sirve; un fallo de red no borra el cupón del cliente.
+        if (r.status === 404) setInfo(store.id, { coupon: undefined });
+        setCouponError(`${body.error ?? "No pudimos revisar el cupón"}.`);
+      }
+    } catch {
+      setCouponError("No pudimos revisar el cupón. Intenta de nuevo.");
+    }
+    setChecking(false);
+  }
 
   function onOrder() {
     setSent(true);
@@ -111,6 +162,8 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
         referencia: reference,
         visitante: getVisitorId(),
         entrega: orderDelivery,
+        zona: zone?.name,
+        cupon: discount ? coupon?.code : undefined,
         origen: getSource(),
         productos: lines.map((l) => ({ id: l.productId, variante: l.variantId, cantidad: l.quantity })),
       }),
@@ -132,7 +185,7 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
             <div className="min-w-0">
               <p className="ja-label">Tu pedido</p>
               <p className="ja-num whitespace-nowrap font-display font-black sm:text-lg">
-                {count} {count === 1 ? "producto" : "productos"} · {formatCOP(total)}
+                {count} {count === 1 ? "producto" : "productos"} · {formatCOP(subtotal)}
               </p>
             </div>
           </div>
@@ -142,6 +195,10 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
             onClick={() => {
               setSent(false);
               setSeed(`${getVisitorId()}|${new Date().toDateString()}`);
+              const hours = storeHours(store.schedule);
+              setClosed(hours && !hours.open ? hours.text : "");
+              setCouponError("");
+              if (cart.coupon) void checkCoupon(cart.coupon.code); // pudo vencer desde la última visita
               setOpen(true);
             }}
             aria-haspopup="dialog"
@@ -168,6 +225,12 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
               <span className="sr-only">Cerrar</span>
             </Button>
           </div>
+
+          {closed && (
+            <p role="note" className="rounded-md bg-status-warn-bg p-3 text-sm text-status-warn">
+              {closed.replace(/\.$/, "")}. Puedes enviar tu pedido ahora y te responderán al abrir.
+            </p>
+          )}
 
           {dropped > 0 && (
             <p className="rounded-md bg-status-warn-bg p-3 text-sm text-status-warn">
@@ -248,6 +311,70 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
               ))}
             </fieldset>
           )}
+          {zone !== undefined && (
+            <div className="grid gap-1.5">
+              <label htmlFor={zoneId} className="font-bold">
+                Zona del domicilio
+              </label>
+              <Select
+                id={zoneId}
+                value={zone?.name ?? ""}
+                onChange={(e) => setInfo(store.id, { zone: e.target.value || undefined })}
+              >
+                <option value="">Elige tu zona, o déjala por acordar</option>
+                {store.delivery_zones.map((z) => (
+                  <option key={z.name} value={z.name}>
+                    {z.name}: {z.price ? formatCOP(z.price) : "gratis"}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
+          {(store.has_coupons || coupon) && (
+            <form
+              className="grid gap-1.5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void checkCoupon(cleanCode(String(new FormData(e.currentTarget).get("cupon") ?? "")));
+              }}
+            >
+              <label htmlFor={couponId} className="font-bold">
+                Cupón <span className="font-normal text-fg-muted">(opcional)</span>
+              </label>
+              {coupon ? (
+                <div className="flex items-center justify-between gap-2 rounded-md bg-surface p-3">
+                  <p>
+                    <strong className="font-mono">{coupon.code}</strong>:{" "}
+                    {discount ? `${coupon.percent} % menos` : `se aplica desde ${formatCOP(coupon.min)} en productos`}
+                  </p>
+                  <Button variant="ghost" size="sm" onClick={() => setInfo(store.id, { coupon: undefined })}>
+                    Quitar<span className="sr-only"> el cupón</span>
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <Input
+                    id={couponId}
+                    name="cupon"
+                    maxLength={24}
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    spellCheck={false}
+                    className="min-w-0 font-mono uppercase"
+                    aria-describedby={couponError ? `${couponId}-error` : undefined}
+                  />
+                  <Button type="submit" variant="secondary" disabled={checking}>
+                    Aplicar
+                  </Button>
+                </div>
+              )}
+              {couponError && (
+                <p id={`${couponId}-error`} role="alert" className="text-sm font-bold text-status-bad">
+                  {couponError}
+                </p>
+              )}
+            </form>
+          )}
           <div className="grid gap-1.5">
             <label htmlFor={noteId} className="font-bold">
               Nota <span className="font-normal text-fg-muted">(opcional)</span>
@@ -263,6 +390,18 @@ export function CartBar({ store, storeUrl, catalog }: Props) {
 
           {/* Total y botón siempre a la vista al fondo del diálogo. */}
           <div className="sticky bottom-0 -mx-5 -mb-5 grid gap-3 border-t border-border bg-bg px-5 pb-5 pt-4">
+            {discount > 0 && (
+              <p className="ja-num flex justify-between text-sm">
+                <span>Cupón {coupon?.code}</span>
+                <span>-{formatCOP(discount)}</span>
+              </p>
+            )}
+            {zone !== undefined && (
+              <p className="ja-num flex justify-between text-sm">
+                <span>Domicilio</span>
+                <span>{!zone ? "Por acordar" : zone.price ? formatCOP(zone.price) : "Gratis"}</span>
+              </p>
+            )}
             <p className="ja-num flex justify-between text-lg">
               <span className="font-bold">Total</span>
               <strong className="mt-price text-xl">{formatCOP(total)}</strong>

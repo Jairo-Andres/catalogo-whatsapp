@@ -28,6 +28,9 @@ export default async function StoreLayout({ children, params }: LayoutProps<"/[s
           whatsapp: store.whatsapp,
           offers_delivery: store.offers_delivery,
           offers_pickup: store.offers_pickup,
+          delivery_zones: store.delivery_zones,
+          schedule: store.schedule,
+          has_coupons: Boolean(store.has_coupons),
           status: store.status,
         }}
         storeUrl={`${siteUrl()}/${store.slug}`}

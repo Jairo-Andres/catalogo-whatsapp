@@ -1,10 +1,12 @@
 import { ActionButton, ApiKeyForm, WebhookForm } from "@/components/panel/integrations";
+import { DisconnectWompi, WompiForm } from "@/components/panel/payments";
 import { DELIVERY_STATUS, StatusBadge } from "@/components/ui/badge";
 import { requireStore } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
+import { paymentsReady } from "@/lib/payments/account";
 import { siteUrl } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
-import { workerSecret } from "@/lib/webhooks/dispatch";
+import { workerSecret } from "@/lib/webhooks/secret";
 import { API_SCOPES, WEBHOOK_EVENTS } from "@/lib/webhooks/events";
 
 export const metadata = { title: "Integraciones" };
@@ -15,7 +17,7 @@ const labelOf = (list: readonly { id: string; label: string }[], id: string) =>
 export default async function IntegracionesPage() {
   const { store } = await requireStore("/panel/integraciones");
   const supabase = await createClient();
-  const [webhooks, deliveries, keys] = await Promise.all([
+  const [webhooks, deliveries, keys, account] = await Promise.all([
     supabase
       .from("webhook_endpoints")
       .select("id, url, events, active, paused_at")
@@ -32,8 +34,10 @@ export default async function IntegracionesPage() {
       .select("id, name, prefix, scopes, last_used_at")
       .eq("store_id", store.id)
       .order("created_at"),
+    supabase.rpc("my_payment_account"),
   ]);
-  const failed = webhooks.error || deliveries.error || keys.error;
+  const failed = webhooks.error || deliveries.error || keys.error || account.error;
+  const wompi = account.data as { public_key: string; live: boolean } | null;
   const feed = `${siteUrl()}/${store.slug}/catalogo.xml`;
 
   return (
@@ -63,6 +67,64 @@ export default async function IntegracionesPage() {
         <p className="text-sm text-fg-muted">
           Solo incluye productos con foto. Si vendes de segunda mano, agrega <code>?condicion=usado</code> al final.
         </p>
+      </section>
+
+      <section aria-labelledby="pagos" className="ja-card grid gap-4">
+        <div>
+          <h2 id="pagos" className="font-display text-xl font-black">
+            Pagos con Wompi
+          </h2>
+          <p className="text-fg-muted">
+            Cobra tus pedidos con un link: tarjeta, PSE, Nequi y lo que tengas activo en tu cuenta. El dinero llega
+            directo a tu Wompi, y el pedido se marca pagado solo.
+          </p>
+        </div>
+        {!paymentsReady() ? (
+          <p role="note" className="rounded-md bg-status-warn-bg p-3 text-status-warn">
+            Los pagos aún no están activados en este sitio.
+          </p>
+        ) : (
+          <>
+            {wompi && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3">
+                <p>
+                  <strong>{wompi.live ? "Conectado" : "Conectado en modo de prueba"}</strong>{" "}
+                  <span className="font-mono text-sm text-fg-muted">{wompi.public_key.slice(0, 14)}…</span>
+                  {!wompi.live && <span className="block text-sm">Los pagos no mueven dinero real.</span>}
+                </p>
+                <DisconnectWompi />
+              </div>
+            )}
+            <div className="grid gap-1.5">
+              <label htmlFor="eventos" className="font-bold">
+                {wompi ? "URL de eventos" : "1. Pega esta URL de eventos en tu panel de Wompi"}
+              </label>
+              <input
+                id="eventos"
+                readOnly
+                value={`${siteUrl()}/api/pagos/wompi/${store.id}`}
+                className="field-input font-mono text-sm"
+              />
+              <p className="text-sm text-fg-muted">
+                Sin ella, Wompi no nos avisa y tendrás que marcar los pagos a mano. Pruebas y producción se configuran
+                por separado.
+              </p>
+            </div>
+            {wompi ? (
+              <details>
+                <summary className="min-h-11 cursor-pointer content-center font-bold underline underline-offset-4">
+                  Cambiar las llaves
+                </summary>
+                <WompiForm />
+              </details>
+            ) : (
+              <>
+                <h3 className="font-bold">2. Copia aquí tus llaves</h3>
+                <WompiForm />
+              </>
+            )}
+          </>
+        )}
       </section>
 
       <section aria-labelledby="webhooks" className="ja-card grid gap-4">

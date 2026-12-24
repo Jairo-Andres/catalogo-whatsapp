@@ -17,6 +17,7 @@ export function siteUrl(): string {
 export const LIMITS = {
   productsPerStore: 60,
   variantsPerProduct: 30,
+  couponsPerStore: 20,
   cartDistinctItems: 30,
   cartQtyPerItem: 99,
   imagesPerProduct: 3,

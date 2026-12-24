@@ -59,9 +59,9 @@ isOneToOne: false
                   Update: { "id"?: string,"order_id"?: string,"position"?: number,"product_id"?: string | null,"product_name"?: string,"quantity"?: number,"stock_taken"?: boolean,"unit_price"?: number,"variant_id"?: string | null }
                   Relationships: [{ foreignKeyName: "order_items_order_id_fkey"; columns: ["order_id"]; isOneToOne: false; referencedRelation: "orders"; referencedColumns: ["id"] },{ foreignKeyName: "order_items_product_id_fkey"; columns: ["product_id"]; isOneToOne: false; referencedRelation: "products"; referencedColumns: ["id"] }]
                 },"orders": {
-                  Row: { "created_at": string,"delivery": string | null,"id": string,"reference": string,"source": string,"status": Database["public"]['Enums']["order_status"],"store_id": string,"total": number,"updated_at": string,"visitor_id": string }
-                  Insert: { "created_at"?: string,"delivery"?: string | null,"id"?: string,"reference": string,"source"?: string,"status"?: Database["public"]['Enums']["order_status"],"store_id": string,"total": number,"updated_at"?: string,"visitor_id": string }
-                  Update: { "created_at"?: string,"delivery"?: string | null,"id"?: string,"reference"?: string,"source"?: string,"status"?: Database["public"]['Enums']["order_status"],"store_id"?: string,"total"?: number,"updated_at"?: string,"visitor_id"?: string }
+                  Row: { "coupon_code": string | null,"discount": number,"delivery_fee": number,"delivery_zone": string | null,"created_at": string,"delivery": string | null,"id": string,"reference": string,"source": string,"status": Database["public"]['Enums']["order_status"],"store_id": string,"total": number,"updated_at": string,"visitor_id": string }
+                  Insert: { "coupon_code"?: string | null,"discount"?: number,"delivery_fee"?: number,"delivery_zone"?: string | null,"created_at"?: string,"delivery"?: string | null,"id"?: string,"reference": string,"source"?: string,"status"?: Database["public"]['Enums']["order_status"],"store_id": string,"total": number,"updated_at"?: string,"visitor_id": string }
+                  Update: { "coupon_code"?: string | null,"discount"?: number,"delivery_fee"?: number,"delivery_zone"?: string | null,"created_at"?: string,"delivery"?: string | null,"id"?: string,"reference"?: string,"source"?: string,"status"?: Database["public"]['Enums']["order_status"],"store_id"?: string,"total"?: number,"updated_at"?: string,"visitor_id"?: string }
                   Relationships: [{ foreignKeyName: "orders_store_id_fkey"; columns: ["store_id"]; isOneToOne: false; referencedRelation: "stores"; referencedColumns: ["id"] }]
                 },"webhook_deliveries": {
                   Row: { "attempts": number,"claimed_at": string | null,"created_at": string,"delivered_at": string | null,"endpoint_id": string,"event_type": string,"id": string,"last_error": string | null,"next_attempt_at": string,"payload": Json,"response_status": number | null,"status": Database["public"]['Enums']["webhook_delivery_status"],"store_id": string }
@@ -73,6 +73,16 @@ isOneToOne: false
                   Insert: { "active"?: boolean,"created_at"?: string,"events": (string)[],"id"?: string,"store_id": string,"url": string }
                   Update: { "active"?: boolean,"created_at"?: string,"events"?: (string)[],"id"?: string,"store_id"?: string,"url"?: string }
                   Relationships: [{ foreignKeyName: "webhook_endpoints_store_id_fkey"; columns: ["store_id"]; isOneToOne: false; referencedRelation: "stores"; referencedColumns: ["id"] }]
+                },"coupons": {
+                  Row: { "active": boolean,"code": string,"created_at": string,"expires_on": string | null,"id": string,"min_total": number,"percent": number,"store_id": string }
+                  Insert: { "active"?: boolean,"code": string,"created_at"?: string,"expires_on"?: string | null,"id"?: string,"min_total"?: number,"percent": number,"store_id": string }
+                  Update: { "active"?: boolean,"code"?: string,"created_at"?: string,"expires_on"?: string | null,"id"?: string,"min_total"?: number,"percent"?: number,"store_id"?: string }
+                  Relationships: [{ foreignKeyName: "coupons_store_id_fkey"; columns: ["store_id"]; isOneToOne: false; referencedRelation: "stores"; referencedColumns: ["id"] }]
+                },"payments": {
+                  Row: { "amount": number,"created_at": string,"expires_at": string,"id": string,"link_id": string,"live": boolean,"order_id": string,"paid_at": string | null,"review": string | null,"status": string,"store_id": string,"transaction_id": string | null }
+                  Insert: { "amount": number,"created_at"?: string,"expires_at": string,"id"?: string,"link_id": string,"live": boolean,"order_id": string,"paid_at"?: string | null,"review"?: string | null,"status"?: string,"store_id": string,"transaction_id"?: string | null }
+                  Update: { "amount"?: number,"created_at"?: string,"expires_at"?: string,"id"?: string,"link_id"?: string,"live"?: boolean,"order_id"?: string,"paid_at"?: string | null,"review"?: string | null,"status"?: string,"store_id"?: string,"transaction_id"?: string | null }
+                  Relationships: [{ foreignKeyName: "payments_order_id_fkey"; columns: ["order_id"]; isOneToOne: false; referencedRelation: "orders"; referencedColumns: ["id"] },{ foreignKeyName: "payments_store_id_fkey"; columns: ["store_id"]; isOneToOne: false; referencedRelation: "stores"; referencedColumns: ["id"] }]
                 },"product_categories": {
                   Row: {
                     "id": string,"name": string,"sort_order": number,"store_id": string
@@ -128,11 +138,11 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
-      foreignKeyName: "products_category_id_fkey"
-      columns: ["category_id"]
+      foreignKeyName: "products_category_store_fkey"
+      columns: ["category_id", "store_id"]
 isOneToOne: false
       referencedRelation: "product_categories"
-      referencedColumns: ["id"]
+      referencedColumns: ["id", "store_id"]
     },{
       foreignKeyName: "products_store_id_fkey"
       columns: ["store_id"]
@@ -219,13 +229,13 @@ isOneToOne: false
                   ]
                 },"stores": {
                   Row: {
-                    "address": string | null,"banner_url": string | null,"category_id": string | null,"city": string | null,"created_at": string,"description": string | null,"featured": boolean,"font": string,"id": string,"logo_url": string | null,"name": string,"offers_delivery": boolean,"offers_pickup": boolean,"owner_id": string,"payment_methods": (string)[],"schedule": Json | null,"slug": string,"status": Database["public"]['Enums']["store_status"],"updated_at": string,"whatsapp": string
+                    "has_coupons": boolean | null,"delivery_zones": Json,"notify_orders": boolean,"address": string | null,"banner_url": string | null,"category_id": string | null,"city": string | null,"created_at": string,"description": string | null,"featured": boolean,"font": string,"id": string,"logo_url": string | null,"name": string,"offers_delivery": boolean,"offers_pickup": boolean,"owner_id": string,"payment_methods": (string)[],"schedule": Json | null,"slug": string,"status": Database["public"]['Enums']["store_status"],"updated_at": string,"whatsapp": string
                   }
                   Insert: {
-                    "address"?: string | null,"banner_url"?: string | null,"category_id"?: string | null,"city"?: string | null,"created_at"?: string,"description"?: string | null,"featured"?: boolean,"font"?: string,"id"?: string,"logo_url"?: string | null,"name": string,"offers_delivery"?: boolean,"offers_pickup"?: boolean,"owner_id": string,"payment_methods"?: (string)[],"schedule"?: Json | null,"slug": string,"status"?: Database["public"]['Enums']["store_status"],"updated_at"?: string,"whatsapp": string
+                    "delivery_zones"?: Json,"notify_orders"?: boolean,"address"?: string | null,"banner_url"?: string | null,"category_id"?: string | null,"city"?: string | null,"created_at"?: string,"description"?: string | null,"featured"?: boolean,"font"?: string,"id"?: string,"logo_url"?: string | null,"name": string,"offers_delivery"?: boolean,"offers_pickup"?: boolean,"owner_id": string,"payment_methods"?: (string)[],"schedule"?: Json | null,"slug": string,"status"?: Database["public"]['Enums']["store_status"],"updated_at"?: string,"whatsapp": string
                   }
                   Update: {
-                    "address"?: string | null,"banner_url"?: string | null,"category_id"?: string | null,"city"?: string | null,"created_at"?: string,"description"?: string | null,"featured"?: boolean,"font"?: string,"id"?: string,"logo_url"?: string | null,"name"?: string,"offers_delivery"?: boolean,"offers_pickup"?: boolean,"owner_id"?: string,"payment_methods"?: (string)[],"schedule"?: Json | null,"slug"?: string,"status"?: Database["public"]['Enums']["store_status"],"updated_at"?: string,"whatsapp"?: string
+                    "delivery_zones"?: Json,"notify_orders"?: boolean,"address"?: string | null,"banner_url"?: string | null,"category_id"?: string | null,"city"?: string | null,"created_at"?: string,"description"?: string | null,"featured"?: boolean,"font"?: string,"id"?: string,"logo_url"?: string | null,"name"?: string,"offers_delivery"?: boolean,"offers_pickup"?: boolean,"owner_id"?: string,"payment_methods"?: (string)[],"schedule"?: Json | null,"slug"?: string,"status"?: Database["public"]['Enums']["store_status"],"updated_at"?: string,"whatsapp"?: string
                   }
                   Relationships: [
                     {
@@ -267,7 +277,19 @@ isOneToOne: true
 "api_update_product": { Args: { "p_key": string,"p_patch": Json,"p_product_id": string }; Returns: Json },
 "claim_webhook_deliveries": { Args: { "p_limit"?: number,"p_secret": string }; Returns: { "event_type": string,"id": string,"payload": Json,"secret": string,"url": string }[] },
 "create_api_key": { Args: { "p_name": string,"p_scopes": (string)[] }; Returns: string },
-"create_order": { Args: { "p_delivery"?: string,"p_items": Json,"p_reference": string,"p_source"?: string,"p_store_id": string,"p_visitor_id": string }; Returns: boolean },
+"create_order": { Args: { "p_coupon"?: string,"p_delivery"?: string,"p_items": Json,"p_reference": string,"p_source"?: string,"p_store_id": string,"p_visitor_id": string,"p_zone"?: string }; Returns: boolean },
+"check_coupon": { Args: { "p_code": string,"p_store_id": string }; Returns: Json },
+"set_product_categories": { Args: { "p_items": Json }; Returns: undefined },
+"stats_by_source": { Args: { "p_days"?: number,"p_store_id": string }; Returns: { "orders": number,"source": string,"visitors": number }[] },
+"my_payment_account": { Args: never; Returns: Json },
+"save_payment_account": { Args: { "p_events_secret_enc": string,"p_private_key_enc": string,"p_public_key": string }; Returns: undefined },
+"delete_payment_account": { Args: never; Returns: undefined },
+"payment_account": { Args: { "p_secret": string,"p_store_id": string }; Returns: { "events_secret_enc": string,"private_key_enc": string,"public_key": string }[] },
+"register_payment_link": { Args: { "p_amount": number,"p_expires_at": string,"p_link_id": string,"p_live": boolean,"p_order_id": string }; Returns: undefined },
+"confirm_payment": { Args: { "p_amount_cents": number,"p_currency": string,"p_link_id": string,"p_live": boolean,"p_secret": string,"p_status": string,"p_store_id": string,"p_transaction_id": string }; Returns: string },
+"claim_order_emails": { Args: { "p_limit"?: number,"p_secret": string }; Returns: { "email": string,"id": string,"order_data": Json,"store_name": string }[] },
+"finish_order_email": { Args: { "p_error"?: string,"p_id": string,"p_secret": string }; Returns: undefined },
+"register_alert": { Args: { "p_key": string,"p_secret": string }; Returns: boolean },
 "create_webhook": { Args: { "p_events": (string)[],"p_url": string }; Returns: Json },
 "finish_webhook_delivery": { Args: { "p_error"?: string,"p_id": string,"p_ok": boolean,"p_response_status"?: number,"p_secret": string }; Returns: undefined },
 "retry_webhook_delivery": { Args: { "p_delivery_id": string }; Returns: undefined },

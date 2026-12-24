@@ -50,6 +50,7 @@ export function buildProductFeed(
                 ...(o.sale != null ? [tag("sale_price", `${o.sale} COP`)] : []),
                 tag("condition", condition),
                 tag("brand", store.name),
+                ...(p.category ? [tag("product_type", p.category)] : []),
                 tag("identifier_exists", "no"),
                 "    </item>",
               ].join("\n"),

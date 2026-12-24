@@ -14,7 +14,7 @@
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Cliente** (sin cuenta) | Ver tiendas y productos, armar un carrito por tienda y enviar el pedido por WhatsApp.                                                                                                                                                               |
 | **Vendedor**             | Registrarse, crear su tienda en una pantalla, subir productos con hasta 3 fotos, tallas y colores, descuentos, stock y estado, importarlos desde un CSV de Shopify, WooCommerce o Excel, marcar ventas y ver estadísticas. Solo ve y edita lo suyo. |
-| **Integraciones**        | Pedidos con código y estado, webhooks firmados, API por tienda y catálogo XML para Meta y Google. Ver [docs/INTEGRACIONES.md](docs/INTEGRACIONES.md).                                                                                               |
+| **Integraciones**        | Pedidos con código y estado, cobro con link de Wompi, webhooks firmados, API por tienda y catálogo XML para Meta y Google. Ver [docs/INTEGRACIONES.md](docs/INTEGRACIONES.md) y [docs/PAGOS.md](docs/PAGOS.md).                                     |
 | **Administrador**        | Ver métricas globales y aprobar, suspender, destacar o eliminar tiendas.                                                                                                                                                                            |
 
 Rutas: `/` home · `/tiendas` · `/{slug}` tienda · `/{slug}/{producto}` · `/login` · `/registro` · `/panel/*` · `/admin/*` · `/terminos` · `/privacidad`.
@@ -38,7 +38,7 @@ Todo corre en local y en GitHub Actions (`.github/workflows/ci.yml`).
 | Verificación                                                                                                    | Comando                                                     | Resultado (6 oct 2026)                                          |
 | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
 | Lint, tipos y formato                                                                                           | `npm run lint && npm run typecheck && npm run format:check` | sin errores                                                     |
-| Unitarias (precios, descuentos, slugs, mensaje de WhatsApp, validaciones)                                       | `npm test`                                                  | 123 pasan (23 dic 2026)                                         |
+| Unitarias (precios, descuentos, slugs, mensaje de WhatsApp, validaciones)                                       | `npm test`                                                  | 176 pasan (24 dic 2026)                                         |
 | Seguridad de la base (RLS, triggers, funciones, Storage) con 2 vendedores, admin y anónimo                      | `npm run test:db`                                           | 85 pasan en CI (23 dic 2026)                                    |
 | Seguridad por la API HTTP real (Auth + PostgREST + Storage)                                                     | `npm run test:api`                                          | 10 pasan                                                        |
 | Asesor de seguridad y rendimiento de Supabase                                                                   | `npm run db:advisors`                                       | 0 avisos en local; en la nube solo el esperado de `track_event` |
@@ -128,7 +128,7 @@ Del cliente no se guardan nombre, teléfono ni nota: solo viajan en el mensaje d
 
 **Stack.** Next.js 16 + TypeScript on Vercel; Supabase Postgres with row-level security, Auth and Storage; Tailwind 4 with the portfolio's "Rutas + Cota" design system; Vitest, Playwright and axe-core. Only the public publishable key is used; there is no service-role key in the app.
 
-**Evidence.** 123 unit tests; database security tests (two sellers, an admin and an anonymous visitor) on plain Postgres and on local Supabase; 10 security tests through Supabase's real HTTP API; Supabase security and performance advisors clean; 9 end-to-end browser tests of the full flow; axe WCAG 2.2 A/AA with zero violations on every page at 390 and 1280 px, light and dark. All of it runs in GitHub Actions.
+**Evidence.** 176 unit tests; database security tests (two sellers, an admin and an anonymous visitor) on plain Postgres and on local Supabase; 10 security tests through Supabase's real HTTP API; Supabase security and performance advisors clean; 9 end-to-end browser tests of the full flow; axe WCAG 2.2 A/AA with zero violations on every page at 390 and 1280 px, light and dark. All of it runs in GitHub Actions.
 
 **Run locally.** `npm install`, `npx supabase start`, copy `.env.example` to `.env.local` with the printed URL and publishable key plus `NEXT_PUBLIC_SUPABASE_SCHEMA=public` and `NEXT_PUBLIC_SUPABASE_BUCKET=catalogo`, `npm run dev`.
 

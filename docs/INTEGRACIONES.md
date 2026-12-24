@@ -51,15 +51,21 @@ Petición `POST` con JSON. Eventos: `pedido.creado`, `pedido.confirmado`, `pedid
     "referencia": "7K3M9Q",
     "estado": "nuevo",
     "entrega": "domicilio",
-    "total": 48000,
+    "zona_entrega": "Chapinero",
+    "valor_domicilio": 5000,
+    "cupon": "NAVIDAD10",
+    "descuento": 4800,
+    "total": 48200,
     "moneda": "COP",
     "origen": "instagram",
     "productos": [
-      { "producto_id": "…", "variante_id": null, "nombre": "Torta", "cantidad": 2, "precio_unitario": 24000 }
+      { "producto_id": "…", "variante_id": null, "nombre": "Torta", "cantidad": 2, "precio_unitario": 21600 }
     ]
   }
 }
 ```
+
+`precio_unitario` ya trae el cupón restado: el total es la suma de los productos más `valor_domicilio`. Sin cupón, `cupon` es `null` y `descuento` es 0.
 
 `variante_id` trae el id de la talla o color elegido; el nombre ya lo incluye: `Camiseta (M / Rojo)`.
 
@@ -121,6 +127,7 @@ Errores: 400 datos mal formados, 401 clave, 403 permiso, 404 no existe, 409 camb
 
 - Cada producto se reconoce por su código (Shopify: _Handle_; WooCommerce: _ID_; plantilla: `codigo`, o el nombre si falta). Volver a importar actualiza, no duplica.
 - Si el archivo no trae una columna (por ejemplo, stock), ese dato no cambia.
+- La categoría sale de _Type_ en Shopify, de la primera de _Categories_ en WooCommerce y de `categoria` en la plantilla.
 - Borradores, tarjetas de regalo y productos agrupados se omiten y se dice por qué.
 - Máximo 60 productos por tienda, 30 combinaciones por producto y 3 fotos.
 - Las fotos pasan por el servidor con las mismas reglas de los webhooks (https, IP pública) y hasta 4 MB. Solo se traen a productos que aún no tienen.

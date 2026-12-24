@@ -100,6 +100,11 @@ export function AuthForm({
           )}
         </div>
       )}
+      {mode === "login" && (
+        <Link href="/login/recuperar" className="justify-self-start text-sm font-bold underline underline-offset-4">
+          ¿Olvidaste tu contraseña?
+        </Link>
+      )}
       <Button type="submit" size="lg" disabled={pending} aria-disabled={pending}>
         {pending ? "Un momento…" : mode === "login" ? "Entrar" : "Crear mi cuenta"}
       </Button>

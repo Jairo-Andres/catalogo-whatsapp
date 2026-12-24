@@ -1,6 +1,6 @@
 import type { Database } from "@/lib/database.types";
 import { createClient } from "@/lib/supabase/client";
-import { DB_SCHEMA, supabaseEnv } from "@/lib/supabase/env";
+import { trackRequest } from "@/lib/track-request";
 
 type EventType = Database["public"]["Enums"]["event_type"];
 const SOURCES = ["whatsapp", "instagram", "facebook", "qr", "directo"] as const;
@@ -40,31 +40,18 @@ export function getSource(): string {
  */
 export async function track(storeId: string, type: EventType, productId?: string | null): Promise<void> {
   try {
-    const { url, key } = supabaseEnv();
     const { data } = await createClient().auth.getSession();
-    const token = data.session?.access_token;
-    await fetch(`${url}/rest/v1/rpc/track_event`, {
-      method: "POST",
-      keepalive: true,
-      headers: {
-        "Content-Type": "application/json",
-        // Sin esto la Data API busca en su esquema por defecto y responde 404 en producción.
-        "Content-Profile": DB_SCHEMA,
-        apikey: key,
-        ...(token
-          ? { Authorization: `Bearer ${token}` }
-          : key.startsWith("eyJ")
-            ? { Authorization: `Bearer ${key}` }
-            : {}),
-      },
-      body: JSON.stringify({
+    const [url, init] = trackRequest(
+      {
         p_store_id: storeId,
         p_type: type,
         p_visitor_id: getVisitorId(),
         p_product_id: productId ?? null,
         p_source: getSource(),
-      }),
-    });
+      },
+      data.session?.access_token,
+    );
+    await fetch(url, { ...init, keepalive: true });
   } catch {
     // La analítica nunca debe romper la compra.
   }
