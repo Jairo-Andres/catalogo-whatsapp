@@ -1,6 +1,7 @@
 # MiTiendaW
 
 [![CI](https://github.com/Jairo-Andres/catalogo-whatsapp/actions/workflows/ci.yml/badge.svg)](https://github.com/Jairo-Andres/catalogo-whatsapp/actions/workflows/ci.yml)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-1A7F37)](LICENSE)
 
 **Un emprendimiento publica su catálogo con link propio y recibe los pedidos ya escritos en WhatsApp.** El cliente no se registra. El vendedor lleva pedidos, inventario y ventas en un panel.
 
@@ -38,7 +39,13 @@ flowchart LR
   Y[Wompi] -->|aviso firmado| N
 ```
 
-Next.js 16, React 19 y TypeScript · PostgreSQL 17 en Supabase con RLS · Tailwind CSS 4 · Zod · Vitest, Playwright, axe y Postman · Docker · GitHub Actions.
+| Parte           | Con qué                                                                  |
+| --------------- | ------------------------------------------------------------------------ |
+| App             | Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · Zustand · Recharts |
+| Datos           | PostgreSQL 17 en Supabase, con RLS en todas las tablas                   |
+| API             | Zod · OpenAPI · webhooks firmados                                        |
+| Calidad         | Vitest · Playwright · axe-core · Postman · ESLint · Prettier             |
+| Infraestructura | Docker · GitHub Actions · Vercel                                         |
 
 **Cuatro decisiones que explican el resto:**
 
@@ -109,4 +116,4 @@ NEXT_PUBLIC_SUPABASE_BUCKET=catalogo
 - **Quality:** 210 unit, 154 database, 24 API, 18 photo and 37 browser tests, including WCAG 2.2 AA checks. See the [test plan](docs/calidad/PLAN-DE-PRUEBAS.md) and a [real production bug report](docs/calidad/ERROR-001-visitas-sin-guardar.md) (in Spanish).
 - **Run it:** `npm install && npm run demo` (Node 22 and Docker), then open http://localhost:3000.
 
-Hecho por / Built by [Jairo Sierra](https://www.linkedin.com/in/jairo-andres31-analyst) · [MIT](LICENSE)
+Hecho por / Built by [Jairo Sierra](https://www.linkedin.com/in/jairo-andres31-analyst) · [Portafolio](https://portafolio-jairo-sierra.vercel.app) · [MIT](LICENSE)
