@@ -390,7 +390,8 @@
   }
 
   /* ---- La cuadra ilustrada: de día en la portada, de noche en el cierre ---- */
-  .mt-calle {
+  .mt-calle,
+  .mt-fachadas {
     --cielo: var(--mt-wall);
     --oscuro: 0%;
     --luz: 0;
@@ -420,6 +421,8 @@
     --k-verde: color-mix(in srgb, #2f8f4a, #0b1638 var(--oscuro));
     --k-noche: color-mix(in srgb, #1a2036, #0b1638 var(--oscuro));
     --k-piel: color-mix(in srgb, #b9774a, #0b1638 var(--oscuro));
+  }
+  .mt-calle {
     background: var(--cielo);
     color: #ffffff;
   }
@@ -437,7 +440,7 @@
     --k-vitrina: #ffcf66;
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .mt-calle {
+    :root:not([data-theme="light"]) :is(.mt-calle, .mt-fachadas) {
       --cielo: #0d1c4a;
       --oscuro: 46%;
       --luz: 0.28;
@@ -451,7 +454,7 @@
       --k-vitrina: #ffcf66;
     }
   }
-  :root[data-theme="dark"] .mt-calle {
+  :root[data-theme="dark"] :is(.mt-calle, .mt-fachadas) {
     --cielo: #0d1c4a;
     --oscuro: 46%;
     --luz: 0.28;
@@ -501,6 +504,401 @@
     .mt-moto,
     .mt-globo {
       animation: none;
+    }
+  }
+
+  /* ---- La plaza de mercado: entrada del directorio ---- */
+  .mt-plaza__svg {
+    display: block;
+    width: 100%;
+    height: clamp(14.5rem, 24vw, 30rem);
+  }
+  .mt-plaza__piso {
+    background: var(--baldosa-0);
+  }
+  /* Categoría con su dibujo */
+  .mt-rubros {
+    display: flex;
+    gap: var(--space-2);
+    margin-inline: -1rem;
+    padding: 4px 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mt-rubros::-webkit-scrollbar {
+    display: none;
+  }
+  .mt-rubro {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.4rem;
+    width: 6.5rem;
+    height: 100%;
+    padding: 0.6rem 0.2rem;
+    border-radius: 16px;
+    font: var(--weight-bold) var(--text-sm) / 1.2 var(--font-body);
+    text-align: center;
+  }
+  .mt-rubro svg {
+    width: 3.75rem;
+    height: 3.75rem;
+    transition: transform var(--duration-base, 0.2s);
+  }
+  .mt-rubro:hover {
+    background: rgb(11 22 56 / 0.07);
+  }
+  .mt-rubro:hover svg {
+    transform: translateY(-3px) rotate(-3deg);
+  }
+  .mt-rubro[aria-current="true"] {
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+  @media (min-width: 768px) {
+    .mt-rubros {
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+  }
+  @media (min-width: 1200px) {
+    .mt-rubros {
+      display: grid;
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .mt-rubro {
+      width: auto;
+    }
+  }
+
+  /* ---- Cada tienda, una fachada; la fila comparte el andén ---- */
+  .mt-fachadas {
+    --gap: 0.75rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.75rem var(--gap);
+  }
+  .mt-fachada {
+    --muro: var(--k-coral);
+    --toldo: var(--k-azul);
+    position: relative;
+    min-width: 0;
+    padding-bottom: 14px;
+  }
+  .mt-fachada::after {
+    content: "";
+    position: absolute;
+    inset: auto calc(var(--gap) / -2) 0;
+    height: 14px;
+    border-bottom: 5px solid var(--k-anden);
+    background: var(--k-gris);
+  }
+  .mt-fachada__casa {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: var(--color-fg);
+    text-decoration: none;
+  }
+  .mt-fachada__techo {
+    position: relative;
+    height: 2.5rem;
+    margin-inline: 4px;
+  }
+  .mt-fachada__techo::before,
+  .mt-fachada__techo::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+  }
+  /* Tejas de barro */
+  .mt-fachada__techo--tejas::before {
+    inset: 0.6rem -6px 9px;
+    background: var(--k-teja2);
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+  }
+  .mt-fachada__techo--tejas::after {
+    --w: 14px;
+    inset: auto -6px -4px;
+    z-index: 1;
+    height: 16px;
+    background: repeating-linear-gradient(90deg, var(--k-teja) 0 12px, var(--k-teja2) 12px 14px);
+    -webkit-mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat,
+      radial-gradient(circle 7px at 50% 0, #000 97%, transparent) bottom left / 14px 7px repeat-x;
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat,
+      radial-gradient(circle 7px at 50% 0, #000 97%, transparent) bottom left / 14px 7px repeat-x;
+  }
+  /* Frontón redondo */
+  .mt-fachada__techo--arco::before {
+    inset: 0 27% 0;
+    border: 8px solid var(--k-cal);
+    border-bottom: 0;
+    border-radius: 999px 999px 0 0;
+    background: var(--muro);
+  }
+  .mt-fachada__techo--arco::after {
+    inset: auto -7px 0;
+    height: 11px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--k-cal) calc(27% + 8px), var(--muro) 0 calc(73% - 8px), var(--k-cal) 0);
+  }
+  /* Cornisa recta */
+  .mt-fachada__techo--recto::before {
+    inset: auto 5px 14px;
+    height: 10px;
+    background: var(--k-cal2);
+  }
+  .mt-fachada__techo--recto::after {
+    inset: auto -7px 0;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--k-cal);
+  }
+  .mt-fachadas {
+    /* Cal de las cornisas: se distingue del fondo blanco de la página */
+    --k-cal: color-mix(in srgb, #d7e0ee, #0b1638 var(--oscuro));
+    --k-cal2: color-mix(in srgb, #bccae0, #0b1638 var(--oscuro));
+  }
+  .mt-fachada__muro {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin-inline: 4px;
+    padding: 0.6rem 0.5rem 0;
+    background: var(--muro);
+  }
+  .mt-fachada__letrero {
+    position: relative;
+    display: grid;
+    flex: 1;
+    align-content: center;
+    justify-items: center;
+    gap: 0.4rem;
+    padding: 0.75rem 0.5rem 0.6rem;
+    border-radius: 12px;
+    text-align: center;
+    background: var(--mt-card-bg);
+    box-shadow:
+      inset 0 0 0 3px var(--mt-card-bg),
+      inset 0 0 0 4.5px color-mix(in srgb, var(--color-fg) 22%, transparent),
+      0 3px 0 rgb(11 22 56 / 0.25);
+  }
+  .mt-fachada .mt-awning {
+    --w: 16px;
+    --a: var(--toldo);
+    --b: var(--k-blanco);
+    z-index: 2;
+    margin: 0.7rem -0.35rem 0;
+    border-top: 5px solid var(--k-madera);
+  }
+  /* Rayas y ondas enteras: el toldo se ajusta al ancho del local sin cortarse. */
+  .mt-fachada .mt-awning::before {
+    --onda: calc(var(--w) * 2) calc(var(--w) / 2);
+    background:
+      linear-gradient(rgb(20 23 28 / 0.16), transparent 45%),
+      linear-gradient(90deg, var(--a) 50%, var(--b) 0) 0 0 / calc(var(--w) * 2) 100% round;
+    -webkit-mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--w) / 2 + 1px) no-repeat,
+      radial-gradient(ellipse 25% 100% at 25% 0, #000 97%, transparent) bottom left / var(--onda) round no-repeat,
+      radial-gradient(ellipse 25% 100% at 75% 0, #000 97%, transparent) bottom left / var(--onda) round no-repeat;
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--w) / 2 + 1px) no-repeat,
+      radial-gradient(ellipse 25% 100% at 25% 0, #000 97%, transparent) bottom left / var(--onda) round no-repeat,
+      radial-gradient(ellipse 25% 100% at 75% 0, #000 97%, transparent) bottom left / var(--onda) round no-repeat;
+  }
+  .mt-fachada__vitrina {
+    margin-top: -1.1rem;
+    border: 5px solid var(--k-blanco);
+    border-bottom: 0;
+    background: var(--k-vitrina);
+  }
+  .mt-fachada__foto {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+  .mt-fachada__foto > img {
+    transition: transform var(--duration-slow);
+  }
+  .mt-fachada__casa:hover .mt-fachada__foto > img {
+    transform: scale(1.05);
+  }
+  .mt-fachada__nombre {
+    text-underline-offset: 4px;
+  }
+  .mt-fachada__casa:hover .mt-fachada__nombre {
+    text-decoration: underline;
+  }
+  .mt-fachada__estante {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+    padding: 0.4rem 0.4rem 0;
+    border-bottom: 7px solid var(--k-madera);
+  }
+  .mt-fachada__producto {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 2px solid #ffffff;
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+  }
+  .mt-fachada__zocalo {
+    display: block;
+    flex: none;
+    width: calc(100% + 1rem);
+    height: 28px;
+    margin: 0.6rem -0.5rem 0;
+  }
+  /* Cartelito colgado en la puerta */
+  .mt-fachada__abierto {
+    position: absolute;
+    top: 1.9rem;
+    right: 0.5rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    background: #3b424d;
+    color: #ffffff;
+    font: var(--weight-bold) var(--text-xs) / 1.3 var(--font-body);
+  }
+  .mt-fachada__abierto::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: solid #ffffff;
+    border-width: 2px 0 0 2px;
+    transform: translate(-50%, 58%) rotate(45deg);
+    z-index: -1;
+  }
+  .mt-fachada__abierto--si {
+    background: #146c2e;
+  }
+  .mt-fachada__dato {
+    position: absolute;
+    left: 0.4rem;
+    bottom: 0.4rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius-pill);
+    background: #ffffff;
+    color: #1a1d21;
+    font: var(--weight-bold) var(--text-xs) / 1.3 var(--font-body);
+  }
+  .mt-fachada__destacada {
+    position: absolute;
+    top: -0.8rem;
+    left: 50%;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--radius-pill);
+    background: var(--mt-sun);
+    color: var(--mt-on-sun);
+    font: var(--weight-bold) var(--text-xs) / 1.3 var(--font-body);
+    transform: translateX(-50%);
+  }
+  .mt-fachada__mata {
+    position: absolute;
+    right: -0.35rem;
+    bottom: 9px;
+    z-index: 1;
+    width: 2.6rem;
+    height: auto;
+  }
+  /* Persiana metálica del local libre */
+  .mt-fachada__persiana {
+    display: grid;
+    place-items: center;
+    flex: none;
+    aspect-ratio: 0.95; /* lo mismo que miden la foto y el estante de al lado */
+    margin-top: -1.1rem;
+    padding: 2rem 0.5rem 1rem;
+    border: 5px solid var(--k-blanco);
+    border-bottom: 7px solid var(--k-madera);
+    background: repeating-linear-gradient(var(--k-gris) 0 11px, var(--k-anden) 11px 14px);
+  }
+  @media (min-width: 640px) {
+    .mt-fachadas {
+      --gap: 1.5rem;
+      row-gap: 3.5rem;
+    }
+    .mt-fachada__muro {
+      padding: 0.9rem 0.9rem 0;
+    }
+    .mt-fachada__letrero {
+      padding: 0.8rem 0.9rem;
+    }
+    .mt-fachada__letrero--tienda {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      justify-items: start;
+      gap: 0.75rem;
+      text-align: left;
+    }
+    .mt-fachada .mt-awning {
+      --w: 22px;
+      margin-inline: -0.5rem;
+    }
+    .mt-fachada__vitrina,
+    .mt-fachada__persiana {
+      margin-top: -1.5rem;
+    }
+    .mt-fachada__persiana {
+      aspect-ratio: 1.05;
+    }
+    .mt-fachada__foto {
+      aspect-ratio: 16 / 10;
+    }
+    .mt-fachada__estante {
+      gap: 0.6rem;
+      padding: 0.6rem 0.8rem 0;
+    }
+    .mt-fachada__zocalo {
+      width: calc(100% + 1.8rem);
+      height: 36px;
+      margin: 0.8rem -0.9rem 0;
+    }
+    .mt-fachada__abierto {
+      top: 2.6rem;
+      right: 0.8rem;
+      font-size: var(--text-sm);
+    }
+    .mt-fachada__dato {
+      font-size: var(--text-sm);
+    }
+    .mt-fachada__mata {
+      right: -0.9rem;
+      width: 3.6rem;
+    }
+  }
+  /* Si el local libre queda solo en la última fila, la ocupa entera. */
+  @media (max-width: 1023px) {
+    .mt-fachada--libre:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+    .mt-fachada--libre:nth-child(odd) .mt-fachada__persiana {
+      aspect-ratio: auto;
+      height: 10rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .mt-fachadas {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 

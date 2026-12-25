@@ -6,13 +6,13 @@ import { CakeIllustration, CupcakesIllustration } from "./illustrations";
  * y el cierre de la portada la repite con <use> sin duplicar el dibujo.
  */
 
-const G = 440; // línea del andén
-const k = (name: string) => `var(--k-${name})`;
+export const G = 440; // línea del andén
+export const k = (name: string) => `var(--k-${name})`;
 
 type Box = { x: number; y: number; w: number };
 
 /** Rayas con borde ondulado: una ruta por color. */
-function Toldo({ x, y, w, n = 8, h = 26, color }: Box & { n?: number; h?: number; color: string }) {
+export function Toldo({ x, y, w, n = 8, h = 26, color }: Box & { n?: number; h?: number; color: string }) {
   const s = w / n;
   const stripe = (i: number) => `M${x + i * s} ${y}h${s}v${h}a${s / 2} ${s * 0.42} 0 0 1 ${-s} 0z`;
   const all = Array.from({ length: n }, (_, i) => i);
@@ -39,7 +39,7 @@ function Toldo({ x, y, w, n = 8, h = 26, color }: Box & { n?: number; h?: number
 }
 
 /** Dos hileras de tejas de barro. */
-function Tejas({ x, y, w }: Box) {
+export function Tejas({ x, y, w }: Box) {
   const n = Math.round((w + 24) / 14);
   const s = (w + 24) / n;
   const row = (dy: number, off: number) =>
@@ -57,7 +57,7 @@ function Tejas({ x, y, w }: Box) {
   );
 }
 
-function Ventana({
+export function Ventana({
   x,
   y,
   w,
@@ -133,7 +133,7 @@ function Balcon({ x, y, w, color = "madera", doors = 2 }: Box & { color?: string
 }
 
 /** Zócalo pintado, como los de Guatapé: rombos sobre una franja. */
-function Zocalo({ x, w, base, a, b }: { x: number; w: number; base: string; a: string; b: string }) {
+export function Zocalo({ x, w, base, a, b }: { x: number; w: number; base: string; a: string; b: string }) {
   const n = Math.max(2, Math.round(w / 30));
   const s = w / n;
   const y = G - 19;
@@ -178,7 +178,7 @@ function Vitrina({ x, y, w, h = 78, children }: Box & { h?: number; children?: R
   );
 }
 
-function Aviso({
+export function Aviso({
   x,
   y,
   w,
@@ -220,7 +220,7 @@ const Camiseta = ({ x, y, color }: { x: number; y: number; color: string }) => (
 );
 
 /** Mochila tejida, con su correa. */
-const Mochila = ({ x, y, a, b }: { x: number; y: number; a: string; b: string }) => (
+export const Mochila = ({ x, y, a, b }: { x: number; y: number; a: string; b: string }) => (
   <>
     <path d={`M${x - 11} ${y + 20}q-3-34 11-36 14 2 11 36`} fill="none" stroke={k(a)} strokeWidth="4" />
     <path d={`M${x - 16} ${y + 16}h32l3 24q-3 13-19 13t-19-13z`} fill={k(a)} />
@@ -231,7 +231,7 @@ const Mochila = ({ x, y, a, b }: { x: number; y: number; a: string; b: string })
   </>
 );
 
-const Farol = ({ x }: { x: number }) => (
+export const Farol = ({ x }: { x: number }) => (
   <>
     <circle cx={x} cy={G - 176} r="46" fill="#ffd97a" opacity="var(--luz)" />
     <path d={`M${x} ${G + 4}V${G - 152}`} stroke={k("noche")} strokeWidth="6" />

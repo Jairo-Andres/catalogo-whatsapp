@@ -3,7 +3,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { PRODUCT_FIELDS, toProductRow, type ProductRow } from "@/lib/queries";
 import { isValidSlug } from "@/lib/slug";
-import type { Schedule } from "@/lib/schedule";
+import { storeHours, type Schedule } from "@/lib/schedule";
 import type { DeliveryZone } from "@/lib/validators";
 
 export type PublicStore = {
@@ -72,14 +72,44 @@ export async function getFeedProducts(storeId: string): Promise<ProductRow[] | n
   return failed ? null : rows;
 }
 
+/** Se piden de más porque algún producto puede no tener foto. */
+const SHELF_CANDIDATES = 8;
+
+export type StoreCardData = {
+  slug: string;
+  name: string;
+  city: string | null;
+  logo_url: string | null;
+  banner_url: string | null;
+  font: string | null;
+  featured: boolean;
+  offers_delivery: boolean;
+  category: string | null;
+  /** Según su horario; null si no lo publicó. */
+  open: boolean | null;
+  /** Hasta 3 fotos de productos disponibles. */
+  photos: string[];
+};
+
+type RawActiveStore = Omit<StoreCardData, "category" | "open" | "photos"> & {
+  schedule: Schedule | null;
+  store_categories: { name: string } | null;
+  products: { product_images: { url: string; position: number }[] | null }[] | null;
+};
+
 export async function getActiveStores(opts: { category?: string; q?: string; limit?: number } = {}) {
   const supabase = await createClient();
   let query = supabase
     .from("stores")
     .select(
-      `slug, name, city, logo_url, banner_url, font, featured, store_categories${opts.category ? "!inner" : ""}(name, slug)`,
+      `slug, name, city, logo_url, banner_url, font, featured, offers_delivery, schedule, store_categories${opts.category ? "!inner" : ""}(name, slug), products(product_images(url, position))`,
     )
     .eq("status", "activa")
+    // Los primeros productos de cada tienda, para su vitrina; una tienda sin productos también sale.
+    .eq("products.status", "disponible")
+    .order("sort_order", { referencedTable: "products" })
+    .order("created_at", { referencedTable: "products", ascending: false })
+    .limit(SHELF_CANDIDATES, { referencedTable: "products" })
     .order("featured", { ascending: false })
     .order("created_at", { ascending: false })
     .limit(opts.limit ?? 60);
@@ -92,10 +122,16 @@ export async function getActiveStores(opts: { category?: string; q?: string; lim
     if (term) query = query.or(`name.ilike.%${term}%,city.ilike.%${term}%`);
   }
   const { data } = await query;
-  return (data ?? []).map((s) => {
-    const { store_categories, ...rest } = s as typeof s & { store_categories: { name: string } | null };
-    return { ...rest, category: store_categories?.name ?? null };
-  });
+  return ((data ?? []) as unknown as RawActiveStore[]).map(
+    ({ store_categories, products, schedule, ...rest }): StoreCardData => ({
+      ...rest,
+      category: store_categories?.name ?? null,
+      open: storeHours(schedule)?.open ?? null,
+      photos: (products ?? [])
+        .flatMap((p) => [...(p.product_images ?? [])].sort((a, b) => a.position - b.position)[0]?.url ?? [])
+        .slice(0, 3),
+    }),
+  );
 }
 
 export async function getCategories() {

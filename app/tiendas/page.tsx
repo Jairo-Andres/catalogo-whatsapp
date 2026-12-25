@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { ArrowRight, Search, X } from "lucide-react";
 import { Awning } from "@/components/decor";
 import { PageShell } from "@/components/page-shell";
-import { StoreCard } from "@/components/store/store-card";
+import { Plaza } from "@/components/plaza";
+import { CategoryArt } from "@/components/store/category-art";
+import { StoreRow } from "@/components/store/store-card";
+import { CounterCat } from "@/components/street";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { getActiveStores, getCategories } from "@/lib/public-store";
 
@@ -18,64 +21,105 @@ export default async function TiendasPage({ searchParams }: PageProps<"/tiendas"
   const q = String(sp.q ?? "").slice(0, 40);
   const category = String(sp.categoria ?? "") || undefined;
   const [stores, categories] = await Promise.all([getActiveStores({ q, category, limit: 60 }), getCategories()]);
+  const categoryName = categories.find((c) => c.slug === category)?.name;
   const href = (slug?: string) => {
     const p = new URLSearchParams({ ...(q && { q }), ...(slug && { categoria: slug }) });
     return `/tiendas${p.size ? `?${p}` : ""}`;
   };
   return (
     <PageShell>
-      <div className="mt-wall">
+      <div className="mt-calle">
         <Awning />
-        <div className="mx-auto grid max-w-6xl gap-6 px-4 pb-10 pt-6 sm:pb-14 sm:pt-8 md:grid-cols-[1fr_26rem] md:items-end">
+        <div className="mx-auto grid max-w-6xl gap-6 px-4 pb-2 pt-6 sm:pt-8 md:grid-cols-[1fr_26rem] md:items-end">
           <div className="grid gap-2">
-            <h1 className="ja-display text-4xl sm:text-5xl">Todas las tiendas</h1>
-            <p className="mt-muted text-lg">Entra, elige y pide directo por WhatsApp.</p>
+            <h1 className="ja-display text-4xl sm:text-5xl lg:text-6xl">Todas las tiendas</h1>
+            <p className="text-lg sm:text-xl">Date una vuelta por la plaza, elige y pide por WhatsApp.</p>
           </div>
-          <form role="search" className="grid gap-1.5">
+          {/* Al buscar, la página vuelve directo a los resultados. */}
+          <form action="/tiendas#resultados" role="search" className="grid gap-1.5">
             {category && <input type="hidden" name="categoria" value={category} />}
             <label htmlFor="q" className="font-bold">
               Buscar por nombre o ciudad
             </label>
             <div className="flex gap-2">
-              <input id="q" name="q" type="search" maxLength={40} defaultValue={q} className="field-input text-fg" />
+              <input
+                id="q"
+                name="q"
+                type="search"
+                maxLength={40}
+                defaultValue={q}
+                className="field-input min-w-0 text-fg"
+              />
               <Button type="submit" variant="sun">
                 <Search aria-hidden="true" className="size-5" /> Buscar
               </Button>
             </div>
           </form>
         </div>
+        <Plaza />
       </div>
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-8 sm:py-10">
-        <nav aria-label="Filtrar por categoría">
-          <ul className="mt-scroll-row">
+
+      <div className="mt-plaza__piso">
+        <nav aria-label="Filtrar por categoría" className="mx-auto max-w-6xl px-4 pb-8 pt-5">
+          <ul className="mt-rubros">
             {[{ name: "Todas", slug: undefined }, ...categories].map((c) => (
               <li key={c.slug ?? ""}>
-                <Link href={href(c.slug)} aria-current={category === c.slug ? "true" : undefined} className="mt-filter">
+                <Link
+                  href={href(c.slug)}
+                  scroll={false}
+                  aria-current={category === c.slug ? "true" : undefined}
+                  className="mt-rubro"
+                >
+                  <CategoryArt slug={c.slug} />
                   {c.name}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
-        <p role="status" className="text-fg-muted">
-          {stores.length} {stores.length === 1 ? "tienda" : "tiendas"}
-          {q && ` con “${q}”`}
-        </p>
-        {stores.length > 0 ? (
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-7 pb-8 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3">
-            {stores.map((s, i) => (
-              <StoreCard key={s.slug} store={s} index={i} />
-            ))}
-          </ul>
-        ) : (
-          <div className="mt-card grid justify-items-start gap-3 p-8">
-            <p className="font-display text-xl font-black">No encontramos tiendas con esos filtros</p>
-            <ButtonLink href="/tiendas" variant="secondary">
-              Ver todas las tiendas
+      </div>
+
+      <section
+        id="resultados"
+        aria-label="Tiendas"
+        className="mx-auto w-full max-w-6xl scroll-mt-4 px-4 pb-16 pt-10 sm:pb-24 sm:pt-14"
+      >
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 sm:mb-10">
+          <p role="status" className="font-display text-2xl font-black sm:text-3xl">
+            {stores.length} {stores.length === 1 ? "tienda" : "tiendas"}
+            {categoryName && ` en ${categoryName}`}
+            {q && ` con “${q}”`}
+          </p>
+          {(q || category) && stores.length > 0 && (
+            <ButtonLink href="/tiendas" scroll={false} variant="secondary" size="sm">
+              <X aria-hidden="true" className="size-4" /> Quitar filtros
             </ButtonLink>
+          )}
+        </div>
+        {stores.length > 0 ? (
+          <StoreRow stores={stores} invite />
+        ) : (
+          <div className="grid items-center gap-8 rounded-[var(--radius-2xl)] bg-[var(--mt-sun-soft)] p-6 pb-0 text-[var(--mt-on-sun-soft)] sm:grid-cols-[1.2fr_1fr] sm:p-10 sm:pb-0">
+            <div className="grid justify-items-start gap-4 sm:pb-10">
+              <h2 className="font-display text-3xl font-black leading-tight">
+                {q ? "No encontramos esa tienda" : "Aquí todavía no hay tiendas"}
+              </h2>
+              <p className="text-lg">
+                Prueba con otra palabra u otra categoría. Si vendes, este puesto puede ser tuyo.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <ButtonLink href="/tiendas" variant="dark">
+                  Ver todas las tiendas
+                </ButtonLink>
+                <ButtonLink href="/registro" variant="secondary">
+                  Crear mi tienda <ArrowRight aria-hidden="true" className="size-5" />
+                </ButtonLink>
+              </div>
+            </div>
+            <CounterCat className="mx-auto w-full max-w-sm self-end" />
           </div>
         )}
-      </div>
+      </section>
     </PageShell>
   );
 }

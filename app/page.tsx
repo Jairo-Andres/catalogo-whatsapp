@@ -24,7 +24,7 @@ import {
   SceneVariants,
 } from "@/components/home-scenes";
 import { PageShell } from "@/components/page-shell";
-import { StoreCard } from "@/components/store/store-card";
+import { StoreRow } from "@/components/store/store-card";
 import { CounterCat, StreetAgain, StreetDay, TileBand } from "@/components/street";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { getActiveStores, getCategories } from "@/lib/public-store";
@@ -237,11 +237,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             <p className="text-fg-muted">¿Vendes por WhatsApp? La tuya puede ser la primera.</p>
           </div>
         ) : (
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-3">
-            {stores.map((s, i) => (
-              <StoreCard key={s.slug} store={s} index={i} />
-            ))}
-          </ul>
+          <StoreRow stores={stores} />
         )}
         <p className="mt-10">
           <ButtonLink href="/tiendas" variant="secondary">

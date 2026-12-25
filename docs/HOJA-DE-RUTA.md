@@ -172,6 +172,7 @@ Encontradas al revisar el proyecto completo el 24 dic 2026:
 - [x] “Reportar esta tienda” en cada catálogo, sin cuenta y sin guardar quién reporta. Se revisan en `/admin/reportes`
 - [x] Eliminar la cuenta y la tienda desde “Cuenta”, con la contraseña y sin dejar fotos
 - [x] Aplicar `supabase/produccion/20261227_reportes_y_cuenta.sql` y **después** desplegar · 24 dic 2026
+- [x] Directorio de tiendas ilustrado: cada tienda es una fachada con sus productos, si está abierta y si hace domicilios
 
 ## Decisiones tomadas
 

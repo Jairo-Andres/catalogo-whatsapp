@@ -62,6 +62,12 @@ for (const vp of VIEWPORTS) {
       ]) {
         await page.goto(url);
         await audit(page, `${url} ${vp.name} ${scheme}`);
+        if (url === "/tiendas") {
+          // Si fallara la consulta con los productos, la lista saldría vacía sin ningún error.
+          const facade = page.locator(`.mt-fachada a[href="/${s.slug}"]`);
+          await expect(facade).toBeVisible();
+          await expect(facade.locator(".mt-fachada__producto img")).not.toHaveCount(0);
+        }
         if (url === `/${s.slug}` || url === "/") {
           await page.screenshot({
             path: `${SHOTS}/${vp.name}-${scheme}${url === "/" ? "-inicio" : "-tienda"}.png`,
