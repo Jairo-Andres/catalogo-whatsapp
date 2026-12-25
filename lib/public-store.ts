@@ -22,6 +22,7 @@ export type PublicStore = {
   schedule: Schedule | null;
   has_coupons: boolean | null;
   category: string | null;
+  category_slug: string | null;
   font: string;
 };
 
@@ -35,17 +36,20 @@ export const getStoreBySlug = cache(async (slug: string): Promise<PublicStore | 
   const { data } = await supabase
     .from("stores")
     .select(
-      "id, slug, name, description, city, whatsapp, logo_url, banner_url, font, status, offers_delivery, offers_pickup, delivery_zones, schedule, has_coupons, store_categories(name)",
+      "id, slug, name, description, city, whatsapp, logo_url, banner_url, font, status, offers_delivery, offers_pickup, delivery_zones, schedule, has_coupons, store_categories(name, slug)",
     )
     .eq("slug", slug)
     .maybeSingle();
   if (!data) return null;
-  const { store_categories, ...rest } = data as typeof data & { store_categories: { name: string } | null };
+  const { store_categories, ...rest } = data as typeof data & {
+    store_categories: { name: string; slug: string } | null;
+  };
   return {
     ...rest,
     delivery_zones: rest.delivery_zones as DeliveryZone[],
     schedule: rest.schedule as Schedule | null,
     category: store_categories?.name ?? null,
+    category_slug: store_categories?.slug ?? null,
   };
 });
 

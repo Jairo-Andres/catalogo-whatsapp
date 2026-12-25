@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Bike, ShoppingBag, Sparkles } from "lucide-react";
 import { Awning, tileClass } from "@/components/decor";
 import type { StoreCardData } from "@/lib/public-store";
+import { Zocalo, ZocaloDefs } from "./zocalo";
 import { storeFont } from "@/lib/store-fonts";
 
 /** Muro, toldo, techo y zócalo: seis fachadas distintas que se van turnando. */
@@ -14,31 +15,6 @@ const FACADES = [
   { muro: "teal", toldo: "coral", techo: "tejas", zocalo: 5 },
   { muro: "crema", toldo: "verde", techo: "recto", zocalo: 2 },
 ] as const;
-
-const ZOCALOS = [
-  ["crema", "azul", "sol"],
-  ["teal", "sol", "magenta"],
-  ["azul", "blanco", "coral"],
-  ["magenta", "rosa", "sol"],
-  ["sol", "teal", "blanco"],
-];
-
-/** Los rombos de los zócalos, una sola vez por lista. */
-function ZocaloDefs() {
-  return (
-    <svg aria-hidden="true" focusable="false" className="absolute size-0">
-      <defs>
-        {ZOCALOS.map(([base, a, b], i) => (
-          <pattern key={i} id={`zocalo-${i + 1}`} width="30" height="36" patternUnits="userSpaceOnUse">
-            <path d="M0 0h30v36H0z" fill={`var(--k-${base})`} />
-            <path d="M0 0h30v4H0zM15 7l12 13-12 13L3 20z" fill={`var(--k-${a})`} />
-            <path d="M15 14l6 6-6 6-6-6z" fill={`var(--k-${b})`} />
-          </pattern>
-        ))}
-      </defs>
-    </svg>
-  );
-}
 
 function Facade({
   index,
@@ -73,12 +49,7 @@ function Facade({
           <div className={`mt-fachada__letrero ${free ? "" : "mt-fachada__letrero--tienda"}`}>{sign}</div>
           <Awning />
           {children}
-          <svg aria-hidden="true" focusable="false" className="mt-fachada__zocalo">
-            {/* Desde el centro, para que los rombos se corten igual a los dos lados. */}
-            <svg x="50%" overflow="visible">
-              <rect x="-900" width="1800" height="36" fill={`url(#zocalo-${f.zocalo})`} />
-            </svg>
-          </svg>
+          <Zocalo n={f.zocalo} className="mt-fachada__zocalo" />
         </div>
       </Link>
       {index % 3 === 1 && (
@@ -132,6 +103,22 @@ function StoreCard({ store, index }: { store: StoreCardData; index: number }) {
             <p className="line-clamp-3 text-sm text-fg-muted">
               {[store.category ?? "Tienda", store.city].filter(Boolean).join(" · ")}
             </p>
+            {(store.open !== null || store.offers_delivery) && (
+              <p className="mt-fachada__datos">
+                {store.open !== null && (
+                  <span
+                    className={store.open ? "bg-status-good-bg text-status-good" : "bg-status-warn-bg text-status-warn"}
+                  >
+                    {store.open ? "Abierto" : "Cerrado"}
+                  </span>
+                )}
+                {store.offers_delivery && (
+                  <span className="bg-[var(--mt-inset)]">
+                    <Bike aria-hidden="true" className="size-4" /> Domicilio
+                  </span>
+                )}
+              </p>
+            )}
           </div>
         </>
       }
@@ -140,16 +127,6 @@ function StoreCard({ store, index }: { store: StoreCardData; index: number }) {
         <div className={`mt-fachada__foto ${store.banner_url ? "bg-surface-2" : tileClass(index)}`}>
           {store.banner_url && (
             <Image src={store.banner_url} alt="" fill sizes="(min-width: 1024px) 33vw, 50vw" className="object-cover" />
-          )}
-          {store.open !== null && (
-            <span className={`mt-fachada__abierto ${store.open ? "mt-fachada__abierto--si" : ""}`}>
-              {store.open ? "Abierto" : "Cerrado"}
-            </span>
-          )}
-          {store.offers_delivery && (
-            <span className="mt-fachada__dato">
-              <Bike aria-hidden="true" className="size-4" /> Domicilio
-            </span>
           )}
         </div>
         <div className="mt-fachada__estante">
@@ -195,10 +172,17 @@ export function StoreRow({ stores, invite = false }: { stores: StoreCardData[]; 
             </div>
           }
         >
-          <div className="mt-fachada__persiana">
-            <span className="ja-btn ja-btn--dark min-h-11 whitespace-nowrap px-3 text-sm sm:px-5 sm:text-base">
-              Abrir la mía <ArrowRight aria-hidden="true" className="size-4" />
-            </span>
+          {/* La misma vitrina, vacía y con la persiana abajo: así queda a la altura de las demás. */}
+          <div className="mt-fachada__vitrina">
+            <div className="mt-fachada__foto" />
+            <div className="mt-fachada__estante">
+              <div className="mt-fachada__producto" />
+            </div>
+            <div className="mt-fachada__persiana">
+              <span className="ja-btn ja-btn--dark min-h-11 whitespace-nowrap px-3 text-sm sm:px-5 sm:text-base">
+                Abrir la mía <ArrowRight aria-hidden="true" className="size-4" />
+              </span>
+            </div>
           </div>
         </Facade>
       )}

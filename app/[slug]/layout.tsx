@@ -4,6 +4,7 @@ import { CartBar } from "@/components/store/cart-bar";
 import { ReportStore } from "@/components/store/report-store";
 import { getPublicProducts, getStoreBySlug } from "@/lib/public-store";
 import { siteUrl } from "@/lib/site";
+import { storeTheme } from "@/lib/store-theme";
 import { cartCatalog } from "@/lib/variants";
 
 export default async function StoreLayout({ children, params }: LayoutProps<"/[slug]">) {
@@ -20,7 +21,9 @@ export default async function StoreLayout({ children, params }: LayoutProps<"/[s
           clientes aún no la ven.
         </p>
       )}
-      {children}
+      <div className="mt-tienda" style={storeTheme(store.category_slug).style}>
+        {children}
+      </div>
       {store.status === "activa" && <ReportStore storeId={store.id} />}
       <div className="h-28" aria-hidden="true" />
       <CartBar

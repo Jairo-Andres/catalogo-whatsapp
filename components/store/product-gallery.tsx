@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 /**
  * Fotos del producto. Con una sola foto es una imagen fija; con varias es un carrusel
  * que se desliza con el dedo (scroll-snap nativo, sin librerías). Sin flechas encima de la
- * foto (tapaban información): los puntos van debajo y con foco se cambia con ← y →.
+ * foto (tapaban información): las miniaturas van debajo y con foco se cambia con ← y →.
  */
 export function ProductGallery({ images, name, className }: { images: string[]; name: string; className?: string }) {
   const scroller = useRef<HTMLUListElement>(null);
@@ -16,7 +16,10 @@ export function ProductGallery({ images, name, className }: { images: string[]; 
 
   if (images.length <= 1) {
     return (
-      <ProductThumb url={images[0] ?? null} className={className} sizes="(min-width: 768px) 50vw, 100vw" priority />
+      <div className="mt-marco self-start">
+        <ProductThumb url={images[0] ?? null} className={className} sizes="(min-width: 768px) 50vw, 100vw" priority />
+        <span aria-hidden="true" className="mt-marco__tabla" />
+      </div>
     );
   }
 
@@ -40,33 +43,36 @@ export function ProductGallery({ images, name, className }: { images: string[]; 
   }
 
   return (
-    <section aria-roledescription="carrusel" aria-label={`Fotos de ${name}`} className="grid gap-2">
-      <ul
-        ref={scroller}
-        onScroll={onScroll}
-        onKeyDown={onKeyDown}
-        tabIndex={0}
-        aria-label={`Fotos de ${name}. Desliza o usa las teclas de flecha para ver las ${images.length}.`}
-        className={cn(
-          "flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-          className,
-        )}
-      >
-        {images.map((url, i) => (
-          <li key={url} className="relative size-full shrink-0 snap-center bg-surface-2">
-            <Image
-              src={url}
-              alt={`${name}, foto ${i + 1} de ${images.length}`}
-              fill
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover"
-              priority={i === 0}
-            />
-          </li>
-        ))}
-      </ul>
+    <section aria-roledescription="carrusel" aria-label={`Fotos de ${name}`} className="grid content-start gap-5">
+      <div className="mt-marco">
+        <ul
+          ref={scroller}
+          onScroll={onScroll}
+          onKeyDown={onKeyDown}
+          tabIndex={0}
+          aria-label={`Fotos de ${name}. Desliza o usa las teclas de flecha para ver las ${images.length}.`}
+          className={cn(
+            "flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+            className,
+          )}
+        >
+          {images.map((url, i) => (
+            <li key={url} className="relative size-full shrink-0 snap-center bg-surface-2">
+              <Image
+                src={url}
+                alt={`${name}, foto ${i + 1} de ${images.length}`}
+                fill
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="object-cover"
+                priority={i === 0}
+              />
+            </li>
+          ))}
+        </ul>
+        <span aria-hidden="true" className="mt-marco__tabla" />
+      </div>
 
-      <div className="flex justify-center">
+      <div className="flex flex-wrap justify-center gap-2">
         {images.map((url, i) => (
           <button
             key={url}
@@ -74,16 +80,9 @@ export function ProductGallery({ images, name, className }: { images: string[]; 
             onClick={() => go(i)}
             aria-label={`Ver foto ${i + 1} de ${images.length}`}
             aria-current={i === active ? "true" : undefined}
-            className="grid size-11 place-items-center rounded-full"
+            className="mt-miniatura"
           >
-            {/* El punto activo es una pastilla más ancha: no depende solo del color. */}
-            <span
-              aria-hidden="true"
-              className={cn(
-                "block h-2.5 rounded-full transition-[width] duration-[var(--duration-base)]",
-                i === active ? "w-7 bg-accent" : "w-2.5 bg-border-strong",
-              )}
-            />
+            <Image src={url} alt="" fill sizes="60px" className="object-cover" />
           </button>
         ))}
       </div>

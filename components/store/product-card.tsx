@@ -26,35 +26,41 @@ export function ProductCard({
   const available = product.status === "disponible";
   const status = PRODUCT_STATUS[product.status];
   return (
-    <li className="rise flex min-w-0 flex-col gap-3" style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
-      <Link href={`/${slug}/${product.id}`} className="group grid gap-3 no-underline">
-        <div
-          className={`relative grid aspect-square place-items-center overflow-hidden rounded-[var(--radius-xl)] ${available ? tileClass(index) : "mt-tile-off"}`}
-        >
-          {product.image_url ? (
-            <Image
-              src={product.image_url}
-              alt=""
-              fill
-              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-              className={`object-cover ${available ? "transition-transform duration-[var(--duration-slow)] group-hover:scale-105" : "opacity-60 grayscale"}`}
-              priority={index < 2}
-            />
-          ) : (
-            <NoPhoto />
-          )}
-          {!available && (
-            <span className={`mt-badge mt-badge--${status.tone} absolute left-2.5 top-2.5`}>{status.label}</span>
-          )}
-        </div>
-        <h3 className="line-clamp-2 text-base font-bold leading-snug underline-offset-4 group-hover:underline sm:text-lg">
-          {product.name}
+    <li className="mt-producto rise" style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}>
+      <div className={`mt-producto__foto ${available ? tileClass(index) : "mt-tile-off"}`}>
+        {product.image_url ? (
+          <Image
+            src={product.image_url}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+            className={`object-cover ${available ? "" : "opacity-60 grayscale"}`}
+            priority={index < 2}
+          />
+        ) : (
+          <NoPhoto />
+        )}
+        {!available && (
+          <span className={`mt-badge mt-badge--${status.tone} absolute left-2 top-2`}>{status.label}</span>
+        )}
+      </div>
+      <span aria-hidden="true" className="mt-producto__tabla" />
+      <div className="mt-producto__etiqueta">
+        <h3 className="text-base font-bold leading-snug sm:text-lg">
+          <Link href={`/${slug}/${product.id}`} className="mt-producto__enlace line-clamp-3">
+            {product.name}
+          </Link>
         </h3>
-      </Link>
-      <div className="mt-auto grid gap-3">
-        <Price {...displayPrice(product)} muted={!available} />
+        <div className="mt-auto">
+          <Price {...displayPrice(product)} muted={!available} />
+        </div>
         {linkOnly ? null : available && product.variants.length > 0 ? (
-          <ButtonLink href={`/${slug}/${product.id}`} variant="secondary" size="sm" className="w-full">
+          <ButtonLink
+            href={`/${slug}/${product.id}`}
+            variant="secondary"
+            size="sm"
+            className="mt-producto__accion w-full"
+          >
             Elegir opción<span className="sr-only"> de {product.name}</span>
           </ButtonLink>
         ) : available ? (
@@ -63,7 +69,7 @@ export function ProductCard({
             productId={product.id}
             name={product.name}
             unitPrice={effectivePrice(product)}
-            className="w-full"
+            className="mt-producto__accion w-full"
           />
         ) : (
           <p className="flex min-h-11 items-center text-sm text-fg-muted">

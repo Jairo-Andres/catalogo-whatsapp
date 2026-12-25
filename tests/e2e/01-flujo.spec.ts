@@ -210,7 +210,7 @@ test("el cliente ve la tienda, arma el carrito y pide por WhatsApp", async ({ br
   await page.goto(`/${slug}/${productId}`);
   await expect(page.getByRole("heading", { level: 1, name: "Torta de chocolate" })).toBeVisible();
 
-  // Carrusel de 3 fotos: sin flechas encima de la foto; puntos, teclado y deslizar.
+  // Carrusel de 3 fotos: sin flechas encima de la foto; miniaturas, teclado y deslizar.
   const gallery = page.getByRole("region", { name: "Fotos de Torta de chocolate" });
   await expect(gallery.getByRole("img")).toHaveCount(3);
   await expect(gallery.getByRole("button", { name: "Ver foto 1 de 3" })).toHaveAttribute("aria-current", "true");
