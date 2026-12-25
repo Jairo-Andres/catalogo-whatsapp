@@ -81,11 +81,17 @@ export default async function TiendasPage({ searchParams }: PageProps<"/tiendas"
 
       <section
         id="resultados"
-        aria-label="Tiendas"
+        aria-labelledby="tiendas-titulo"
         className="mx-auto w-full max-w-6xl scroll-mt-4 px-4 pb-16 pt-10 sm:pb-24 sm:pt-14"
       >
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 sm:mb-10">
-          <p role="status" className="font-display text-2xl font-black sm:text-3xl">
+        <h2 id="tiendas-titulo" className="ja-display text-3xl sm:text-4xl">
+          Elige una tienda
+        </h2>
+        <p className="mt-2 max-w-3xl text-lg text-fg-muted">
+          Cada una es de un vendedor distinto, con sus propios productos, precios y WhatsApp.
+        </p>
+        <div className="mb-6 mt-5 flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-2 sm:mb-8">
+          <p role="status" className="text-lg font-bold">
             {stores.length} {stores.length === 1 ? "tienda" : "tiendas"}
             {categoryName && ` en ${categoryName}`}
             {q && ` con “${q}”`}
@@ -97,13 +103,24 @@ export default async function TiendasPage({ searchParams }: PageProps<"/tiendas"
           )}
         </div>
         {stores.length > 0 ? (
-          <StoreRow stores={stores} invite />
+          <>
+            <StoreRow stores={stores} />
+            <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-2xl)] bg-[var(--mt-sun-soft)] p-6 text-[var(--mt-on-sun-soft)] sm:mt-16 sm:px-10 sm:py-8">
+              <div className="grid gap-1">
+                <h2 className="font-display text-2xl font-black leading-tight sm:text-3xl">¿Vendes por WhatsApp?</h2>
+                <p className="text-lg">Tu tienda también puede aparecer aquí, gratis.</p>
+              </div>
+              <ButtonLink href="/registro" variant="dark">
+                Crear mi tienda <ArrowRight aria-hidden="true" className="size-5" />
+              </ButtonLink>
+            </div>
+          </>
         ) : (
           <div className="grid items-center gap-8 rounded-[var(--radius-2xl)] bg-[var(--mt-sun-soft)] p-6 pb-0 text-[var(--mt-on-sun-soft)] sm:grid-cols-[1.2fr_1fr] sm:p-10 sm:pb-0">
             <div className="grid justify-items-start gap-4 sm:pb-10">
-              <h2 className="font-display text-3xl font-black leading-tight">
+              <h3 className="font-display text-3xl font-black leading-tight">
                 {q ? "No encontramos esa tienda" : "Aquí todavía no hay tiendas"}
-              </h2>
+              </h3>
               <p className="text-lg">
                 Prueba con otra palabra u otra categoría. Si vendes, este puesto puede ser tuyo.
               </p>

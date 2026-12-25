@@ -64,9 +64,13 @@ for (const vp of VIEWPORTS) {
         await audit(page, `${url} ${vp.name} ${scheme}`);
         if (url === "/tiendas") {
           // Si fallara la consulta con los productos, la lista saldría vacía sin ningún error.
-          const facade = page.locator(`.mt-fachada a[href="/${s.slug}"]`);
+          const facade = page.locator(".mt-fachada").filter({ has: page.locator(`a[href="/${s.slug}"]`) });
           await expect(facade).toBeVisible();
           await expect(facade.locator(".mt-fachada__producto img")).not.toHaveCount(0);
+          await expect(facade.getByText(/^\d+ productos?$/)).toBeVisible();
+          // El enlace del nombre cubre todo el local: el clic en "Ver tienda" también entra.
+          await facade.getByText("Ver tienda").click({ force: true });
+          await expect(page).toHaveURL(new RegExp(`/${s.slug}$`));
         }
         if (url === `/${s.slug}` || url === "/") {
           await page.screenshot({

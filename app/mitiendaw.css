@@ -575,34 +575,22 @@
     }
   }
 
-  /* ---- Cada tienda, una fachada; la fila comparte el andén ---- */
+  /* ---- Cada tienda, un local aparte: techo, letrero, portada, productos con precio y "Ver tienda" ---- */
   .mt-fachadas {
-    --gap: 0.75rem;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2.75rem var(--gap);
+    gap: 2.25rem 2rem;
   }
   .mt-fachada {
     --muro: var(--k-coral);
     --toldo: var(--k-azul);
     position: relative;
-    min-width: 0;
-    padding-bottom: 14px;
-  }
-  .mt-fachada::after {
-    content: "";
-    position: absolute;
-    inset: auto calc(var(--gap) / -2) 0;
-    height: 14px;
-    border-bottom: 5px solid var(--k-anden);
-    background: var(--k-gris);
-  }
-  .mt-fachada__casa {
     display: flex;
     flex-direction: column;
-    height: 100%;
-    color: var(--color-fg);
-    text-decoration: none;
+    min-width: 0;
+    transition: transform var(--duration-base, 0.2s);
+  }
+  .mt-fachada:hover {
+    transform: translateY(-4px);
   }
   .mt-fachada__techo {
     position: relative;
@@ -670,31 +658,31 @@
     flex: 1;
     flex-direction: column;
     margin-inline: 4px;
-    padding: 0.6rem 0.5rem 0;
+    padding: 0.8rem 0.8rem 0.9rem;
+    border-radius: 0 0 20px 20px;
     background: var(--muro);
+    box-shadow:
+      0 6px 0 color-mix(in srgb, var(--muro) 72%, #0b1638),
+      0 16px 28px rgb(11 22 56 / 0.16);
   }
+  /* Sin position: el enlace del nombre se estira hasta el borde del local, no del letrero */
   .mt-fachada__letrero {
-    position: relative;
     display: grid;
     flex: 1;
-    align-content: center;
-    justify-items: center;
-    gap: 0.4rem;
-    padding: 0.75rem 0.5rem 0.6rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 0.9rem;
     border-radius: 12px;
-    text-align: center;
     background: var(--mt-card-bg);
-    box-shadow:
-      inset 0 0 0 3px var(--mt-card-bg),
-      inset 0 0 0 4.5px color-mix(in srgb, var(--color-fg) 22%, transparent),
-      0 3px 0 rgb(11 22 56 / 0.25);
+    box-shadow: 0 3px 0 rgb(11 22 56 / 0.25);
   }
   .mt-fachada .mt-awning {
-    --w: 16px;
+    --w: 22px;
     --a: var(--toldo);
     --b: var(--k-blanco);
     z-index: 2;
-    margin: 0.7rem -0.35rem 0;
+    margin: 0.8rem -0.5rem 0;
     border-top: 5px solid var(--k-madera);
   }
   /* Rayas y ondas enteras: el toldo se ajusta al ancho del local sin cortarse. */
@@ -714,71 +702,80 @@
   }
   /* La foto empieza donde terminan las ondas del toldo: nada la tapa. */
   .mt-fachada__vitrina {
-    position: relative;
-    margin-top: -1.1rem;
-    padding: calc(1.1rem + 0.35rem) 0.35rem 0;
-    border: 4px solid var(--k-blanco);
-    border-bottom: 7px solid var(--k-madera);
+    margin-top: -1.5rem;
+    padding: calc(1.5rem + 0.4rem) 0.4rem 0.4rem;
     background: var(--k-vitrina);
   }
+  /* La proporción de las portadas (1600 × 600): se ven completas. */
   .mt-fachada__foto {
     position: relative;
-    aspect-ratio: 2 / 1;
+    aspect-ratio: 8 / 3;
     overflow: hidden;
     border-radius: 6px;
   }
-  .mt-fachada__foto > img,
-  .mt-fachada__producto > img {
+  .mt-fachada__foto > img {
     transition: transform var(--duration-slow);
   }
-  .mt-fachada__casa:hover .mt-fachada__foto > img {
+  .mt-fachada:hover .mt-fachada__foto > img {
     transform: scale(1.04);
   }
-  .mt-fachada__nombre {
+  /* El enlace del nombre cubre todo el local */
+  .mt-fachada__enlace::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: 20px;
+  }
+  .mt-fachada__enlace:focus-visible {
+    outline: none;
+  }
+  .mt-fachada__enlace:focus-visible::after {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  .mt-fachada:hover .mt-fachada__enlace {
+    text-decoration: underline;
     text-underline-offset: 4px;
   }
-  .mt-fachada__casa:hover .mt-fachada__nombre {
-    text-decoration: underline;
+  .mt-fachada__catalogo {
+    display: grid;
+    gap: 0.8rem;
+    padding: 0.9rem;
+    border-radius: 0 0 12px 12px;
+    background: var(--mt-card-bg);
+  }
+  .mt-fachada__datos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .mt-fachada__datos > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius-pill);
+    font: var(--weight-bold) var(--text-sm) / 1.3 var(--font-body);
   }
   .mt-fachada__estante {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.3rem;
-    padding-block: 0.35rem 0.2rem;
+    gap: 0.6rem;
   }
   .mt-fachada__producto {
     position: relative;
     display: grid;
     place-items: center;
     aspect-ratio: 1;
+    margin-bottom: 0.4rem;
     overflow: hidden;
-    border-radius: 6px;
-  }
-  .mt-fachada__zocalo {
-    display: block;
-    flex: none;
-    width: calc(100% + 1rem);
-    height: 28px;
-    margin: 0.6rem -0.5rem 0;
-  }
-  .mt-fachada__datos {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.3rem;
-    margin-top: 0.4rem;
-  }
-  .mt-fachada__datos > span {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.2rem 0.55rem;
-    border-radius: var(--radius-pill);
-    font: var(--weight-bold) var(--text-xs) / 1.3 var(--font-body);
+    border-radius: 10px;
   }
   .mt-fachada__destacada {
     position: absolute;
-    top: -0.8rem;
+    top: 2.5rem;
     left: 50%;
     z-index: 2;
     display: inline-flex;
@@ -791,87 +788,30 @@
     font: var(--weight-bold) var(--text-xs) / 1.3 var(--font-body);
     transform: translateX(-50%);
   }
-  .mt-fachada__mata {
-    position: absolute;
-    right: -0.4rem;
-    bottom: 9px;
-    z-index: 1;
-    width: 1.9rem;
-    height: auto;
-  }
-  /* Persiana metálica del local libre */
-  .mt-fachada__persiana {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    padding: 1.6rem 0.5rem 0.5rem;
-    background: repeating-linear-gradient(var(--k-gris) 0 11px, var(--k-anden) 11px 14px);
-  }
-  @media (min-width: 640px) {
-    .mt-fachadas {
-      --gap: 1.5rem;
-      row-gap: 3.5rem;
-    }
-    .mt-fachada__muro {
-      padding: 0.9rem 0.9rem 0;
-    }
-    .mt-fachada__letrero {
-      padding: 0.8rem 0.9rem;
-    }
-    .mt-fachada__letrero--tienda {
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: center;
-      justify-items: start;
-      gap: 0.75rem;
-      text-align: left;
-    }
-    .mt-fachada .mt-awning {
-      --w: 22px;
-      margin-inline: -0.5rem;
-    }
-    .mt-fachada__vitrina {
-      margin-top: -1.5rem;
-      padding: calc(1.5rem + 0.5rem) 0.5rem 0;
-      border-width: 5px 5px 8px;
-    }
-    /* La proporción de las portadas (1600 × 600): se ven completas. */
-    .mt-fachada__foto {
-      aspect-ratio: 8 / 3;
+  @media (max-width: 359px) {
+    .mt-fachada__catalogo {
+      padding: 0.6rem;
     }
     .mt-fachada__estante {
-      gap: 0.5rem;
-      padding-block: 0.5rem 0.25rem;
-    }
-    .mt-fachada__datos {
-      justify-content: flex-start;
-    }
-    .mt-fachada__zocalo {
-      width: calc(100% + 1.8rem);
-      height: 36px;
-      margin: 0.8rem -0.9rem 0;
-    }
-    .mt-fachada__mata {
-      right: -1.1rem;
-      width: 2.8rem;
+      gap: 0.35rem;
     }
   }
-  /* Si el local libre queda solo en la última fila, la ocupa entera. */
-  @media (max-width: 1023px) {
-    .mt-fachada--libre:nth-child(odd) {
-      grid-column: 1 / -1;
-    }
-    .mt-fachada--libre:nth-child(odd) .mt-fachada__estante {
+  @media (max-width: 599px) {
+    /* En la portada, cuatro bastan en celular: abajo está "Ver todas las tiendas". */
+    .mt-fachadas--corta > :nth-child(n + 5) {
       display: none;
     }
-    .mt-fachada--libre:nth-child(odd) .mt-fachada__foto {
-      height: 7rem;
-      aspect-ratio: auto;
+  }
+  @media (min-width: 600px) {
+    .mt-fachadas {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3rem 1.75rem;
     }
   }
   @media (min-width: 1024px) {
     .mt-fachadas {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 2.25rem;
     }
   }
 

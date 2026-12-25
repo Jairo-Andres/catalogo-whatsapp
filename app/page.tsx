@@ -189,9 +189,14 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         className="mx-auto max-w-6xl scroll-mt-4 px-4 py-16 sm:py-24"
       >
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <h2 id="tiendas-titulo" className={H2}>
-            Tiendas activas
-          </h2>
+          <div className="grid gap-2">
+            <h2 id="tiendas-titulo" className={H2}>
+              Tiendas activas
+            </h2>
+            <p className="text-lg text-fg-muted">
+              Cada una es de un vendedor distinto, con sus productos y su WhatsApp.
+            </p>
+          </div>
           <form action="/tiendas" role="search" className="flex w-full gap-2 sm:w-96">
             <label htmlFor="buscar-tienda" className="sr-only">
               Buscar tiendas por nombre o ciudad
@@ -237,7 +242,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             <p className="text-fg-muted">¿Vendes por WhatsApp? La tuya puede ser la primera.</p>
           </div>
         ) : (
-          <StoreRow stores={stores} />
+          <StoreRow stores={stores} short />
         )}
         <p className="mt-10">
           <ButtonLink href="/tiendas" variant="secondary">

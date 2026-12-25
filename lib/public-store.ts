@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PRODUCT_FIELDS, toProductRow, type ProductRow } from "@/lib/queries";
 import { isValidSlug } from "@/lib/slug";
 import { storeHours, type Schedule } from "@/lib/schedule";
+import { displayPrice, type Variant } from "@/lib/variants";
 import type { DeliveryZone } from "@/lib/validators";
 
 export type PublicStore = {
@@ -79,6 +80,8 @@ export async function getFeedProducts(storeId: string): Promise<ProductRow[] | n
 /** Se piden de más porque algún producto puede no tener foto. */
 const SHELF_CANDIDATES = 8;
 
+type ShelfProduct = { name: string; image: string | null; price: number; from: boolean };
+
 export type StoreCardData = {
   slug: string;
   name: string;
@@ -91,29 +94,52 @@ export type StoreCardData = {
   category: string | null;
   /** Según su horario; null si no lo publicó. */
   open: boolean | null;
-  /** Hasta 3 fotos de productos disponibles. */
-  photos: string[];
+  /** Cuántos productos tiene disponibles. */
+  total: number;
+  /** Hasta 3 productos disponibles; primero los que tienen foto. */
+  products: ShelfProduct[];
 };
 
-type RawActiveStore = Omit<StoreCardData, "category" | "open" | "photos"> & {
+type RawShelfProduct = {
+  name: string;
+  price: number;
+  sale_price: number | null;
+  product_images: { url: string; position: number }[] | null;
+  product_variants: Variant[] | null;
+};
+
+type RawActiveStore = Omit<StoreCardData, "category" | "open" | "total" | "products"> & {
   schedule: Schedule | null;
   store_categories: { name: string } | null;
-  products: { product_images: { url: string; position: number }[] | null }[] | null;
+  shelf: RawShelfProduct[] | null;
+  total: { count: number }[] | null;
 };
+
+function toShelfProduct(p: RawShelfProduct): ShelfProduct {
+  const { price, salePrice, from } = displayPrice({
+    price: Number(p.price),
+    sale_price: p.sale_price == null ? null : Number(p.sale_price),
+    variants: (p.product_variants ?? []).map((v) => ({ ...v, price: v.price == null ? null : Number(v.price) })),
+  });
+  const image = [...(p.product_images ?? [])].sort((a, b) => a.position - b.position)[0]?.url ?? null;
+  return { name: p.name, image, price: salePrice ?? price, from };
+}
 
 export async function getActiveStores(opts: { category?: string; q?: string; limit?: number } = {}) {
   const supabase = await createClient();
   let query = supabase
     .from("stores")
     .select(
-      `slug, name, city, logo_url, banner_url, font, featured, offers_delivery, schedule, store_categories${opts.category ? "!inner" : ""}(name, slug), products(product_images(url, position))`,
+      `slug, name, city, logo_url, banner_url, font, featured, offers_delivery, schedule, store_categories${opts.category ? "!inner" : ""}(name, slug), shelf:products(name, price, sale_price, product_images(url, position), product_variants(id, size, color, price, stock)), total:products(count)`,
     )
     .eq("status", "activa")
-    // Los primeros productos de cada tienda, para su vitrina; una tienda sin productos también sale.
-    .eq("products.status", "disponible")
-    .order("sort_order", { referencedTable: "products" })
-    .order("created_at", { referencedTable: "products", ascending: false })
-    .limit(SHELF_CANDIDATES, { referencedTable: "products" })
+    // Los primeros productos de cada tienda y cuántos son; una tienda sin productos también sale.
+    // Con alias los dos: si no, el orden se aplicaría también al conteo y la base lo rechaza.
+    .eq("shelf.status", "disponible")
+    .eq("total.status", "disponible")
+    .order("sort_order", { referencedTable: "shelf" })
+    .order("created_at", { referencedTable: "shelf", ascending: false })
+    .limit(SHELF_CANDIDATES, { referencedTable: "shelf" })
     .order("featured", { ascending: false })
     .order("created_at", { ascending: false })
     .limit(opts.limit ?? 60);
@@ -127,12 +153,14 @@ export async function getActiveStores(opts: { category?: string; q?: string; lim
   }
   const { data } = await query;
   return ((data ?? []) as unknown as RawActiveStore[]).map(
-    ({ store_categories, products, schedule, ...rest }): StoreCardData => ({
+    ({ store_categories, shelf, total, schedule, ...rest }): StoreCardData => ({
       ...rest,
       category: store_categories?.name ?? null,
       open: storeHours(schedule)?.open ?? null,
-      photos: (products ?? [])
-        .flatMap((p) => [...(p.product_images ?? [])].sort((a, b) => a.position - b.position)[0]?.url ?? [])
+      total: total?.[0]?.count ?? 0,
+      products: (shelf ?? [])
+        .map(toShelfProduct)
+        .sort((a, b) => Number(Boolean(b.image)) - Number(Boolean(a.image)))
         .slice(0, 3),
     }),
   );
