@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Solo la imagen de Docker pide la salida autónoma; Vercel y "next start" usan la normal.
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
+  // Solo se usa en el navegador, que trae su propia versión. Empaquetarlo en el servidor falla:
+  // unzipper pide @aws-sdk/client-s3, que es opcional y no está instalado.
+  serverExternalPackages: ["exceljs"],
   images: {
     // Solo las fotos del bucket público de la app ("mitiendaw") en este proyecto de Supabase.
     remotePatterns: [
